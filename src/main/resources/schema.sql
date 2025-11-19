@@ -1,0 +1,82 @@
+-- Drop existing tables to ensure clean schema (handles foreign key constraints)
+DROP TABLE IF EXISTS form_answer;
+DROP TABLE IF EXISTS form_response;
+DROP TABLE IF EXISTS questions;
+
+-- Table for form questions
+CREATE TABLE questions (
+                           id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                           form_id BIGINT NOT NULL,
+                           text VARCHAR(1024) NOT NULL,
+                           order_index INT NOT NULL,
+                           required BOOLEAN NOT NULL DEFAULT FALSE,
+                           type VARCHAR(50) NOT NULL,
+                           options JSON NULL COMMENT 'JSON array of options for MULTIPLE_CHOICE, CHECKBOX, RADIO_BUTTON types',
+                           INDEX idx_form_id (form_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table for form responses (aggregate root)
+-- This table stores both DRAFT and SUBMITTED form responses
+-- To view drafts: SELECT * FROM form_response WHERE status = 'DRAFT';
+-- To view submitted: SELECT * FROM form_response WHERE status = 'SUBMITTED';
+CREATE TABLE form_response (
+                               id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                               form_id BIGINT NOT NULL,
+                               patient_id BIGINT NOT NULL,
+                               status VARCHAR(20) NOT NULL COMMENT 'DRAFT or SUBMITTED',
+                               created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                               updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
+                               INDEX idx_form_id (form_id),
+                               INDEX idx_patient_id (patient_id),
+                               INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table for form answers (child of form_response)
+-- Answers are linked to form_response via form_response_id
+-- To view answers for a specific response: SELECT * FROM form_answer WHERE form_response_id = ?;
+-- To view all draft answers:
+--   SELECT fa.* FROM form_answer fa
+--   JOIN form_response fr ON fa.form_response_id = fr.id
+--   WHERE fr.status = 'DRAFT';
+CREATE TABLE form_answer (
+                             id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                             form_response_id BIGINT NOT NULL,
+                             question_id BIGINT NOT NULL,
+                             value VARCHAR(2048) COMMENT 'The answer text or selected option',
+                             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                             INDEX idx_form_response_id (form_response_id),
+                             INDEX idx_question_id (question_id),
+                             FOREIGN KEY (form_response_id) REFERENCES form_response(id) ON DELETE CASCADE,
+                             FOREIGN KEY (question_id) REFERENCES questions(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Insert diverse sample questions for Patient Intake Form
+INSERT INTO questions (form_id, text, order_index, required, type, options) VALUES
+    -- Text input questions
+    (1, 'What is your full name?', 1, TRUE, 'TEXT', NULL),
+    (1, 'What is your phone number?', 2, TRUE, 'TEXT', NULL),
+
+    -- Radio button question (single selection)
+    (1, 'What is your gender?', 3, TRUE, 'RADIO_BUTTON', JSON_ARRAY('Male', 'Female', 'Non-binary', 'Prefer not to say')),
+
+    -- Multiple choice question (single selection)
+    (1, 'What is your blood type?', 4, FALSE, 'MULTIPLE_CHOICE', JSON_ARRAY('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown')),
+
+    -- Checkbox question (multiple selections)
+    (1, 'Do you have any of the following symptoms? (Select all that apply)', 5, FALSE, 'CHECKBOX', JSON_ARRAY('Fever', 'Cough', 'Headache', 'Fatigue', 'Shortness of breath', 'None')),
+
+    -- Another checkbox for medical history
+    (1, 'Do you have any of the following conditions? (Select all that apply)', 6, FALSE, 'CHECKBOX', JSON_ARRAY('Diabetes', 'Hypertension', 'Asthma', 'Heart disease', 'Allergies', 'None')),
+
+    -- Radio button for Yes/No question
+    (1, 'Are you currently taking any medications?', 7, TRUE, 'RADIO_BUTTON', JSON_ARRAY('Yes', 'No')),
+
+    -- Text area for additional information
+    (1, 'Please list any allergies or additional information:', 8, FALSE, 'TEXT', NULL);
+
+-- Note: The form now showcases:
+-- - TEXT fields for open-ended responses
+-- - RADIO_BUTTON for single selection with visual radio buttons
+-- - MULTIPLE_CHOICE for single selection from a list
+-- - CHECKBOX for multiple selection options

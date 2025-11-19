@@ -1,0 +1,75 @@
+<div th:fragment="inputField(question, answerRequest, index)" class="form-group">
+    <!-- Hidden field for questionId -->
+    <input type="hidden" th:name="${'answers[' + index + '].questionId'}" th:value="${question.id}" />
+
+    <label th:for="${'ans_' + question.id}">
+        <span th:text="${question.text}">Question text</span>
+        <span th:if="${!question.required}" style="font-weight:normal; font-size:12px; color:#6c757d;"> (optional)</span>
+    </label>
+
+    <!-- Text input with phone number validation if question text contains 'phone' -->
+    <input th:if="${question.type == 'TEXT' && #strings.containsIgnoreCase(question.text, 'phone')}"
+           type="tel"
+           th:id="${'ans_' + question.id}"
+           th:name="${'answers[' + index + '].answerText'}"
+           th:value="${answerRequest != null ? answerRequest.answerText : ''}"
+           th:required="${question.required}"
+           pattern="^(\+44\s?7\d{3}|\(?07\d{3}\)?)\s?\d{3}\s?\d{3}$"
+           placeholder="e.g., 07123 456789 or +44 7123 456789"
+           title="Please enter a valid UK phone number (e.g., 07123 456789 or +44 7123 456789)" />
+
+    <!-- Regular text input for non-phone questions -->
+    <input th:if="${question.type == 'TEXT' && !#strings.containsIgnoreCase(question.text, 'phone')}"
+           type="text"
+           th:id="${'ans_' + question.id}"
+           th:name="${'answers[' + index + '].answerText'}"
+           th:value="${answerRequest != null ? answerRequest.answerText : ''}"
+           th:required="${question.required}" />
+
+    <!-- ...existing code... -->
+
+
+    <div th:if="${question.type == 'MULTIPLE_CHOICE'}" class="radio-group">
+        <!-- Render radio buttons for multiple choice -->
+        <div th:if="${question.options != null and !#lists.isEmpty(question.options)}">
+            <span th:each="option : ${question.options}">
+                <input type="radio"
+                       th:id="${'ans_' + question.id + '_' + option}"
+                       th:name="${'answers[' + index + '].answerText'}"
+                       th:value="${option}"
+                       th:checked="${answerRequest != null && answerRequest.answerText == option}"
+                       th:required="${question.required}" />
+                <label th:for="${'ans_' + question.id + '_' + option}" th:text="${option}">Option</label>
+            </span>
+        </div>
+    </div>
+
+    <div th:if="${question.type == 'CHECKBOX'}" class="checkbox-group">
+        <!-- Render checkboxes -->
+        <div th:if="${question.options != null and !#lists.isEmpty(question.options)}">
+            <span th:each="option : ${question.options}">
+                <input type="checkbox"
+                       th:id="${'ans_' + question.id + '_' + option}"
+                       th:name="${'answers[' + index + '].answerText'}"
+                       th:value="${option}"
+                       th:checked="${answerRequest != null && answerRequest.answerText != null && #strings.contains(answerRequest.answerText, option)}" />
+                <label th:for="${'ans_' + question.id + '_' + option}" th:text="${option}">Option</label>
+            </span>
+        </div>
+    </div>
+
+    <div th:if="${question.type == 'RADIO_BUTTON'}" class="radio-group">
+        <!-- Render radio buttons -->
+        <div th:if="${question.options != null and !#lists.isEmpty(question.options)}">
+            <span th:each="option : ${question.options}">
+                <input type="radio"
+                       th:id="${'ans_' + question.id + '_' + option}"
+                       th:name="${'answers[' + index + '].answerText'}"
+                       th:value="${option}"
+                       th:checked="${answerRequest != null && answerRequest.answerText == option}"
+                       th:required="${question.required}" />
+                <label th:for="${'ans_' + question.id + '_' + option}" th:text="${option}">Option</label>
+            </span>
+        </div>
+    </div>
+</div>

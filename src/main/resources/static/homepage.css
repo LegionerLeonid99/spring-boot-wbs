@@ -1,0 +1,61 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Montserrat', sans-serif;
+    background-size: cover;
+    background-color: #f5f5f5;
+}
+
+img {
+    height: 120px;
+}
+
+body.homepage {
+    background-image: url("mainpagebg.jpg");
+    background-repeat: no-repeat;        /* prevent repeating tiles */
+    background-position: center top;     /* align image */
+    background-size: cover;              /* scale to cover viewport */
+    background-attachment: fixed;        /* optional: keep image fixed while scrolling */
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    background-color: white;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: no-repeat center center fixed;
+}
+
+
+
+
+ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    background-color: white;
+    justify-content: center;
+}
+
+ul li {
+    display: block;
+    color: black;
+    text-decoration: none;
+    padding: 14px 16px;
+
+}
+
+ul li a {
+    display: block;
+    color: black;
+    padding: 10px 10px;
+    text-decoration: none;
+
+}
+
+ul li a:hover {
+    background-color: #B01032;
+}
+
