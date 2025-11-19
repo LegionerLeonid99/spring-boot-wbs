@@ -1,0 +1,9 @@
+<!-- File: src/main/resources/templates/fragments/head.html -->
+<head xmlns:th="http://www.thymeleaf.org" th:fragment="commonHead(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${title}">Team6WBS</title>
+    <!-- Use th:href so Thymeleaf resolves context path; put homepage.css in /static -->
+    <link rel="stylesheet" th:href="@{/homepage.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>

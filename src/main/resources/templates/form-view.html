@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="fragments/head :: commonHead('Homepage')">
+</head>
+<body>
+<h1 th:text="${form.name}">Standard Form</h1>
+
+<!-- Error/Success Message Display -->
+<div th:if="${errorMessage}" class="alert alert-error" role="alert">
+    <strong>Error:</strong> <span th:text="${errorMessage}">Error message</span>
+</div>
+
+<div th:if="${successMessage}" class="alert alert-success" role="alert">
+    <strong>Success:</strong> <span th:text="${successMessage}">Success message</span>
+</div>
+
+<form th:action="@{/forms/{id}/submit(id=${form.id})}" th:object="${formResponseRequest}" method="post" id="patientForm">
+    <!-- Hidden fields for form metadata -->
+    <input type="hidden" th:field="*{formId}" />
+    <input type="hidden" th:field="*{patientId}" />
+    <!-- If editing an existing draft, include its id so controller can update it -->
+    <input type="hidden" name="editingDraftId" th:value="${editingDraftId}" th:if="${editingDraftId != null}" />
+
+    <div th:each="question, questionStat : ${form.questions}">
+        <div th:replace="~{fragments/input-fragment :: inputField(${question}, ${formResponseRequest.answers[__${questionStat.index}__]}, ${questionStat.index})}"></div>
+    </div>
+    <button type="submit" name="action" value="draft">Save Draft</button>
+    <button type="submit" name="action" value="submit">Submit</button>
+</form>
+
+<script>
+    // Auto-save form data to localStorage to prevent data loss
+    (function() {
+        const form = document.getElementById('patientForm');
+        const formId = '[[${form.id}]]';
+        const storageKey = 'formBackup_' + formId;
+
+        // Load saved data from localStorage on page load
+        function loadFormData() {
+            try {
+                const savedData = localStorage.getItem(storageKey);
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    const now = new Date().getTime();
+                    // Only restore if data is less than 24 hours old
+                    if (data.timestamp && (now - data.timestamp) < 24 * 60 * 60 * 1000) {
+                        Object.keys(data.values).forEach(function(name) {
+                            const element = form.elements[name];
+                            if (element) {
+                                if (element.type === 'radio' || element.type === 'checkbox') {
+                                    const inputs = form.querySelectorAll('[name="' + name + '"]');
+                                    inputs.forEach(function(input) {
+                                        if (input.value === data.values[name] ||
+                                            (data.values[name] && data.values[name].includes && data.values[name].includes(input.value))) {
+                                            input.checked = true;
+                                        }
+                                    });
+                                } else {
+                                    element.value = data.values[name];
+                                }
+                            }
+                        });
+                        console.log('Form data restored from backup');
+                    } else {
+                        // Clear old data
+                        localStorage.removeItem(storageKey);
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading form data:', e);
+            }
+        }
+
+        // Save form data to localStorage
+        function saveFormData() {
+            try {
+                const formData = new FormData(form);
+                const values = {};
+                for (let [key, value] of formData.entries()) {
+                    if (values[key]) {
+                        // Handle multiple values (checkboxes)
+                        if (Array.isArray(values[key])) {
+                            values[key].push(value);
+                        } else {
+                            values[key] = [values[key], value];
+                        }
+                    } else {
+                        values[key] = value;
+                    }
+                }
+                const data = {
+                    timestamp: new Date().getTime(),
+                    values: values
+                };
+                localStorage.setItem(storageKey, JSON.stringify(data));
+            } catch (e) {
+                console.error('Error saving form data:', e);
+            }
+        }
+
+        // Auto-save on input change (debounced)
+        let saveTimeout;
+        form.addEventListener('input', function() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(saveFormData, 1000);
+        });
+
+        // Save on form change (for radio/checkbox)
+        form.addEventListener('change', saveFormData);
+
+        // Clear backup on successful submission
+        form.addEventListener('submit', function(e) {
+            const action = document.activeElement.value;
+            if (action === 'submit') {
+                // Wait a bit before clearing in case of error
+                setTimeout(function() {
+                    // Only clear if we're being redirected (success)
+                    if (document.hidden || !document.hasFocus()) {
+                        localStorage.removeItem(storageKey);
+                    }
+                }, 500);
+            }
+        });
+
+        // Load saved data when page loads (but only if form is empty)
+        window.addEventListener('load', function() {
+            // Check if form already has data (from server error)
+            const hasData = Array.from(form.elements).some(function(el) {
+                return el.value && el.name && !el.name.includes('formId') && !el.name.includes('patientId');
+            });
+
+            // Only load backup if form is empty
+            if (!hasData) {
+                loadFormData();
+            }
+        });
+
+    })();
+</script>
+</body>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 20px;
+        background-color: #f5f5f5;
+    }
+    h1 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    form {
+        background-color: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .form-group {
+        margin-bottom: 25px;
+    }
+    label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #333;
+    }
+    input[type="text"],
+    input[type="tel"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    input[type="text"]:focus,
+    input[type="tel"]:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+    }
+    input:invalid {
+        border-color: #dc3545;
+    }
+    input:valid {
+        border-color: #28a745;
+    }
+    .radio-group, .checkbox-group {
+        margin-top: 10px;
+    }
+    .radio-group span, .checkbox-group span {
+        display: block;
+        margin: 8px 0;
+    }
+    .radio-group input[type="radio"],
+    .checkbox-group input[type="checkbox"] {
+        margin-right: 8px;
+    }
+    .radio-group label,
+    .checkbox-group label {
+        display: inline;
+        font-weight: normal;
+        cursor: pointer;
+    }
+    button {
+        padding: 12px 30px;
+        margin: 10px 10px 0 0;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    button[value="draft"] {
+        background-color: #6c757d;
+        color: white;
+    }
+    button[value="draft"]:hover {
+        background-color: #545b62;
+    }
+    button[value="submit"] {
+        background-color: #007bff;
+        color: white;
+    }
+    button[value="submit"]:hover {
+        background-color: #0056b3;
+    }
+    .error {
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+        display: block;
+    }
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    .alert-error {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+    .alert-success {
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+    .alert-warning {
+        background-color: #fff3cd;
+        border: 1px solid #ffeaa7;
+        color: #856404;
+    }
+</style>
+</html>

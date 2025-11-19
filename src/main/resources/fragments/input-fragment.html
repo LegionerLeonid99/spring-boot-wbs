@@ -1,0 +1,57 @@
+<div th:fragment="inputField(question, answerRequest, index)" class="form-group">
+    <!-- Hidden field for questionId -->
+    <input type="hidden" th:name="${'answers[' + index + '].questionId'}" th:value="${question.id}" />
+
+    <label th:for="${'ans_' + question.id}" th:text="${question.text}">Question text</label>
+
+    <input th:if="${question.type == 'TEXT'}"
+           type="text"
+           th:id="${'ans_' + question.id}"
+           th:name="${'answers[' + index + '].answerText'}"
+           th:value="${answerRequest != null ? answerRequest.answerText : ''}"
+           th:required="${question.required}" />
+
+    <div th:if="${question.type == 'MULTIPLE_CHOICE'}" class="radio-group">
+        <!-- Render radio buttons only if options exist -->
+        <div th:if="${question.options != null and !question.options.isEmpty()}">
+            <span th:each="option : ${question.options}">
+                <input type="radio"
+                       th:id="${'ans_' + question.id + '_' + option}"
+                       th:name="${'answers[' + index + '].answerText'}"
+                       th:value="${option}"
+                       th:checked="${answerRequest != null && answerRequest.answerText == option}"
+                       th:required="${question.required}" />
+                <label th:for="${'ans_' + question.id + '_' + option}" th:text="${option}">Option</label>
+            </span>
+        </div>
+    </div>
+
+    <div th:if="${question.type == 'CHECKBOX'}" class="checkbox-group">
+        <!-- Render checkboxes only if options exist -->
+        <div th:if="${question.options != null and !question.options.isEmpty()}">
+            <span th:each="option : ${question.options}">
+                <input type="checkbox"
+                       th:id="${'ans_' + question.id + '_' + option}"
+                       th:name="${'answers[' + index + '].answerText'}"
+                       th:value="${option}"
+                       th:checked="${answerRequest != null && answerRequest.answerText != null && answerRequest.answerText.contains(option)}" />
+                <label th:for="${'ans_' + question.id + '_' + option}" th:text="${option}">Option</label>
+            </span>
+        </div>
+    </div>
+
+    <div th:if="${question.type == 'RADIO_BUTTON'}" class="radio-group">
+        <!-- Render radio buttons only if options exist -->
+        <div th:if="${question.options != null and !question.options.isEmpty()}">
+            <span th:each="option : ${question.options}">
+                <input type="radio"
+                       th:id="${'ans_' + question.id + '_' + option}"
+                       th:name="${'answers[' + index + '].answerText'}"
+                       th:value="${option}"
+                       th:checked="${answerRequest != null && answerRequest.answerText == option}"
+                       th:required="${question.required}" />
+                <label th:for="${'ans_' + question.id + '_' + option}" th:text="${option}">Option</label>
+            </span>
+        </div>
+    </div>
+</div>
