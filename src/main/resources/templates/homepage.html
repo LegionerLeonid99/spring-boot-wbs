@@ -1,17 +1,22 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="en">
-<head th:replace="fragments/head :: commonHead('Homepage')"></head>
-<body class="homepage">
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Welsh Blood Service</title>
+    <link rel="stylesheet" href="/homepage.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+
+
+
+</head>
+<body>
+
+
 <div class="navbar">
     <img src="/Red.png" alt="logo">
     <ul>
-        <li><a href="/homepage">Home</a></li>
-        <li>
-            <a id="form-link"
-               href="javascript:(function(){var last=localStorage.getItem('lastFormId');var id=last?parseInt(last,10):1;window.location.href='/forms/'+id;})();">
-                Form
-            </a>
-        </li>
+        <li><a href="#">Home</a></li>
+       <li><a href="#">Form</a></li>
         <li><a href="#">About Us</a></li>
         <li><a href="#">Login</a></li>
    </ul>

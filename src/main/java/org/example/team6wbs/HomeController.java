@@ -1,4 +1,3 @@
-// java
 package org.example.team6wbs;
 
 import org.springframework.stereotype.Controller;
