@@ -1,0 +1,47 @@
+package org.example.team6wbs.analysis.entity;
+
+import jakarta.persistence.*;
+import org.example.team6wbs.analysis.Complexity;
+
+@Entity
+public class Result {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+    private long authorId;
+    private Complexity complexity;
+    @ManyToOne
+    @JoinColumn(name = "location_id")
+    private Location location;
+
+    public Result(
+            long authorId,
+            Complexity complexity,
+            Location location
+    ) {
+        this.authorId = authorId;
+        this.complexity = complexity;
+        this.location = location;
+    }
+
+    public Result() {
+        this(0L, null, null);
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public long getAuthorId() {
+        return authorId;
+    }
+
+    public Complexity getComplexity() {
+        return complexity;
+    }
+
+    public Location getLocation() {
+        return location;
+    }
+}

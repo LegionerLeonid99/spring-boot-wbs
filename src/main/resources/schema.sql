@@ -80,3 +80,19 @@ INSERT INTO questions (form_id, text, order_index, required, type, options) VALU
 -- - RADIO_BUTTON for single selection with visual radio buttons
 -- - MULTIPLE_CHOICE for single selection from a list
 -- - CHECKBOX for multiple selection options
+
+
+CREATE TABLE IF NOT EXISTS locations (
+     id BIGINT PRIMARY KEY AUTO_INCREMENT,
+     latitude DOUBLE,
+     longitude DOUBLE,
+     description TEXT
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS results (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    author BIGINT,
+    complexity ENUM('Complex', 'Non-complex'),
+    location_id BIGINT,
+    FOREIGN KEY (location_id) REFERENCES locations(id)
+) ENGINE = InnoDB;

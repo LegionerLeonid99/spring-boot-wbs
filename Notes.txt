@@ -1,0 +1,72 @@
+
+Not related to donors
+if someone needs transfusion, the hospital do the investigate,
+ lots of cases where the thing is complex so they have it onto them. 
+
+Problem, getting a lot of wrong offerals, educating them to make the deicsions, provide them with a decision making system to reduce the number of wrong offerals, should only be getting complex issues
+
+Looking for a support tool that can be used by the hospitals, companies used by all of wales, main aim to provide a tool for the hospitals to go through first to triage what should be coming to them
+
+For the skeleton staff in the evenings for unexperienced staff to consult the tool rather than seniors. Algorithm type, if you do this, go here type thing. 
+
+Have you done this? Yes, No
+
+Different results to go down roots
+
+Collect all data that's refered, look at referals they got, categorize them into complex, non-complex. This should allow them decrease their number of non-complex referals. 
+
+Measuring their uses and those accessing them site, locational.
+Analysis on usage.
+
+Wrong referals are anything that's non-complex, they have a system of testing for antibodies, if there is a justification for why they have a result then its not complex. 
+
+The form will answer those questions, 
+
+Have they got an ABO group,
+are you getting mix field reactions,
+have they been transfused in the last few months? Then don't refer.
+
+Never say they cannot refer, so always have an option to refer.
+WBS is a "very big safety blanket"
+
+Tools used in person, desktop based. 
+
+Can be access from non-hospitals but needs a login for specific uses.
+
+Range of uses, but the transfusion community.
+Do not save any patient data.
+
+NO PHONE ACCESS.
+Phone access would be great but focus on desktop.
+
+Editable questions and roots.
+
+ATM everything is pen and paper and manual.
+
+They perform the testing and workout if its complex or not using a spreadsheet.
+N for non complex and C for complex.
+
+They receive a sample and request form with the testing they think is needed, only classified as urgent or non urgent. Hospitals don't determine the complexity. Mainly NHS. 
+
+Maybe have roles for system admins and region admins to give access to members.
+
+Needs to help them make decisions and educate them.
+
+Providing them with the confidence and the questions will be developed with expertise.
+The tool just guides and assist them and doesn't tell them what to do.
+
+Add notes for if its not being refered like, retest in 6 months.
+
+"Is there something else they can do in-house to try and get an answer, if no, then refer"
+
+Either say a conclusion or say it should be refered.
+
+Background analysis of whos refering it, one set of questions and an alogirthm through those questions.
+
+Can save the final conclusion, if they've been asked to refer or not.
+
+Questions will be provided.
+
+Save how far they've gone through the alogirm
+
+save how many episodes in a month
