@@ -1,0 +1,38 @@
+<!doctype html>
+<html
+        lang="en"
+        xmlns:th="http://www.thymeleaf.org"
+>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Analysis</title>
+
+    <link th:replace="~{analysis/fragments/intensityMap :: leaflet-css}"/>
+    <script th:replace="~{analysis/fragments/intensityMap :: leaflet-js}"></script>
+    <script th:replace="~{analysis/fragments/intensityMap :: leaflet-heat-js}"></script>
+</head>
+<body>
+
+    <div class="container">
+
+        <section>
+            <h1>Analysis</h1>
+            <div th:replace="analysis/fragments/intensityMap :: intensityMap(${intensityPoints})"></div>
+
+            <table>
+                <tr>
+                    <td>Most Used: </td>
+                    <td th:text="${mostIntensity[3]}">N/A</td>
+                </tr>
+                <tr>
+                    <td>Least Used: </td>
+                    <td th:text="${leastIntensity[3]}">N/A</td>
+                </tr>
+            </table>
+        </section>
+
+    </div>
+
+</body>
+</html>
