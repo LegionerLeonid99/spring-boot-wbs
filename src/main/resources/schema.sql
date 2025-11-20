@@ -1,10 +1,10 @@
 -- Drop existing tables to ensure clean schema (handles foreign key constraints)
 DROP TABLE IF EXISTS form_answer;
 DROP TABLE IF EXISTS form_response;
-DROP TABLE IF EXISTS questions;
+DROP TABLE IF EXISTS form_questions;
 
 -- Table for form questions
-CREATE TABLE questions (
+CREATE TABLE form_questions (
                            id BIGINT PRIMARY KEY AUTO_INCREMENT,
                            form_id BIGINT NOT NULL,
                            text VARCHAR(1024) NOT NULL,
@@ -52,7 +52,7 @@ CREATE TABLE form_answer (
 
 
 -- Insert diverse sample questions for Patient Intake Form
-INSERT INTO questions (form_id, text, order_index, required, type, options) VALUES
+INSERT INTO form_questions (form_id, text, order_index, required, type, options) VALUES
     -- Text input questions
     (1, 'What is your full name?', 1, TRUE, 'TEXT', NULL),
     (1, 'What is your phone number?', 2, TRUE, 'TEXT', NULL),

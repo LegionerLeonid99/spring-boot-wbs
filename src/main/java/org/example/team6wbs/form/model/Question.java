@@ -3,7 +3,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
-@Table("questions")
+@Table("form_questions")
 public class Question {
     @Id private Long id;
     @Column("form_id") private Long formId;

@@ -3,9 +3,11 @@ package org.example.team6wbs.questionnaire.controller;
 import org.example.team6wbs.questionnaire.dto.QuestionDto;
 import org.example.team6wbs.questionnaire.entity.Session;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
+import org.example.team6wbs.viewQuestionnaireResults.QuestionnaireResults;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -82,10 +84,20 @@ public class QuestionnaireController {
         }
     }
 //
-    @GetMapping("/complete")
-    public String completeQuestionnaire(@RequestParam("sessionId") Long sessionId, Model model) {
-        model.addAttribute("sessionId", sessionId);
-        return "questionnaire/complete";
+//    @GetMapping("/complete")
+//    public String completeQuestionnaire(@RequestParam("sessionId") Long sessionId, Model model) {
+//        model.addAttribute("sessionId", sessionId);
+//        return "questionnaire/complete";
+//    }
+
+    @GetMapping("/viewResults")
+    public ModelAndView viewResults() {
+        ModelAndView mav = new ModelAndView("viewResults");
+
+        QuestionnaireResults results = new QuestionnaireResults("Complex", "detected ...",
+                "Q1: yes, Q2: no", "caseID:A001");
+        mav.addObject("results", results);
+        return mav;
     }
 
     @GetMapping("/resume")
