@@ -3,12 +3,21 @@ package org.example.team6wbs.analysis.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletRequest;
 import org.example.team6wbs.utility.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 @Service
 public class AnalysisService {
+
+    public String getClientIp(HttpServletRequest request) {
+        String ip = request.getHeader("X-Forwarded-For");
+        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip) || !ip.contains(",")) {
+            return request.getRemoteAddr();
+        }
+        return ip.split(",")[0];
+    }
 
     public Pair<Double, Double> getCoordinates(String address) {
         RestTemplate restTemplate = new RestTemplate();
@@ -23,7 +32,7 @@ public class AnalysisService {
 
             String location = root.path("city").textValue() + ", " + root.path("regionName").textValue();
 
-            return new Pair(lat, lon);
+            return new Pair<>(lat, lon);
 
         } catch(JsonProcessingException e) {
             e.printStackTrace();

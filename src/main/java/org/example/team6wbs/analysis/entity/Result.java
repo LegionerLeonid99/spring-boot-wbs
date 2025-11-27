@@ -3,7 +3,10 @@ package org.example.team6wbs.analysis.entity;
 import jakarta.persistence.*;
 import org.example.team6wbs.analysis.Complexity;
 
+import java.time.LocalDateTime;
+
 @Entity
+@Table(name = "results")
 public class Result {
 
     @Id
@@ -14,6 +17,7 @@ public class Result {
     @ManyToOne
     @JoinColumn(name = "location_id")
     private Location location;
+    private LocalDateTime time;
 
     public Result(
             long authorId,
@@ -23,6 +27,7 @@ public class Result {
         this.authorId = authorId;
         this.complexity = complexity;
         this.location = location;
+        this.time = LocalDateTime.now();
     }
 
     public Result() {
@@ -43,5 +48,9 @@ public class Result {
 
     public Location getLocation() {
         return location;
+    }
+
+    public LocalDateTime getTime() {
+        return time;
     }
 }
