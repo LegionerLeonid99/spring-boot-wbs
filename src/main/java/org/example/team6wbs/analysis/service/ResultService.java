@@ -1,14 +1,10 @@
 package org.example.team6wbs.analysis.service;
 
-import org.example.team6wbs.analysis.entity.Location;
 import org.example.team6wbs.analysis.entity.Result;
 import org.example.team6wbs.analysis.repository.LocationRepository;
 import org.example.team6wbs.analysis.repository.ResultRepository;
-import org.example.team6wbs.utility.Pair;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -28,5 +24,17 @@ public class ResultService {
 
     public List<Object[]> getIntensityPoints() {
         return this.locationRepository.getLocationFrequencies();
+    }
+
+    public List<Object[]> getFrequencyByTime() {
+        return this.resultRepository.getFrequencyByTime();
+    }
+
+    public long getResultCount() {
+        return this.resultRepository.count();
+    }
+
+    public long getLocationCount() {
+        return this.locationRepository.count();
     }
 }

@@ -47,7 +47,7 @@ CREATE TABLE form_answer (
                              INDEX idx_form_response_id (form_response_id),
                              INDEX idx_question_id (question_id),
                              FOREIGN KEY (form_response_id) REFERENCES form_response(id) ON DELETE CASCADE,
-                             FOREIGN KEY (question_id) REFERENCES questions(id)
+                             FOREIGN KEY (question_id) REFERENCES form_questions(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -91,8 +91,9 @@ CREATE TABLE IF NOT EXISTS locations (
 
 CREATE TABLE IF NOT EXISTS results (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    author BIGINT,
+    author_id BIGINT,
     complexity ENUM('Complex', 'Non-complex'),
     location_id BIGINT,
+    time TIMESTAMP,
     FOREIGN KEY (location_id) REFERENCES locations(id)
 ) ENGINE = InnoDB;
