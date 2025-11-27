@@ -1,7 +1,7 @@
 package org.example.team6wbs.questionnaire.config;
 
-import org.example.team6wbs.questionnaire.dao.AnswerDao;
-import org.example.team6wbs.questionnaire.dao.QuestionDao;
+import org.example.team6wbs.questionnaire.repository.AnswerRepository;
+import org.example.team6wbs.questionnaire.repository.QuestionsRepository;
 import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Question;
 import org.springframework.boot.CommandLineRunner;
@@ -10,153 +10,118 @@ import org.springframework.stereotype.Component;
 @Component
 public class DataInitializer implements CommandLineRunner {
 
-    private final QuestionDao questionDao;
-    private final AnswerDao answerDao;
+    private static final String REFER_TO_RCI = "Refer to RCI";
 
-    public DataInitializer(QuestionDao questionDao, AnswerDao answerDao) {
-        this.questionDao = questionDao;
-        this.answerDao = answerDao;
+    private final QuestionsRepository questionsRepository;
+    private final AnswerRepository answerRepository;
+
+    public DataInitializer(QuestionsRepository questionsRepository, AnswerRepository answerRepository) {
+        this.questionsRepository = questionsRepository;
+        this.answerRepository = answerRepository;
     }
 
     @Override
     public void run(String... args) {
-        // Only initialize if no questions exist
-        if (questionDao.count() == 0) {
-            initializeQuestions();
-        }
+        // Clear existing data and reinitialize (for development)
+
+//        answerRepository.deleteAll();
+//        questionsRepository.deleteAll();
+//        initializeQuestions();
+
+        // For production, use this instead:
+        // if (questionsRepository.count() == 0) {
+        //     initializeQuestions();
+        // }
     }
 
     private void initializeQuestions() {
-        // Q1: What is the main reason you're considering a referral?
-        Question q1 = new Question("What is the main reason you're considering a referral?");
-        q1.setIsFirstQuestion(true);
-        q1 = questionDao.save(q1);
+        // ABO Category Questions
+        // Q1: Do you have a valid ABO? (First Question)
+        Question abo_q1 = new Question("Do you have a valid ABO?");
+        abo_q1.setIsFirstQuestion(true);
+        abo_q1.setCategory("ABO");
+        abo_q1.setSuggestion("Valid ABO group – no dual population reactions, accepted control result, reverse group reactions as expected. (Picture)");
+        abo_q1 = questionsRepository.save(abo_q1);
 
-        // Q2: How urgent does the situation feel?
-        Question q2 = new Question("How urgent does the situation feel?");
-        q2 = questionDao.save(q2);
+        // Q2: Has patient been transfused in last 3 months?
+        Question abo_q2 = new Question("Has patient been transfused in last 3 months?");
+        abo_q2.setCategory("ABO");
+        abo_q2.setSuggestion("Recent transfusions (within 3 months) can cause mixed field reactions due to the presence of both donor and recipient red cells in circulation.");
+        abo_q2 = questionsRepository.save(abo_q2);
 
-        // Q3: Have any initial steps already been taken?
-        Question q3 = new Question("Have any initial steps already been taken?");
-        q3 = questionDao.save(q3);
+        // Q3: Is the patient > 6 months old?
+        Question abo_q3 = new Question("Is the patient > 6 months old?");
+        abo_q3.setCategory("ABO");
+        abo_q3.setSuggestion("ABO antigens are not fully developed on neonates, which can cause dual population reactions. Re-testing at 6 months is advised when ABO antigens are more fully expressed.");
+        abo_q3.setInformationPoint("ABO antigens are not fully developed on neonates, explaining dual population reactions. Re-testing at 6 months is advised for");
+        abo_q3 = questionsRepository.save(abo_q3);
 
-        // Q4: Would specialist involvement add clear value at this stage?
-        Question q4 = new Question("Would specialist involvement add clear value at this stage?");
-        q4 = questionDao.save(q4);
+        // Q4: Was the patient transfused identical ABO type? E.g. group A to a group A
+        Question abo_q4 = new Question("Was the patient transfused identical ABO type? E.g. group A to a group A");
+        abo_q4.setCategory("ABO");
+        abo_q4.setSuggestion("If identical ABO type was transfused, the dual population reaction is expected and acceptable. If different ABO type was transfused, this may indicate a problem.");
+        abo_q4 = questionsRepository.save(abo_q4);
 
-        // Q5: Is there uncertainty about the current diagnosis or care plan?
-        Question q5 = new Question("Is there uncertainty about the current diagnosis or care plan?");
-        q5 = questionDao.save(q5);
+        // Q5: Has the patient received a Bone Marrow Transplant/ Stem Cell Transplant?
+        Question abo_q5 = new Question("Has the patient received a Bone Marrow Transplant/ Stem Cell Transplant?");
+        abo_q5.setCategory("ABO");
+        abo_q5.setSuggestion("BMT/SCT patients may have mixed chimerism, resulting in dual population reactions. This is expected during the engraftment period.");
+        abo_q5 = questionsRepository.save(abo_q5);
 
-        // Q6: Are there any risks or complexities that might benefit from external input?
-        Question q6 = new Question("Are there any risks or complexities that might benefit from external input?");
-        q6 = questionDao.save(q6);
+        // Q6: Is the dual population supported by the transfusion information?
+        Question abo_q6 = new Question("Is the dual population supported by the transfusion information?");
+        abo_q6.setCategory("ABO");
+        abo_q6.setSuggestion("Verify that the dual population reaction matches the transfusion history. If the reaction pattern is consistent with recent transfusion of a different ABO type, this explains the mixed field reaction.");
+        abo_q6 = questionsRepository.save(abo_q6);
 
-        // Q7: What outcome are you hoping for from this process?
-        Question q7 = new Question("What outcome are you hoping for from this process?");
-        q7 = questionDao.save(q7);
+        // Q7: Is the dual population supported by BMT/ SCT information?
+        Question abo_q7 = new Question("Is the dual population supported by BMT/ SCT information?");
+        abo_q7.setCategory("ABO");
+        abo_q7.setSuggestion("BMT/SCT patients may have mixed chimerism where both donor and recipient cells are present. The dual population reaction should match the BMT/SCT history and transfusion protocol.");
+        abo_q7.setInformationPoint("BMT/SCT patients have strict transfusion protocol which must be followed");
+        abo_q7 = questionsRepository.save(abo_q7);
 
-        // Answers for Q1
-        Answer a1_specialist = new Answer("To get specialist input");
-        a1_specialist.setQuestion(q1);
-        a1_specialist.setNextQuestion(q2);
-        answerDao.save(a1_specialist);
+        // Answers for ABO Q1: Do you have a valid ABO?
+        saveAnswer(abo_q1, null, "Yes", 0, null);
+        saveAnswer(abo_q1, abo_q2, "No", 20, null);
 
-        Answer a1_confirm = new Answer("To confirm a diagnosis");
-        a1_confirm.setQuestion(q1);
-        a1_confirm.setNextQuestion(q2);
-        answerDao.save(a1_confirm);
+        // Answers for ABO Q2: Has patient been transfused in last 3 months?
+        saveAnswer(abo_q2, abo_q4, "Yes", 15, null);
+        saveAnswer(abo_q2, abo_q3, "No", 3, null);
 
-        Answer a1_support = new Answer("To support ongoing care");
-        a1_support.setQuestion(q1);
-        a1_support.setNextQuestion(q2);
-        answerDao.save(a1_support);
+        // Answers for ABO Q3: Is the patient > 6 months old?
+        saveAnswer(abo_q3, abo_q4, "Yes", 0, null);
+        saveAnswer(abo_q3, null, "No", 8, null);
 
-        // Answers for Q2
-        Answer a2_immediate = new Answer("Immediate concern");
-        a2_immediate.setQuestion(q2);
-        a2_immediate.setNextQuestion(q3);
-        answerDao.save(a2_immediate);
+        // Answers for ABO Q4: Was the patient transfused identical ABO type?
+        saveAnswer(abo_q4, abo_q5, "Yes", 5, null);
+        saveAnswer(abo_q4, abo_q6, "No", 12, null);
 
-        Answer a2_soon = new Answer("Needs attention soon");
-        a2_soon.setQuestion(q2);
-        a2_soon.setNextQuestion(q3);
-        answerDao.save(a2_soon);
+        // Answers for ABO Q5: Has the patient received a Bone Marrow Transplant/ Stem Cell Transplant?
+        saveAnswer(abo_q5, abo_q7, "Yes", 15, null);
+        saveAnswer(abo_q5, null, "No", 0, REFER_TO_RCI);
 
-        Answer a2_monitor = new Answer("Can be monitored for now");
-        a2_monitor.setQuestion(q2);
-        a2_monitor.setNextQuestion(q4);
-        answerDao.save(a2_monitor);
+        // Answers for ABO Q6: Is the dual population supported by the transfusion information?
+        saveAnswer(abo_q6, null, "Yes", 0, null);
+        saveAnswer(abo_q6, null, "No", 10, REFER_TO_RCI);
 
-        // Answers for Q3
-        Answer a3_yes = new Answer("Yes, basic checks completed");
-        a3_yes.setQuestion(q3);
-        a3_yes.setNextQuestion(q5);
-        answerDao.save(a3_yes);
+        // Answers for ABO Q7: Is the dual population supported by BMT/ SCT information?
+        saveAnswer(abo_q7, null, "Yes", 2, null);
+        saveAnswer(abo_q7, null, "No", 12, REFER_TO_RCI);
+    }
 
-        Answer a3_no = new Answer("No, still gathering information");
-        a3_no.setQuestion(q3);
-        a3_no.setNextQuestion(q5);
-        answerDao.save(a3_no);
-
-        // Answers for Q4
-        Answer a4_yes = new Answer("Yes");
-        a4_yes.setQuestion(q4);
-        a4_yes.setNextQuestion(q6);
-        answerDao.save(a4_yes);
-
-        Answer a4_possibly = new Answer("Possibly, but not certain");
-        a4_possibly.setQuestion(q4);
-        a4_possibly.setNextQuestion(q6);
-        answerDao.save(a4_possibly);
-
-        Answer a4_no = new Answer("No");
-        a4_no.setQuestion(q4);
-        a4_no.setNextQuestion(null); // END: Consider monitoring or internal discussion
-        answerDao.save(a4_no);
-
-        // Answers for Q5
-        Answer a5_yes = new Answer("Yes, it's unclear");
-        a5_yes.setQuestion(q5);
-        a5_yes.setNextQuestion(q6);
-        answerDao.save(a5_yes);
-
-        Answer a5_no = new Answer("No, it's fairly clear");
-        a5_no.setQuestion(q5);
-        a5_no.setNextQuestion(q6);
-        answerDao.save(a5_no);
-
-        // Answers for Q6
-        Answer a6_yes = new Answer("Yes, definitely");
-        a6_yes.setQuestion(q6);
-        a6_yes.setNextQuestion(q7);
-        answerDao.save(a6_yes);
-
-        Answer a6_notsure = new Answer("Not sure");
-        a6_notsure.setQuestion(q6);
-        a6_notsure.setNextQuestion(q7);
-        answerDao.save(a6_notsure);
-
-        Answer a6_no = new Answer("No, it's straightforward");
-        a6_no.setQuestion(q6);
-        a6_no.setNextQuestion(null); // END: Likely manageable without referral
-        answerDao.save(a6_no);
-
-        // Answers for Q7
-        Answer a7_guidance = new Answer("Clear guidance on treatment");
-        a7_guidance.setQuestion(q7);
-        a7_guidance.setNextQuestion(null); // END: Consider seeking advice or referral
-        answerDao.save(a7_guidance);
-
-        Answer a7_confirmation = new Answer("Confirmation that referral is appropriate");
-        a7_confirmation.setQuestion(q7);
-        a7_confirmation.setNextQuestion(null); // END: Discuss with senior colleague
-        answerDao.save(a7_confirmation);
-
-        Answer a7_reassurance = new Answer("Reassurance that referral is not needed");
-        a7_reassurance.setQuestion(q7);
-        a7_reassurance.setNextQuestion(null); // END: Monitoring may be appropriate
-        answerDao.save(a7_reassurance);
+    private void saveAnswer(Question question,
+                            Question nextQuestion,
+                            String text,
+                            long weight,
+                            String endMessage) {
+        Answer answer = new Answer(text);
+        answer.setQuestion(question);
+        answer.setNextQuestion(nextQuestion);
+        answer.setWeight(weight);
+        if (endMessage != null && !endMessage.isBlank()) {
+            answer.setEndMessage(endMessage);
+        }
+        answerRepository.save(answer);
     }
 }
-

@@ -1,4 +1,4 @@
-package org.example.team6wbs.questionnaire.dao;
+package org.example.team6wbs.questionnaire.repository;
 
 
 import org.example.team6wbs.questionnaire.entity.Session;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class SessionDao {
+public class SessionRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -36,10 +36,16 @@ public class SessionDao {
         }
 
         session.setIsCompleted(rs.getBoolean("is_completed"));
+
+        Long initialWeight = rs.getLong("initial_weight");
+        if (!rs.wasNull()) {
+            session.setInitialWeight(initialWeight);
+        }
+
         return session;
     };
 
-    public SessionDao(JdbcTemplate jdbcTemplate) {
+    public SessionRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -52,7 +58,7 @@ public class SessionDao {
     }
 
     private Session insert(Session session) {
-        String sql = "INSERT INTO sessions (session_type,created_at,updated_at, is_completed) VALUES (?,?,?,?)";
+        String sql = "INSERT INTO sessions (session_type, created_at, updated_at, is_completed, initial_weight) VALUES (?, ?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         LocalDateTime now = LocalDateTime.now();
@@ -69,6 +75,11 @@ public class SessionDao {
             ps.setTimestamp(2, Timestamp.valueOf(session.getCreatedAt()));
             ps.setTimestamp(3, Timestamp.valueOf(session.getUpdatedAt()));
             ps.setBoolean(4, session.getIsCompleted() != null ? session.getIsCompleted() : false);
+            if (session.getInitialWeight() != null) {
+                ps.setLong(5, session.getInitialWeight());
+            } else {
+                ps.setNull(5, java.sql.Types.BIGINT);
+            }
             return ps;
         }, keyHolder);
 
@@ -77,26 +88,34 @@ public class SessionDao {
     }
 
     private Session update(Session session) {
-        String sql = "UPDATE sessions SET session_type = ?, updated_at = ?, is_completed = ? WHERE id = ?";
+        String sql = "UPDATE sessions SET session_type = ?, updated_at = ?, is_completed = ?, initial_weight = ? WHERE id = ?";
         LocalDateTime now = LocalDateTime.now();
         session.setUpdatedAt(now);
 
-        jdbcTemplate.update(sql,
-                            session.getSessionType().name(),
-                            Timestamp.valueOf(session.getUpdatedAt()),
-                            session.getIsCompleted() != null ? session.getIsCompleted() : false,
-                            session.getId());
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            ps.setString(1, session.getSessionType().name());
+            ps.setTimestamp(2, Timestamp.valueOf(session.getUpdatedAt()));
+            ps.setBoolean(3, session.getIsCompleted() != null ? session.getIsCompleted() : false);
+            if (session.getInitialWeight() != null) {
+                ps.setLong(4, session.getInitialWeight());
+            } else {
+                ps.setNull(4, java.sql.Types.BIGINT);
+            }
+            ps.setLong(5, session.getId());
+            return ps;
+        });
         return session;
     }
 
     public Optional<Session> findById(long id) {
-        String sql = "SELECT id, session_type, created_at, updated_at, is_completed FROM sessions WHERE id = ?";
+        String sql = "SELECT id, session_type, created_at, updated_at, is_completed, initial_weight FROM sessions WHERE id = ?";
         List<Session> sessions = jdbcTemplate.query(sql, sessionRowMapper, id);
         return sessions.isEmpty() ? Optional.empty() : Optional.of(sessions.get(0));
     }
 
     public List<Session> findAll() {
-        String sql = "SELECT id, session_type, created_at, updated_at, is_completed FROM sessions";
+        String sql = "SELECT id, session_type, created_at, updated_at, is_completed, initial_weight FROM sessions";
         return jdbcTemplate.query(sql, sessionRowMapper);
     }
 

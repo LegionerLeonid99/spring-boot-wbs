@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="footer mt-auto py-5 bg-dark text-light">
+    <div class="container" style="padding: 0 20px;">
+        <div class="row">
+            <div class="col-md-4 mb-3 mb-md-0">
+                <h5 class="text-uppercase mb-3">Welsh Blood Service</h5>
+                <p class="small">
+                    Gwasanaeth Gwaed Cymru<br/>
+                    Providing life-saving blood services across Wales
+                </p>
+            </div>
+            <div class="col-md-4 offset-md-4">
+                <h5 class="text-uppercase mb-3">Contact Information</h5>
+                <p class="small">
+                    <i class="bi bi-telephone"></i> Emergency: 999<br/>
+                    <i class="bi bi-envelope"></i> info@welshblood.org.uk<br/>
+                    <i class="bi bi-geo-alt"></i> Wales, United Kingdom
+                </p>
+            </div>
+        </div>
+        <hr class="my-3 bg-light"/>
+        <div class="row">
+            <div class="col-12 text-center">
+                <p class="small mb-0">
+                    &copy; <span th:text="${#dates.year(#dates.createNow())}">2025</span> Welsh Blood Service. All rights reserved.
+                    | <a href="#" class="text-light text-decoration-none">Privacy Policy</a>
+                    | <a href="#" class="text-light text-decoration-none">Terms of Service</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
+

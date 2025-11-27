@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Statement</title>
+    <link rel="stylesheet" href="/statement.css">
+</head>
+<body>
+
+    <h1>Patient Record Review</h1>
+
+    <div class="category-header" th:text="'Category: ' + ${selectedCategory}">Category: category</div>
+
+    <!--Review the patients record for the following:-->
+    <!-- - Transfusion history-->
+    <!-- - BMT history-->
+    <!-- - Monoclonal Antibody therapies-->
+    <!-- - Pregnancies-->
+    <p>Review the patients record for the following:</p>
+    <ul class="statement-points">
+        <li>Transfusion history</li>
+        <li>BMT history</li>
+        <li>Monoclonal Antibody therapies</li>
+        <li>Pregnancies</li>
+    </ul>
+
+    <div class="continue-btn-container">
+        <a th:href="${urlPrefix != null ? (urlPrefix + '/question?category=' + selectedCategory + '&sessionId=' + sessionId) : ('/questionnaire/question?category=' + selectedCategory + '&sessionId=' + sessionId)}" class="continue-btn">
+            Continue
+        </a>
+    </div>
+</body>
+</html>
