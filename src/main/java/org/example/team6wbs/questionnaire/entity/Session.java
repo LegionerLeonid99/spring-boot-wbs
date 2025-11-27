@@ -1,11 +1,7 @@
 package org.example.team6wbs.questionnaire.entity;
 
-
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "sessions")
@@ -15,11 +11,11 @@ public class Session {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "session_type", nullable = false, length = 50)
     @Enumerated(EnumType.STRING)
+    @Column(name = "session_type", nullable = false, length = 50)
     private SessionType sessionType;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
@@ -28,8 +24,8 @@ public class Session {
     @Column(name = "is_completed")
     private Boolean isCompleted = false;
 
-    @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SessionAnswer> sessionAnswers = new ArrayList<>();
+    @Column(name = "initial_weight")
+    private Long initialWeight;
 
     public enum SessionType {
         PATIENT_CASE,
@@ -47,8 +43,7 @@ public class Session {
         updatedAt = LocalDateTime.now();
     }
 
-    public Session() {
-    }
+    public Session() {}
 
     public Session(SessionType sessionType) {
         this.sessionType = sessionType;
@@ -74,13 +69,7 @@ public class Session {
 
     public void setIsCompleted(Boolean isCompleted) { this.isCompleted = isCompleted; }
 
-    public List<SessionAnswer> getSessionAnswers() { return sessionAnswers; }
+    public Long getInitialWeight() { return initialWeight; }
 
-    public void setSessionAnswers(List<SessionAnswer> sessionAnswers) { this.sessionAnswers = sessionAnswers; }
-
-    public void addSessionAnswer(SessionAnswer sessionAnswer) {
-        sessionAnswers.add(sessionAnswer);
-        sessionAnswer.setSession(this);
-    }
+    public void setInitialWeight(Long initialWeight) { this.initialWeight = initialWeight; }
 }
-

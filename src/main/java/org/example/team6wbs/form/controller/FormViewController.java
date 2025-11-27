@@ -5,7 +5,7 @@ import org.example.team6wbs.form.dto.AnswerRequest;
 import org.example.team6wbs.form.dto.FormDto;
 import org.example.team6wbs.form.dto.FormResponseDto;
 import org.example.team6wbs.form.dto.FormResponseRequest;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.example.team6wbs.form.repository.FormAnswerOptionRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -28,11 +28,19 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.example.team6wbs.form.model.FormAnswer;
 import org.example.team6wbs.form.model.FormResponse;
 
+import java.util.concurrent.atomic.AtomicLong;
+
 @Controller
 public class FormViewController {
 
-    @Autowired
-    private FormService service;
+    private final FormService service;
+    private final FormAnswerOptionRepository formAnswerOptionRepository;
+
+    // Constructor injection for required services
+    public FormViewController(FormService service, FormAnswerOptionRepository formAnswerOptionRepository) {
+        this.service = service;
+        this.formAnswerOptionRepository = formAnswerOptionRepository;
+    }
 
     @GetMapping("/forms/{formId}")
     public String showForm(@PathVariable Long formId, Model model) {
@@ -53,7 +61,7 @@ public class FormViewController {
 
         model.addAttribute("form", form);
         model.addAttribute("formResponseRequest", formResponseRequest);
-        return "form-view";
+        return "form/form-view";
     }
 
     @GetMapping("/forms/{formId}/edit")
@@ -88,9 +96,21 @@ public class FormViewController {
         model.addAttribute("form", form);
         model.addAttribute("formResponseRequest", request);
         model.addAttribute("editingDraftId", draftId);
-        return "form-view";
+        return "form/form-view";
     }
 
+    /**
+     * Handles the submission of a form, including saving drafts and final submission.
+     *
+     * @param formId The ID of the form being submitted.
+     * @param request The form response request containing answers and metadata.
+     * @param result Binding result for validation errors.
+     * @param model The model to pass data to the view.
+     * @param redirectAttrs Redirect attributes for passing messages to the next request.
+     * @param action The action to perform ("draft" or "submit").
+     * @param httpRequest The HTTP servlet request for accessing raw request parameters.
+     * @return The name of the view to render or a redirect URL.
+     */
     @PostMapping("/forms/{formId}/submit")
     public String submitForm(@PathVariable Long formId,
                              @Valid @ModelAttribute FormResponseRequest request,
@@ -100,43 +120,76 @@ public class FormViewController {
                              @RequestParam("action") String action,
                              HttpServletRequest httpRequest) {
 
+        AtomicLong totalWeight = new AtomicLong(0L);
+
+        // Set the form ID in the request object
         request.setFormId(formId);
 
+        // Retrieve the list of questions for the form
         List<org.example.team6wbs.form.dto.QuestionDto> questions = service.getQuestionsByFormId(formId);
 
+        // Process answers if they exist in the request
         if (request.getAnswers() != null) {
             ObjectMapper mapper = new ObjectMapper();
             for (int i = 0; i < request.getAnswers().size(); i++) {
                 AnswerRequest answer = request.getAnswers().get(i);
                 if (answer == null) continue;
+
+                // Find the corresponding question for the answer
                 org.example.team6wbs.form.dto.QuestionDto q = questions.stream()
                         .filter(x -> x.id().equals(answer.getQuestionId()))
                         .findFirst().orElse(null);
+
+                // Determine answer words to check against DB
+                List<String> submittedValues = new ArrayList<>();
+
+                // Handle answers for checkbox-type questions
                 if (q != null && "CHECKBOX".equalsIgnoreCase(q.type())) {
                     String paramName = "answers[" + i + "].answerText";
                     String[] values = httpRequest.getParameterValues(paramName);
                     if (values != null && values.length > 0) {
                         try {
+                            // Convert checkbox values to JSON
                             String json = mapper.writeValueAsString(Arrays.asList(values));
                             answer.setAnswerText(json);
                         } catch (Exception e) {
+                            // Fallback to manually constructing a JSON-like string
                             String joined = Arrays.stream(values)
                                     .map(v -> v == null ? "" : v.replace("\\", "\\\\").replace("\"", "\\\""))
                                     .map(v -> '"' + v + '"')
                                     .collect(Collectors.joining(","));
                             answer.setAnswerText("[" + joined + "]");
                         }
+                        submittedValues.addAll(Arrays.asList(values));
                     } else {
                         answer.setAnswerText(null);
                     }
+                } else {
+                    // Non-checkbox: single text value
+                    if (answer.getAnswerText() != null && !answer.getAnswerText().isEmpty()) {
+                        submittedValues.add(answer.getAnswerText());
+                    }
+                }
+
+                // For each submitted value, lookup predefined answer and add weight
+                for (String val : submittedValues) {
+                    if (val == null) continue;
+                    String normalized = val.trim();
+                    if (normalized.isEmpty()) continue;
+
+                    formAnswerOptionRepository.findByQuestionIdAndText(answer.getQuestionId(), normalized)
+                            .ifPresent(a -> totalWeight.addAndGet(a.getWeight() == null ? 0L : a.getWeight()));
                 }
             }
         }
 
+        // Handle saving the form as a draft
         if ("draft".equals(action)) {
             try {
                 String editingDraftIdParam = httpRequest.getParameter("editingDraftId");
                 Long usedDraftId = null;
+
+                // Check if an existing draft is being edited
                 if (editingDraftIdParam != null && !editingDraftIdParam.isEmpty()) {
                     usedDraftId = Long.valueOf(editingDraftIdParam);
                     FormResponse existingDraft = service.getFormResponseById(usedDraftId);
@@ -145,10 +198,12 @@ public class FormViewController {
                     service.draftFormResponse(request.getFormId(), existingDraft.getPatientId());
                     service.deleteAnswersForFormResponse(usedDraftId);
                 } else {
+                    // Create a new draft
                     FormResponseDto draft = service.draftFormResponse(request);
                     usedDraftId = draft.id();
                 }
 
+                // Save answers for the draft
                 for (int i = 0; i < request.getAnswers().size(); i++) {
                     AnswerRequest answer = request.getAnswers().get(i);
                     if (answer != null && answer.getAnswerText() != null && !answer.getAnswerText().trim().isEmpty()) {
@@ -156,26 +211,31 @@ public class FormViewController {
                     }
                 }
 
+                // Add success message and redirect to confirmation
                 redirectAttrs.addFlashAttribute("message", "Draft saved successfully! You can continue later.");
                 redirectAttrs.addFlashAttribute("messageType", "success");
                 redirectAttrs.addFlashAttribute("draftId", usedDraftId);
                 redirectAttrs.addFlashAttribute("draftFormId", request.getFormId());
+                redirectAttrs.addFlashAttribute("initialWeight", totalWeight.get());
                 return "redirect:/confirmation";
             } catch (Exception e) {
+                // Handle errors during draft saving
                 FormDto form = service.getForm(formId);
                 form.setQuestions(service.getQuestionsByFormId(formId));
                 model.addAttribute("form", form);
                 model.addAttribute("errorMessage", "System error while saving draft: " + e.getMessage() +
                         ". Your responses have been preserved. Please try again.");
                 model.addAttribute("messageType", "error");
-                return "form-view";
+                return "form/form-view";
             }
         }
 
+        // Handle validation errors
         if (result.hasErrors()) {
             FormDto form = service.getForm(formId);
             form.setQuestions(service.getQuestionsByFormId(formId));
 
+            // Reinitialize answers if missing
             if (request.getAnswers() == null || request.getAnswers().isEmpty()) {
                 List<AnswerRequest> answers = new ArrayList<>();
                 for (int i = 0; i < form.getQuestions().size(); i++) {
@@ -186,30 +246,34 @@ public class FormViewController {
                 request.setAnswers(answers);
             }
 
+            // Add error message and return to the form view
             model.addAttribute("form", form);
             model.addAttribute("errorMessage", "Please correct the errors below before submitting.");
             model.addAttribute("messageType", "error");
-            return "form-view";
+            return "form/form-view";
         }
 
+        // Handle final form submission
         try {
             FormResponseDto draft = service.draftFormResponse(request);
             service.submitFormResponse(draft.id(), request);
 
-            // store the template form id so confirmation and homepage JS can persist it
+            // Add success message and redirect to confirmation
             redirectAttrs.addFlashAttribute("submittedFormId", request.getFormId());
-
             redirectAttrs.addFlashAttribute("message", "Form submitted successfully!");
             redirectAttrs.addFlashAttribute("messageType", "success");
-            return "redirect:/confirmation";
+            // Pass initial computed weight (e.g., from form fields like blood type) to confirmation so it can be forwarded to the questionnaire
+            redirectAttrs.addFlashAttribute("initialWeight", totalWeight.get());
+             return "redirect:/confirmation";
         } catch (Exception e) {
+            // Handle errors during submission
             FormDto form = service.getForm(formId);
             form.setQuestions(service.getQuestionsByFormId(formId));
             model.addAttribute("form", form);
             model.addAttribute("errorMessage", "System error during submission: " + e.getMessage() +
                     ". Your responses have been preserved. Please try again or save as draft.");
             model.addAttribute("messageType", "error");
-            return "form-view";
+            return "form/form-view";
         }
     }
 
@@ -220,6 +284,6 @@ public class FormViewController {
 
     @GetMapping("/confirmation")
     public String confirmation() {
-        return "confirmation";
+        return "form/confirmation";
     }
 }

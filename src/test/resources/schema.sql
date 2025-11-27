@@ -6,8 +6,7 @@ CREATE TABLE IF NOT EXISTS questions (
                            form_id BIGINT NOT NULL,
                            text VARCHAR(1024) NOT NULL,
                            order_index INT NOT NULL,
-                           required BOOLEAN NOT NULL DEFAULT FALSE,
-                           type VARCHAR(50) NOT NULL
+                           required BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE INDEX IF NOT EXISTS idx_form_id ON questions(form_id);
@@ -38,5 +37,3 @@ CREATE TABLE IF NOT EXISTS form_answer (
 
 CREATE INDEX IF NOT EXISTS idx_form_answer_response_id ON form_answer(form_response_id);
 CREATE INDEX IF NOT EXISTS idx_form_answer_question_id ON form_answer(question_id);
-
-

@@ -32,7 +32,7 @@ public class LoginController {
                 return "AdminDashboard";
             }
 
-            return "StaffDashboard";
+            return "redirect:/forms/1";
         }
 
         return "login";
