@@ -18,7 +18,7 @@
 <body>
     <div th:replace="~{fragments/head :: navbar(currentPage='analysis')}"></div>
 
-    <div class="panel">
+    <section class="container panel">
 
         <div class="panel-header">
             <div class="panel-header-title">
@@ -78,7 +78,7 @@
 
         <div th:replace="fragments/intensity-map :: intensityMap(${intensityPoints})"></div>
 
-    </div>
+    </section>
 
     <div th:replace="~{fragments/footer :: footer}"></div>
 
