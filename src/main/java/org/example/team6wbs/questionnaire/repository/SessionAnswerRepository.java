@@ -1,4 +1,4 @@
-package org.example.team6wbs.questionnaire.dao;
+package org.example.team6wbs.questionnaire.repository;
 
 import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Question;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class SessionAnswerDao {
+public class SessionAnswerRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -49,7 +49,7 @@ public class SessionAnswerDao {
         return sessionAnswer;
     };
 
-    public SessionAnswerDao(JdbcTemplate jdbcTemplate) {
+    public SessionAnswerRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -86,11 +86,11 @@ public class SessionAnswerDao {
     private SessionAnswer update(SessionAnswer sessionAnswer) {
         String sql = "UPDATE session_answers SET session_id = ?, question_id = ?, answer_id = ?, answered_at = ? WHERE id = ?";
         jdbcTemplate.update(sql,
-                            sessionAnswer.getSession().getId(),
-                            sessionAnswer.getQuestion().getId(),
-                            sessionAnswer.getAnswer().getId(),
-                            Timestamp.valueOf(sessionAnswer.getAnsweredAt()),
-                            sessionAnswer.getId());
+                sessionAnswer.getSession().getId(),
+                sessionAnswer.getQuestion().getId(),
+                sessionAnswer.getAnswer().getId(),
+                Timestamp.valueOf(sessionAnswer.getAnsweredAt()),
+                sessionAnswer.getId());
         return sessionAnswer;
     }
 
@@ -101,7 +101,7 @@ public class SessionAnswerDao {
     }
 
     public Optional<SessionAnswer> findBySessionAndQuestion(long sessionId, long questionId) {
-        String sql = "SELECT id, session_id, question_is, answer_id, answered_at FROM session_answers WHERE session_id = ? AND question_id = ?";
+        String sql = "SELECT id, session_id, question_id, answer_id, answered_at FROM session_answers WHERE session_id = ? AND question_id = ?";
         List<SessionAnswer> sessionAnswers = jdbcTemplate.query(sql, sessionAnswerRowMapper, sessionId, questionId);
         return sessionAnswers.isEmpty() ? Optional.empty() : Optional.of(sessionAnswers.get(0));
     }
@@ -114,10 +114,6 @@ public class SessionAnswerDao {
         String sql = "SELECT count(*) FROM session_answers WHERE session_id = ? AND question_id = ?";
         Long count = jdbcTemplate.queryForObject(sql, Long.class, sessionId, questionId);
         return count != null && count > 0;
-    }
-
-    public boolean existsBySessionAndQuestion(Session session, Question question) {
-        return existsBySessionAndQuestion(session.getId(), question.getId());
     }
 
     public List<SessionAnswer> findBySessionId(long sessionId) {
@@ -134,4 +130,25 @@ public class SessionAnswerDao {
         String sql = "DELETE FROM session_answers WHERE id = ?";
         jdbcTemplate.update(sql, id);
     }
- }
+
+    public void removeLastAnswerBySessionId(long sessionId) {
+        String sql = "DELETE FROM session_answers WHERE session_id = ? ORDER BY answered_at DESC LIMIT 1";
+        jdbcTemplate.update(sql, sessionId);
+    }
+
+    public Optional<SessionAnswer> findLastBySessionId(long sessionId) {
+        String sql = "SELECT id, session_id, question_id, answer_id, answered_at FROM session_answers WHERE session_id = ? ORDER BY answered_at DESC LIMIT 1";
+        List<SessionAnswer> results = jdbcTemplate.query(sql, sessionAnswerRowMapper, sessionId);
+        return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
+    }
+
+    public void deleteByAnswerId(long answerId) {
+        String sql = "DELETE FROM session_answers WHERE answer_id = ?";
+        jdbcTemplate.update(sql, answerId);
+    }
+
+    public void deleteByQuestionId(long questionId) {
+        String sql = "DELETE FROM session_answers WHERE question_id = ?";
+        jdbcTemplate.update(sql, questionId);
+    }
+}

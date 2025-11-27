@@ -1,8 +1,6 @@
 package org.example.team6wbs.questionnaire.entity;
 
-
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -30,11 +28,12 @@ public class SessionAnswer {
 
     @PrePersist
     protected void onCreate() {
-        answeredAt = LocalDateTime.now();
+        if (answeredAt == null) {
+            answeredAt = LocalDateTime.now();
+        }
     }
 
-    public SessionAnswer() {
-    }
+    public SessionAnswer() {}
 
     public SessionAnswer(Session session, Question question, Answer answer) {
         this.session = session;

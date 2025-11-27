@@ -1,9 +1,9 @@
 package org.example.team6wbs.questionnaire.service;
 
-import org.example.team6wbs.questionnaire.dao.AnswerDao;
-import org.example.team6wbs.questionnaire.dao.QuestionDao;
-import org.example.team6wbs.questionnaire.dao.SessionAnswerDao;
-import org.example.team6wbs.questionnaire.dao.SessionDao;
+import org.example.team6wbs.questionnaire.repository.AnswerRepository;
+import org.example.team6wbs.questionnaire.repository.QuestionsRepository;
+import org.example.team6wbs.questionnaire.repository.SessionAnswerRepository;
+import org.example.team6wbs.questionnaire.repository.SessionRepository;
 import org.example.team6wbs.questionnaire.dto.AnswerDto;
 import org.example.team6wbs.questionnaire.dto.QuestionDto;
 import org.example.team6wbs.questionnaire.entity.Answer;
@@ -14,128 +14,247 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
 @Transactional
 public class QuestionnaireService {
 
-    private final QuestionDao questionDao;
-    private final AnswerDao answerDao;
-    private final SessionDao sessionDao;
-    private final SessionAnswerDao sessionAnswerDao;
+    private final QuestionsRepository questionsRepository;
+    private final AnswerRepository answerRepository;
+    private final SessionRepository sessionRepository;
+    private final SessionAnswerRepository sessionAnswerRepository;
 
     public QuestionnaireService(
-            QuestionDao questionDao,
-            AnswerDao answerDao,
-            SessionDao sessionDao,
-            SessionAnswerDao sessionAnswerDao) {
-        this.questionDao = questionDao;
-        this.answerDao = answerDao;
-        this.sessionDao = sessionDao;
-        this.sessionAnswerDao = sessionAnswerDao;
+            QuestionsRepository questionsRepository,
+            AnswerRepository answerRepository,
+            SessionRepository sessionRepository,
+            SessionAnswerRepository sessionAnswerRepository) {
+        this.questionsRepository = questionsRepository;
+        this.answerRepository = answerRepository;
+        this.sessionRepository = sessionRepository;
+        this.sessionAnswerRepository = sessionAnswerRepository;
     }
 
     public QuestionDto getFirstQuestion() {
-        Question question = questionDao.findByIsFirstQuestionTrue()
+        Question question = questionsRepository.findByIsFirstQuestionTrue()
                 .orElseThrow(() -> new RuntimeException("No first question found"));
         return convertToDto(question);
     }
 
+    public QuestionDto getFirstQuestionByCategory(String category) {
+        if (category == null || category.isEmpty()) {
+            return getFirstQuestion();
+        }
+        List<Question> questions = questionsRepository.findByCategory(category);
+        Question firstQuestion = questions.stream()
+                .filter(q -> q.getIsFirstQuestion() != null && q.getIsFirstQuestion())
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("No first question found for category: " + category));
+        return convertToDto(firstQuestion);
+    }
+
     public QuestionDto getQuestionById(Long questionId) {
-        Question question = questionDao.findById(questionId)
+        Question question = questionsRepository.findById(questionId)
                 .orElseThrow(() -> new RuntimeException("Question not found: " + questionId));
         return convertToDto(question);
     }
 
+    public void saveAnswerForQuestion(Long sessionId, Long questionId, Long answerId) {
+        Session session = getSession(sessionId);
+        Question question = questionsRepository.findById(questionId)
+                .orElseThrow(() -> new RuntimeException("Question not found: " + questionId));
+        Answer answer = answerRepository.findById(answerId)
+                .orElseThrow(() -> new RuntimeException("Answer not found: " + answerId));
+
+        // Check if answer already exists for this question in this session
+        Optional<SessionAnswer> existingAnswer = sessionAnswerRepository.findBySessionAndQuestion(sessionId, questionId);
+
+        if (existingAnswer.isPresent()) {
+            // Update existing answer
+            SessionAnswer sessionAnswer = existingAnswer.get();
+            sessionAnswer.setAnswer(answer);
+            sessionAnswer.setAnsweredAt(java.time.LocalDateTime.now());
+            sessionAnswerRepository.save(sessionAnswer);
+        } else {
+            // Create new answer
+            SessionAnswer sessionAnswer = new SessionAnswer(session, question, answer);
+            sessionAnswerRepository.save(sessionAnswer);
+        }
+    }
+
+    public Answer getAnswerById(Long answerId) {
+        return answerRepository.findById(answerId)
+                .orElseThrow(() -> new RuntimeException("Answer not found: " + answerId));
+    }
+
     public QuestionDto getNextQuestion(Long answerId, Long sessionId) {
-        Answer answer = answerDao.findById(answerId)
+        return getNextQuestion(answerId, sessionId, null);
+    }
+
+    public QuestionDto getNextQuestion(Long answerId, Long sessionId, String category) {
+        Answer answer = answerRepository.findById(answerId)
                 .orElseThrow(() -> new RuntimeException("Answer not found: " + answerId));
 
         // Load full question and next question objects
-        Question question = questionDao.findById(answer.getQuestion().getId())
+        Question question = questionsRepository.findById(answer.getQuestion().getId())
                 .orElseThrow(() -> new RuntimeException("Question not found"));
         answer.setQuestion(question);
 
-        Session session = sessionDao.findById(sessionId)
+        Session session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session not found: " + sessionId));
 
-        // Save the answer
-        SessionAnswer sessionAnswer = new SessionAnswer(session, question, answer);
-        sessionAnswerDao.save(sessionAnswer);
-
-        // Get next question
+        // Get next question (answer should already be saved by controller)
         if (answer.getNextQuestion() != null && answer.getNextQuestion().getId() != null) {
-            Question nextQuestion = questionDao.findById(answer.getNextQuestion().getId())
+            Question nextQuestion = questionsRepository.findById(answer.getNextQuestion().getId())
                     .orElse(null);
             if (nextQuestion == null) {
                 // End of questionnaire
                 session.setIsCompleted(true);
-                sessionDao.save(session);
+                sessionRepository.save(session);
                 return null;
             }
-            return convertToDto(nextQuestion);
+
+            // Filter by category if provided
+            if (category != null && !category.isEmpty() &&
+                    (nextQuestion.getCategory() == null || !nextQuestion.getCategory().equalsIgnoreCase(category))) {
+                // If the next question doesn't match the category, end the questionnaire
+                session.setIsCompleted(true);
+                sessionRepository.save(session);
+                return null;
+            }
+
+            QuestionDto dto = convertToDto(nextQuestion);
+            //Check if next question has a saved answer
+            markSavedAnswer(dto, sessionId);
+            return dto;
         } else {
             // End of questionnaire
             session.setIsCompleted(true);
-            sessionDao.save(session);
+            sessionRepository.save(session);
             return null;
         }
     }
 
     public Session createSession(Session.SessionType sessionType) {
         Session session = new Session(sessionType);
-        return sessionDao.save(session);
+        return sessionRepository.save(session);
+    }
+
+    public Session createSession(Session.SessionType sessionType, Long initialWeight) {
+        Session session = new Session(sessionType);
+        session.setInitialWeight(initialWeight);
+        return sessionRepository.save(session);
     }
 
     public Session getSession(Long sessionId) {
-        return sessionDao.findById(sessionId)
+        return sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session not found: " + sessionId));
     }
 
-    public QuestionDto getCurrentQuestionForSession(Long sessionId) {
-        Session session = getSession(sessionId);
+    public List<SessionAnswer> getSessionAnswers(Long sessionId) {
+        return sessionAnswerRepository.findBySessionId(sessionId);
+    }
 
-        // Find the last answered question
-        List<SessionAnswer> answers = sessionAnswerDao.findBySessionId(sessionId);
-        if (answers.isEmpty()) {
-            // Start with first question
-            return getFirstQuestion();
-        }
+    public void removeLastAnswer(Long sessionId) {
+        sessionAnswerRepository.removeLastAnswerBySessionId(sessionId);
+    }
 
-        // Get the last answer's next question
-        SessionAnswer lastAnswer = answers.get(answers.size() - 1);
-        Answer lastAnswerEntity = answerDao.findById(lastAnswer.getAnswer().getId())
+    public SessionAnswer getLastAnswer(Long sessionId) {
+        return sessionAnswerRepository.findLastBySessionId(sessionId)
+                .orElseThrow(() -> new RuntimeException("No answers saved for session " + sessionId));
+    }
+
+    public QuestionDto getPreviousQuestionForSession(Long sessionId) {
+        SessionAnswer lastAnswer = getLastAnswer(sessionId);
+        Answer lastAnswerEntity = answerRepository.findById(lastAnswer.getAnswer().getId())
                 .orElseThrow(() -> new RuntimeException("Answer not found"));
 
-        // Load next question if it exists
-        if (lastAnswerEntity.getNextQuestion() != null && lastAnswerEntity.getNextQuestion().getId() != null) {
-            Question nextQuestion = questionDao.findById(lastAnswerEntity.getNextQuestion().getId())
-                    .orElse(null);
-            if (nextQuestion == null) {
-                // Questionnaire completed
-                session.setIsCompleted(true);
-                sessionDao.save(session);
-                return null;
-            }
-            return convertToDto(nextQuestion);
-        } else {
-            // Questionnaire completed
-            session.setIsCompleted(true);
-            sessionDao.save(session);
+        Question previousQuestion = questionsRepository.findById(lastAnswerEntity.getQuestion().getId())
+                .orElseThrow(() -> new RuntimeException("Question not found"));
+
+        QuestionDto dto = convertToDto(previousQuestion);
+        markSavedAnswer(dto, sessionId);
+        return dto;
+    }
+
+    public QuestionDto getCurrentQuestionForSession(Long sessionId) {
+        return getCurrentQuestionForSession(sessionId, null);
+    }
+
+    public QuestionDto getCurrentQuestionForSession(Long sessionId, String category) {
+        Session session = getSession(sessionId);
+        if (session.getIsCompleted() != null && session.getIsCompleted()) {
             return null;
+        }
+        SessionAnswer lastAnswer = sessionAnswerRepository.findLastBySessionId(sessionId).orElse(null);
+        if (lastAnswer == null) {
+            // Get first question, filtered by category if provided
+            if (category != null && !category.isEmpty()) {
+                return getFirstQuestionByCategory(category);
+            }
+            return getFirstQuestion();
+        }
+        Answer lastAnswerEntity = answerRepository.findById(lastAnswer.getAnswer().getId())
+                .orElseThrow(() -> new RuntimeException("Answer not found"));
+        if (lastAnswerEntity.getNextQuestion() == null) {
+            return null;
+        }
+        Question nextQuestion = questionsRepository.findById(lastAnswerEntity.getNextQuestion().getId())
+                .orElseThrow(() -> new RuntimeException("Question not found"));
+
+        // Filter by category if provided and question doesn't match
+        if (category != null && !category.isEmpty() &&
+                (nextQuestion.getCategory() == null || !nextQuestion.getCategory().equalsIgnoreCase(category))) {
+            // If the next question doesn't match the category, end the questionnaire
+            session.setIsCompleted(true);
+            sessionRepository.save(session);
+            return null;
+        }
+
+        QuestionDto dto = convertToDto(nextQuestion);
+        markSavedAnswer(dto, sessionId);
+        return dto;
+    }
+
+    public boolean hasPreviousQuestion(Long sessionId) {
+        return sessionAnswerRepository.findLastBySessionId(sessionId).isPresent();
+    }
+
+    private void markSavedAnswer(QuestionDto questionDto, Long sessionId) {
+        if(questionDto == null || questionDto.getId() == null) {
+            return;
+        }
+        Optional<SessionAnswer> existingAnswer = sessionAnswerRepository.findBySessionAndQuestion(sessionId, questionDto.getId());
+        if (existingAnswer.isPresent()) {
+            SessionAnswer sessionAnswer = existingAnswer.get();
+            Long answerId = sessionAnswer.getAnswer().getId();
+            questionDto.setSelectedAnswerId(answerId);
         }
     }
 
     private QuestionDto convertToDto(Question question) {
         QuestionDto dto = new QuestionDto(question.getId(), question.getText());
+        dto.setSuggestion(question.getSuggestion());
+        dto.setCategory(question.getCategory());
+        dto.setInformationPoint(question.getInformationPoint());
+        dto.setImagePath(question.getImagePath());
         // Load answers for this question
-        List<Answer> answers = answerDao.findByQuestionId(question.getId());
+        List<Answer> answers = answerRepository.findByQuestionId(question.getId());
         List<AnswerDto> answerDtos = answers.stream()
-                .map(answer -> new AnswerDto(answer.getId(), answer.getText()))
+                .map(answer -> {
+                    AnswerDto answerDto = new AnswerDto(
+                            answer.getId(),
+                            answer.getText(),
+                            answer.getNextQuestion() == null ? null : answer.getNextQuestion().getId(),
+                            answer.getEndMessage(),
+                            answer.getWeight()
+                    );
+                    return answerDto;
+                })
                 .collect(Collectors.toList());
         dto.setAnswers(answerDtos);
         return dto;
     }
 }
-

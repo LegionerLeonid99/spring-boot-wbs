@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <th:block th:insert="~{fragments/head :: commonHead('Confirmation')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/form.css}"/>
+</head>
+<body>
+    <div th:replace="~{fragments/head :: navbar(currentPage='form')}"></div>
+
+    <div class="container" style="padding: 50px 20px;">
+        <div class="confirmation-box">
+            <div class="icon">✓</div>
+
+            <!-- Display flash message -->
+            <h1 class="success-message" th:if="${message}" th:text="${message}">
+                Thank you for your submission!
+            </h1>
+
+            <h1 class="success-message" th:unless="${message}">
+                Thank you for your submission!
+            </h1>
+
+            <!-- Show draft ID if available -->
+            <div th:if="${draftId}" class="draft-id">
+                <strong>Draft ID:</strong> <span th:text="${draftId}"></span>
+                <p class="info-message">
+                    You can view this draft in the database using:<br/>
+                    <code>SELECT * FROM form_response WHERE id = <span th:text="${draftId}"></span>;</code>
+                </p>
+            </div>
+
+            <p class="info-message" th:unless="${draftId}">
+                Your form has been successfully submitted and recorded.
+            </p>
+
+            <div>
+                <!-- When draftId is present show a Continue Editing button that links to the edit route. -->
+                <a th:if="${draftId}" th:href="@{/forms/{formId}/edit(formId=${draftFormId},draftId=${draftId})}" class="btn btn-primary">Continue Editing Draft</a>
+
+                <!-- Keep existing actions for both draft and submit paths -->
+                <form th:unless="${draftId}" th:action="@{/questionnaire/start}" method="get" style="display:inline">
+                    <input type="hidden" name="initialWeight" th:value="${initialWeight}" />
+                    <button type="submit" class="btn btn-primary">Move to the questionaire</button>
+                </form>
+                <a href="/homepage" class="btn btn-secondary">Go to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
