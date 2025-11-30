@@ -8,10 +8,12 @@ public class StaffDashboardController {
         public String staffDashboard(){
             return "dashboards/staffDashboard";
         }
+
     @GetMapping("/patientCases")
     public String patientCases(){
         return "patientCases";
     }
+
 
     }
 
