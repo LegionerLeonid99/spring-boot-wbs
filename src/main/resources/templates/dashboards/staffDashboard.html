@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <title>Staff Dashboard</title>
-    <div th:replace="~{fragments/head :: commonHead(staffDashboard)}"></div>
+    <div th:replace="~{fragments/head :: commonHead('Staff Dashboard')}"></div>
     <link th:href= "@{/css/dashboards.css}" rel="stylesheet">
 
 </head>
 <body>
-    <div th:replace="fragments/head :: navbar('staffDashboard')"></div>
+    <div th:replace="fragments/head :: navbar"></div>
 
     <div class="container">
         <h1>Staff Dashboard</h1>
