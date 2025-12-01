@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<div th:fragment="card(title, description, link)">
+    <a th:href="@{${link}}" class="card-link">
+        <div class="dashboard-card">
+            <div class="card-title" th:text="${title}">Card Title</div>
+            <div class="card-description" th:text="${description}">Card Description</div>
+        </div>
+    </a>
+</div>
+
+</html>
