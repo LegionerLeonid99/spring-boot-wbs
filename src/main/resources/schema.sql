@@ -143,3 +143,8 @@ CREATE TABLE IF NOT EXISTS results (
     time TIMESTAMP,
     FOREIGN KEY (location_id) REFERENCES locations(id)
 ) ENGINE = InnoDB;
+
+
+CREATE TABLE IF NOT EXISTS patientCases (
+
+)
