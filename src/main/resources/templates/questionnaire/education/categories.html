@@ -52,7 +52,7 @@
                 <i class="bi bi-tags"></i> Select Category
             </h2>
 
-            <h4 class="text-center mb-4" style="color: #666;">Choose a category to generate scenarios</h4>
+            <h4 class="text-center mb-4" style="color: #666;">Choose a category</h4>
 
             <div class="row g-3 mb-4">
                 <div class="col-md-6 col-lg-4" th:each="category : ${categories}">
@@ -63,13 +63,32 @@
                 </div>
             </div>
 
+            <div id="scenarioSelection" class="card mt-4 mb-4" style="border: 2px solid #00539F; display: none;">
+                <div class="card-body text-center">
+                    <h5 class="mb-4">Choose Scenario Type</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-primary btn-lg w-100" style="padding: 2rem;" onclick="selectAIScenario()">
+                                <i class="bi bi-magic fs-1 d-block mb-2"></i>
+                                <strong>AI Scenario</strong>
+                                <p class="small mb-0 mt-2">AI-generated scenario</p>
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-success btn-lg w-100" style="padding: 2rem;" onclick="selectAdminScenario()">
+                                <i class="bi bi-book fs-1 d-block mb-2"></i>
+                                <strong>Admin Scenario</strong>
+                                <p class="small mb-0 mt-2">Expert-created scenario</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="d-flex justify-content-between">
                 <a th:href="@{/questionnaire/education/options(sessionId=${sessionId})}" class="btn-previous" style="text-decoration: none;">
                     <i class="bi bi-arrow-left"></i> Previous
                 </a>
-                <button type="button" class="btn-submit" id="continueBtn" onclick="continueToGenerate()" disabled>
-                    Continue <i class="bi bi-arrow-right"></i>
-                </button>
             </div>
         </div>
     </main>
@@ -86,20 +105,27 @@
                 card.classList.remove('selected');
             });
             event.currentTarget.classList.add('selected');
-            document.getElementById('continueBtn').disabled = false;
+            // Show scenario type selection
+            const scenarioSelection = document.getElementById('scenarioSelection');
+            if (scenarioSelection) {
+                scenarioSelection.style.display = 'block';
+            }
         }
 
-        function continueToGenerate() {
+        function selectAIScenario() {
             if (!selectedCategory) return;
             const mode = /*[[${mode}]]*/ 'generate';
-            // Show loading indicator
-            document.getElementById('continueBtn').disabled = true;
-            document.getElementById('continueBtn').innerHTML = '<i class="bi bi-hourglass-split"></i> Generating...';
             if (mode === 'quiz') {
                 window.location.href = '/questionnaire/education/quiz?sessionId=' + sessionId + '&category=' + selectedCategory;
             } else {
                 window.location.href = '/questionnaire/education/generate?sessionId=' + sessionId + '&category=' + selectedCategory;
             }
+        }
+
+        function selectAdminScenario() {
+            if (!selectedCategory) return;
+            const mode = /*[[${mode}]]*/ 'generate';
+            window.location.href = '/questionnaire/education/scenarios?sessionId=' + sessionId + '&category=' + selectedCategory + '&mode=' + mode;
         }
     </script>
 </body>

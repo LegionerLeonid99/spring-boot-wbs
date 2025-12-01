@@ -110,7 +110,8 @@
             <!-- Scenario Display -->
             <div class="scenario-box" th:if="${scenario != null and noQuestions != true}">
                 <h5 class="mb-3">
-                    <i class="bi bi-lightbulb-fill me-2"></i> Generated Patient Scenario
+                    <i th:class="${isAdminScenario} ? 'bi bi-book-fill me-2' : 'bi bi-lightbulb-fill me-2'"></i>
+                    <span th:text="${isAdminScenario} ? 'Admin-Created Patient Scenario' : 'AI-Generated Patient Scenario'"></span>
                 </h5>
                 <p class="mb-0" style="white-space: pre-line; line-height: 1.8;" th:text="${scenario}"></p>
             </div>
@@ -125,13 +126,22 @@
                     <div class="mb-2">
                         <strong th:text="${iterStat.count + '. ' + question.text}">Question...</strong>
                     </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <span th:each="answer : ${question.answers}"
-                              th:class="${selectedAnswers != null and selectedAnswers.containsKey(question.id) and selectedAnswers.get(question.id) == answer.id ?
-                                        'answer-badge answer-selected' : 'answer-badge answer-not-selected'}"
-                              th:text="${answer.text}">
-                            Answer
-                        </span>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                            <span th:each="answer : ${question.answers}"
+                                  th:class="${selectedAnswers != null and selectedAnswers.containsKey(question.id) and selectedAnswers.get(question.id) == answer.id ?
+                                            'answer-badge answer-selected' : 'answer-badge answer-not-selected'}"
+                                  th:text="${answer.text}">
+                                Answer
+                            </span>
+                    </div>
+                    <!-- Show per-answer feedback for admin scenarios -->
+                    <div th:if="${isAdminScenario and scenarioFeedbacks != null}" class="mt-2">
+                        <div th:each="feedback : ${scenarioFeedbacks}">
+                            <div th:if="${feedback.questionId == question.id}" class="small text-muted" style="font-style: italic; padding: 0.5rem; background: #f8f9fa; border-radius: 4px; margin-top: 0.5rem;">
+                                <strong th:text="${feedback.answer.text + ':'}"></strong>
+                                <span th:text="${feedback.feedbackText}"></span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -152,18 +162,19 @@
                     <p class="mb-1"><strong>Referral Level:</strong>
                         <span th:text="${result.referralLevel}"
                               th:class="${result.referralLevel.toString() == 'URGENT_REFERRAL' ? 'badge bg-danger' :
-                                           (result.referralLevel.toString() == 'REFERRAL' ? 'badge bg-warning text-dark' :
-                                            'badge bg-success')}">
-                                N/A
-                            </span>
+                                               (result.referralLevel.toString() == 'REFERRAL' ? 'badge bg-warning text-dark' :
+                                                'badge bg-success')}">
+                                    N/A
+                                </span>
                     </p>
                     <p class="mb-0"><strong>Guidance:</strong> <span th:text="${result.guidance}"></span></p>
                 </div>
 
-                <!-- AI Explanation -->
+                <!-- Explanation (AI or Admin) -->
                 <div class="explanation-box" th:if="${explanation != null}">
                     <h6 class="mb-2">
-                        <i class="bi bi-info-circle-fill me-2"></i> Explanation
+                        <i th:class="${isAdminScenario} ? 'bi bi-book-fill me-2' : 'bi bi-info-circle-fill me-2'"></i>
+                        <span th:text="${isAdminScenario} ? 'Expert Feedback' : 'AI Explanation'"></span>
                     </h6>
                     <p class="mb-0" style="white-space: pre-line; line-height: 1.8;" th:text="${explanation}"></p>
                 </div>
