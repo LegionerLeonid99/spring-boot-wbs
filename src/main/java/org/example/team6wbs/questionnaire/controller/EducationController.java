@@ -6,6 +6,8 @@ import org.example.team6wbs.questionnaire.dto.QuestionDto;
 import org.example.team6wbs.questionnaire.entity.QuestionCategory;
 import org.example.team6wbs.questionnaire.service.AiService;
 import org.example.team6wbs.questionnaire.service.QuestionAdminService;
+import org.example.team6wbs.questionnaire.service.ScenarioAdminService;
+import org.example.team6wbs.questionnaire.dto.ScenarioDto;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -27,13 +29,16 @@ public class EducationController {
     private final QuestionAdminService questionAdminService;
     private final AiService aiService;
     private final SeverityScoringService severityScoringService;
+    private final ScenarioAdminService scenarioAdminService;
 
     public EducationController(QuestionAdminService questionAdminService,
                                AiService aiService,
-                               SeverityScoringService severityScoringService) {
+                               SeverityScoringService severityScoringService,
+                               ScenarioAdminService scenarioAdminService) {
         this.questionAdminService = questionAdminService;
         this.aiService = aiService;
         this.severityScoringService = severityScoringService;
+        this.scenarioAdminService = scenarioAdminService;
     }
 
     @GetMapping("/options")
@@ -52,80 +57,157 @@ public class EducationController {
         return "questionnaire/education/categories";
     }
 
+    @GetMapping("/scenarios")
+    public String selectScenario(@RequestParam("sessionId") Long sessionId,
+                                 @RequestParam("category") String category,
+                                 @RequestParam(value = "mode", required = false, defaultValue = "generate") String mode,
+                                 Model model) {
+        try {
+            List<ScenarioDto> scenarios = scenarioAdminService.getPublishedScenariosByCategory(category);
+            model.addAttribute("sessionId", sessionId);
+            model.addAttribute("category", category);
+            model.addAttribute("mode", mode);
+            model.addAttribute("scenarios", scenarios);
+            return "questionnaire/education/scenarios";
+        } catch (Exception e) {
+            model.addAttribute("error", "Error loading scenarios: " + e.getMessage());
+            model.addAttribute("sessionId", sessionId);
+            return "questionnaire/education/categories";
+        }
+    }
+
     @GetMapping("/generate")
     public String educationGenerate(@RequestParam("sessionId") Long sessionId,
                                     @RequestParam("category") String category,
+                                    @RequestParam(value = "scenarioId", required = false) Long scenarioId,
                                     Model model) {
         try {
             model.addAttribute("sessionId", sessionId);
             model.addAttribute("category", category);
 
-            // Get questions for this category
-            QuestionCategory questionCategory = QuestionCategory.fromString(category);
-            List<QuestionDto> categoryQuestions = questionAdminService.getQuestionsByCategory(questionCategory);
+            String scenario = null;
+            String complexityResult = null;
+            String explanation = null;
+            Map<Long, Long> selectedAnswers = new HashMap<>();
+            boolean isAdminScenario = false;
+            List<QuestionDto> questionsToDisplay = new ArrayList<>();
+
+            // Check if admin scenario is selected
+            if (scenarioId != null) {
+                ScenarioDto adminScenario = scenarioAdminService.getScenarioById(scenarioId);
+                if (adminScenario != null && adminScenario.getIsPublished()) {
+                    scenario = adminScenario.getScenarioText();
+                    complexityResult = adminScenario.getComplexityResult();
+                    explanation = adminScenario.getOverallFeedback();
+                    isAdminScenario = true;
+
+                    // Get questions from the scenario (only scenario's questions should be displayed)
+                    if (adminScenario.getQuestions() != null && !adminScenario.getQuestions().isEmpty()) {
+                        // Sort by order index and extract QuestionDto objects
+                        questionsToDisplay = adminScenario.getQuestions().stream()
+                                .sorted((sq1, sq2) -> Integer.compare(
+                                        sq1.getOrderIndex() != null ? sq1.getOrderIndex() : 0,
+                                        sq2.getOrderIndex() != null ? sq2.getOrderIndex() : 0))
+                                .filter(sq -> sq.getQuestion() != null)
+                                .map(org.example.team6wbs.questionnaire.dto.ScenarioQuestionDto::getQuestion)
+                                .collect(Collectors.toList());
+                    }
+
+                    // Get selected answers from scenario
+                    if (adminScenario.getAnswers() != null) {
+                        for (org.example.team6wbs.questionnaire.dto.ScenarioAnswerDto sa : adminScenario.getAnswers()) {
+                            selectedAnswers.put(sa.getQuestionId(), sa.getAnswerId());
+                        }
+                    }
+                } else {
+                    // Invalid scenario ID, fall back to AI
+                    scenarioId = null;
+                }
+            }
+
+            // If no admin scenario, get all questions for the category
+            if (!isAdminScenario) {
+                QuestionCategory questionCategory = QuestionCategory.fromString(category);
+                questionsToDisplay = questionAdminService.getQuestionsByCategory(questionCategory);
+            }
 
             // Check if no questions are available
-            if (categoryQuestions == null || categoryQuestions.isEmpty()) {
+            if (questionsToDisplay == null || questionsToDisplay.isEmpty()) {
                 model.addAttribute("noQuestions", true);
-                model.addAttribute("message", "No questions are available for the selected category. Please contact an administrator to add questions for this category.");
+                if (isAdminScenario) {
+                    model.addAttribute("message", "This scenario has no questions assigned. Please contact an administrator.");
+                } else {
+                    model.addAttribute("message", "No questions are available for the selected category. Please contact an administrator to add questions for this category.");
+                }
                 return "questionnaire/education/generate";
             }
 
-            // Get statement for the category
-            String statement = getStatementForCategory(category);
+            // If no admin scenario, use AI
+            if (scenarioId == null || scenario == null) {
+                // Get statement for the category
+                String statement = getStatementForCategory(category);
 
-            // Extract question texts
-            List<String> questionTexts = categoryQuestions.stream()
-                    .map(QuestionDto::getText)
-                    .collect(Collectors.toList());
+                // Extract question texts
+                List<String> questionTexts = questionsToDisplay.stream()
+                        .map(QuestionDto::getText)
+                        .collect(Collectors.toList());
 
-            // Generate scenario using Gemini AI
-            String scenario = aiService.generateScenario(category, statement, questionTexts);
+                // Generate scenario using Gemini AI
+                scenario = aiService.generateScenario(category, statement, questionTexts);
+            }
+
             model.addAttribute("scenario", scenario);
+            model.addAttribute("isAdminScenario", isAdminScenario);
 
-            // Automatically select answers randomly (for learning)
-            Map<Long, Long> selectedAnswers = new HashMap<>();
-            java.util.Random random = new java.util.Random();
-            for (QuestionDto question : categoryQuestions) {
-                if (question.getAnswers() != null && !question.getAnswers().isEmpty()) {
-                    // Randomly select an answer for each question
-                    int randomIndex = random.nextInt(question.getAnswers().size());
-                    selectedAnswers.put(question.getId(), question.getAnswers().get(randomIndex).getId());
+            // If not admin scenario, randomly select answers
+            if (!isAdminScenario) {
+                java.util.Random random = new java.util.Random();
+                for (QuestionDto question : questionsToDisplay) {
+                    if (question.getAnswers() != null && !question.getAnswers().isEmpty()) {
+                        // Randomly select an answer for each question
+                        int randomIndex = random.nextInt(question.getAnswers().size());
+                        selectedAnswers.put(question.getId(), question.getAnswers().get(randomIndex).getId());
+                    }
                 }
             }
 
             // Calculate result
             ReferralDecisionResult result = severityScoringService.evaluate(selectedAnswers);
 
-            // Determine if COMPLEX or NON-COMPLEX
-            String complexityResult = (result.referralLevel().toString().equals("MONITOR"))
-                    ? "NON-COMPLEX"
-                    : "COMPLEX";
-
-            // Build question-answer pairs for explanation
-            List<String> questionAnswerPairs = new java.util.ArrayList<>();
-            for (QuestionDto question : categoryQuestions) {
-                Long selectedAnswerId = selectedAnswers.get(question.getId());
-                if (selectedAnswerId != null) {
-                    String answerText = question.getAnswers().stream()
-                            .filter(a -> a.getId().equals(selectedAnswerId))
-                            .findFirst()
-                            .map(a -> a.getText())
-                            .orElse("Not selected");
-                    questionAnswerPairs.add(String.format("Q: %s\nA: %s", question.getText(), answerText));
-                }
+            // Determine if COMPLEX or NON-COMPLEX (use admin's if available, otherwise calculate)
+            if (complexityResult == null) {
+                complexityResult = (result.referralLevel().toString().equals("MONITOR"))
+                        ? "NON-COMPLEX"
+                        : "COMPLEX";
             }
 
-            // Generate explanation using AI
-            String explanation = aiService.generateExplanation(
-                    category, scenario, complexityResult,
-                    result.totalWeight(), result.referralLevel().toString(),
-                    result.guidance(), questionAnswerPairs
-            );
+            // Generate explanation using AI if not admin scenario
+            if (explanation == null) {
+                // Build question-answer pairs for explanation
+                List<String> questionAnswerPairs = new java.util.ArrayList<>();
+                for (QuestionDto question : questionsToDisplay) {
+                    Long selectedAnswerId = selectedAnswers.get(question.getId());
+                    if (selectedAnswerId != null) {
+                        String answerText = question.getAnswers().stream()
+                                .filter(a -> a.getId().equals(selectedAnswerId))
+                                .findFirst()
+                                .map(a -> a.getText())
+                                .orElse("Not selected");
+                        questionAnswerPairs.add(String.format("Q: %s\nA: %s", question.getText(), answerText));
+                    }
+                }
+
+                // Generate explanation using AI
+                explanation = aiService.generateExplanation(
+                        category, scenario, complexityResult,
+                        result.totalWeight(), result.referralLevel().toString(),
+                        result.guidance(), questionAnswerPairs
+                );
+            }
 
             // Build a map of questionId -> selected answer text for easier template access
             Map<Long, String> selectedAnswerTexts = new HashMap<>();
-            for (QuestionDto question : categoryQuestions) {
+            for (QuestionDto question : questionsToDisplay) {
                 Long selectedAnswerId = selectedAnswers.get(question.getId());
                 if (selectedAnswerId != null && question.getAnswers() != null) {
                     String answerText = question.getAnswers().stream()
@@ -137,12 +219,19 @@ public class EducationController {
                 }
             }
 
-            model.addAttribute("questions", categoryQuestions);
+            model.addAttribute("questions", questionsToDisplay);
             model.addAttribute("selectedAnswers", selectedAnswers);
             model.addAttribute("selectedAnswerTexts", selectedAnswerTexts);
             model.addAttribute("result", result);
             model.addAttribute("complexityResult", complexityResult);
             model.addAttribute("explanation", explanation);
+            model.addAttribute("isAdminScenario", isAdminScenario);
+
+            // If admin scenario, also pass feedback data
+            if (isAdminScenario && scenarioId != null) {
+                ScenarioDto adminScenario = scenarioAdminService.getScenarioById(scenarioId);
+                model.addAttribute("scenarioFeedbacks", adminScenario.getFeedbacks());
+            }
 
             return "questionnaire/education/generate";
         } catch (Exception e) {
@@ -155,54 +244,109 @@ public class EducationController {
     @GetMapping("/quiz")
     public String educationQuiz(@RequestParam("sessionId") Long sessionId,
                                 @RequestParam("category") String category,
+                                @RequestParam(value = "scenarioId", required = false) Long scenarioId,
                                 Model model) {
         try {
             model.addAttribute("sessionId", sessionId);
             model.addAttribute("category", category);
 
-            // Get questions for this category
-            QuestionCategory questionCategory = QuestionCategory.fromString(category);
-            List<QuestionDto> categoryQuestions = questionAdminService.getQuestionsByCategory(questionCategory);
-
-            // Check if no questions are available
-            if (categoryQuestions == null || categoryQuestions.isEmpty()) {
-                model.addAttribute("noQuestions", true);
-                model.addAttribute("message", "No questions are available for the selected category. Please contact an administrator to add questions for this category.");
-                return "questionnaire/education/quiz";
-            }
-
-            // Get statement for the category
-            String statement = getStatementForCategory(category);
-
-            // Extract question texts
-            List<String> questionTexts = categoryQuestions.stream()
-                    .map(QuestionDto::getText)
-                    .collect(Collectors.toList());
-
-            // Generate scenario using Gemini AI
-            String scenario = aiService.generateScenario(category, statement, questionTexts);
-            model.addAttribute("scenario", scenario);
-
-            // Randomly select answers by default (user can change them)
+            String scenario = null;
+            String correctResult = null;
             Map<Long, Long> selectedAnswers = new HashMap<>();
-            java.util.Random random = new java.util.Random();
-            for (QuestionDto question : categoryQuestions) {
-                if (question.getAnswers() != null && !question.getAnswers().isEmpty()) {
-                    int randomIndex = random.nextInt(question.getAnswers().size());
-                    selectedAnswers.put(question.getId(), question.getAnswers().get(randomIndex).getId());
+            boolean isAdminScenario = false;
+            List<QuestionDto> questionsToDisplay = new ArrayList<>();
+
+            // Check if admin scenario is selected
+            if (scenarioId != null) {
+                ScenarioDto adminScenario = scenarioAdminService.getScenarioById(scenarioId);
+                if (adminScenario != null && adminScenario.getIsPublished()) {
+                    scenario = adminScenario.getScenarioText();
+                    correctResult = adminScenario.getComplexityResult();
+                    isAdminScenario = true;
+
+                    // Get questions from the scenario (only scenario's questions should be displayed)
+                    if (adminScenario.getQuestions() != null && !adminScenario.getQuestions().isEmpty()) {
+                        // Sort by order index and extract QuestionDto objects
+                        questionsToDisplay = adminScenario.getQuestions().stream()
+                                .sorted((sq1, sq2) -> Integer.compare(
+                                        sq1.getOrderIndex() != null ? sq1.getOrderIndex() : 0,
+                                        sq2.getOrderIndex() != null ? sq2.getOrderIndex() : 0))
+                                .filter(sq -> sq.getQuestion() != null)
+                                .map(org.example.team6wbs.questionnaire.dto.ScenarioQuestionDto::getQuestion)
+                                .collect(Collectors.toList());
+                    }
+
+                    // Get selected answers from scenario
+                    if (adminScenario.getAnswers() != null) {
+                        for (org.example.team6wbs.questionnaire.dto.ScenarioAnswerDto sa : adminScenario.getAnswers()) {
+                            selectedAnswers.put(sa.getQuestionId(), sa.getAnswerId());
+                        }
+                    }
+                } else {
+                    // Invalid scenario ID, fall back to AI
+                    scenarioId = null;
                 }
             }
 
-            // Calculate correct result
-            ReferralDecisionResult result = severityScoringService.evaluate(selectedAnswers);
-            String correctResult = (result.referralLevel().toString().equals("MONITOR"))
-                    ? "NON-COMPLEX"
-                    : "COMPLEX";
+            // If no admin scenario, get all questions for the category
+            if (!isAdminScenario) {
+                QuestionCategory questionCategory = QuestionCategory.fromString(category);
+                questionsToDisplay = questionAdminService.getQuestionsByCategory(questionCategory);
+            }
 
-            model.addAttribute("questions", categoryQuestions);
+            // Check if no questions are available
+            if (questionsToDisplay == null || questionsToDisplay.isEmpty()) {
+                model.addAttribute("noQuestions", true);
+                if (isAdminScenario) {
+                    model.addAttribute("message", "This scenario has no questions assigned. Please contact an administrator.");
+                } else {
+                    model.addAttribute("message", "No questions are available for the selected category. Please contact an administrator to add questions for this category.");
+                }
+                return "questionnaire/education/quiz";
+            }
+
+            // If no admin scenario, use AI
+            if (scenarioId == null || scenario == null) {
+                // Get statement for the category
+                String statement = getStatementForCategory(category);
+
+                // Extract question texts
+                List<String> questionTexts = questionsToDisplay.stream()
+                        .map(QuestionDto::getText)
+                        .collect(Collectors.toList());
+
+                // Generate scenario using Gemini AI
+                scenario = aiService.generateScenario(category, statement, questionTexts);
+
+                // Randomly select answers by default (user can change them)
+                java.util.Random random = new java.util.Random();
+                for (QuestionDto question : questionsToDisplay) {
+                    if (question.getAnswers() != null && !question.getAnswers().isEmpty()) {
+                        int randomIndex = random.nextInt(question.getAnswers().size());
+                        selectedAnswers.put(question.getId(), question.getAnswers().get(randomIndex).getId());
+                    }
+                }
+
+                // Calculate correct result
+                ReferralDecisionResult result = severityScoringService.evaluate(selectedAnswers);
+                correctResult = (result.referralLevel().toString().equals("MONITOR"))
+                        ? "NON-COMPLEX"
+                        : "COMPLEX";
+            }
+
+            model.addAttribute("scenario", scenario);
+            model.addAttribute("isAdminScenario", isAdminScenario);
+            model.addAttribute("questions", questionsToDisplay);
             model.addAttribute("selectedAnswers", selectedAnswers);
             model.addAttribute("correctResult", correctResult);
-            model.addAttribute("result", result);
+            model.addAttribute("scenarioId", scenarioId); // Pass scenarioId to the view
+
+            // If admin scenario, also pass feedback data
+            if (isAdminScenario && scenarioId != null) {
+                ScenarioDto adminScenario = scenarioAdminService.getScenarioById(scenarioId);
+                model.addAttribute("scenarioFeedbacks", adminScenario.getFeedbacks());
+                model.addAttribute("scenarioOverallFeedback", adminScenario.getOverallFeedback());
+            }
 
             return "questionnaire/education/quiz";
         } catch (Exception e) {
@@ -220,47 +364,103 @@ public class EducationController {
             // Extract data from request
             String category = request.getCategory();
             String scenario = request.getScenario();
+            Long scenarioId = request.getScenarioId();
             String userResult = request.getUserResult();
             String userExplanation = request.getUserExplanation();
             List<QuizFeedbackRequest.QuestionAnswerData> questionsData = request.getQuestions();
 
-            // Build answer map for scoring
-            Map<Long, Long> selectedAnswers = new HashMap<>();
-            for (QuizFeedbackRequest.QuestionAnswerData questionData : questionsData) {
-                if (questionData.getSelectedAnswerId() != null) {
-                    selectedAnswers.put(questionData.getId(), questionData.getSelectedAnswerId());
+            String correctResult = null;
+            String explanation = null;
+            boolean isCorrect = false;
+            boolean isAdminScenario = false;
+
+            // Check if admin scenario - if yes, use admin's data directly without AI
+            System.out.println("=== Quiz Feedback Debug ===");
+            System.out.println("Received scenarioId: " + scenarioId);
+
+            if (scenarioId != null) {
+                try {
+                    ScenarioDto adminScenario = scenarioAdminService.getScenarioById(scenarioId);
+                    System.out.println("Admin scenario loaded: " + (adminScenario != null));
+                    if (adminScenario != null) {
+                        System.out.println("Is published: " + adminScenario.getIsPublished());
+                        System.out.println("Complexity result: " + adminScenario.getComplexityResult());
+                        System.out.println("Overall feedback: " + (adminScenario.getOverallFeedback() != null ? "exists" : "null"));
+                    }
+
+                    if (adminScenario != null && Boolean.TRUE.equals(adminScenario.getIsPublished())) {
+                        isAdminScenario = true;
+                        correctResult = adminScenario.getComplexityResult();
+                        explanation = adminScenario.getOverallFeedback();
+
+                        System.out.println("Using admin scenario - isAdminScenario: " + isAdminScenario);
+                        System.out.println("Correct result: " + correctResult);
+                        System.out.println("Explanation: " + (explanation != null ? explanation.substring(0, Math.min(50, explanation.length())) + "..." : "null"));
+
+                        // Check if user result matches admin's result (case-insensitive)
+                        if (correctResult != null && userResult != null) {
+                            isCorrect = correctResult.equalsIgnoreCase(userResult.trim());
+                            System.out.println("User result: " + userResult + ", Correct: " + correctResult + ", Match: " + isCorrect);
+                        }
+                    } else {
+                        // Invalid scenario or not published, fall back to AI
+                        System.out.println("Scenario not published or invalid, falling back to AI");
+                        scenarioId = null;
+                    }
+                } catch (Exception e) {
+                    // Error loading scenario, fall back to AI
+                    System.out.println("Exception loading admin scenario: " + e.getMessage());
+                    e.printStackTrace();
+                    scenarioId = null;
                 }
+            } else {
+                System.out.println("scenarioId is null, using AI");
             }
 
-            // Calculate correct result based on selected answers
-            ReferralDecisionResult result = severityScoringService.evaluate(selectedAnswers);
-            String correctResult = (result.referralLevel().toString().equals("MONITOR"))
-                    ? "NON-COMPLEX"
-                    : "COMPLEX";
+            System.out.println("Final isAdminScenario: " + isAdminScenario);
+            System.out.println("===========================");
 
-            // Build question-answer pairs for AI evaluation
-            List<String> questionAnswerPairs = new ArrayList<>();
-            for (QuizFeedbackRequest.QuestionAnswerData questionData : questionsData) {
-                Long selectedAnswerId = questionData.getSelectedAnswerId();
-                if (selectedAnswerId != null) {
-                    String answerText = questionData.getAnswers().stream()
-                            .filter(a -> a.getId().equals(selectedAnswerId))
-                            .findFirst()
-                            .map(QuizFeedbackRequest.AnswerData::getText)
-                            .orElse("Not selected");
-                    questionAnswerPairs.add(String.format("Q: %s\nA: %s", questionData.getText(), answerText));
+            // If not admin scenario, use AI for evaluation
+            if (!isAdminScenario) {
+                // Build answer map for scoring (only needed for AI scenarios)
+                Map<Long, Long> selectedAnswers = new HashMap<>();
+                for (QuizFeedbackRequest.QuestionAnswerData questionData : questionsData) {
+                    if (questionData.getSelectedAnswerId() != null) {
+                        selectedAnswers.put(questionData.getId(), questionData.getSelectedAnswerId());
+                    }
                 }
+
+                // Calculate correct result based on selected answers
+                ReferralDecisionResult result = severityScoringService.evaluate(selectedAnswers);
+                correctResult = (result.referralLevel().toString().equals("MONITOR"))
+                        ? "NON-COMPLEX"
+                        : "COMPLEX";
+
+                // Build question-answer pairs for AI evaluation
+                List<String> questionAnswerPairs = new ArrayList<>();
+                for (QuizFeedbackRequest.QuestionAnswerData questionData : questionsData) {
+                    Long selectedAnswerId = questionData.getSelectedAnswerId();
+                    if (selectedAnswerId != null) {
+                        String answerText = questionData.getAnswers().stream()
+                                .filter(a -> a.getId().equals(selectedAnswerId))
+                                .findFirst()
+                                .map(QuizFeedbackRequest.AnswerData::getText)
+                                .orElse("Not selected");
+                        questionAnswerPairs.add(String.format("Q: %s\nA: %s", questionData.getText(), answerText));
+                    }
+                }
+
+                // Use AI to evaluate the answer (handles misspellings)
+                ReferralDecisionResult scoringResult = severityScoringService.evaluate(selectedAnswers);
+                Map<String, Object> aiEvaluation = aiService.evaluateQuizAnswer(
+                        category, scenario, questionAnswerPairs,
+                        userResult, userExplanation, correctResult,
+                        scoringResult.totalWeight(), scoringResult.referralLevel().toString(), scoringResult.guidance()
+                );
+
+                isCorrect = (Boolean) aiEvaluation.get("isCorrect");
+                explanation = (String) aiEvaluation.get("explanation");
             }
-
-            // Use AI to evaluate the answer (handles misspellings)
-            Map<String, Object> aiEvaluation = aiService.evaluateQuizAnswer(
-                    category, scenario, questionAnswerPairs,
-                    userResult, userExplanation, correctResult,
-                    result.totalWeight(), result.referralLevel().toString(), result.guidance()
-            );
-
-            boolean isCorrect = (Boolean) aiEvaluation.get("isCorrect");
-            String explanation = (String) aiEvaluation.get("explanation");
 
             response.put("success", true);
             response.put("isCorrect", isCorrect);
@@ -268,6 +468,7 @@ public class EducationController {
             response.put("feedback", explanation);
             response.put("userResult", userResult);
             response.put("userExplanation", userExplanation);
+            response.put("isAdminScenario", isAdminScenario);
 
             return response;
         } catch (Exception e) {

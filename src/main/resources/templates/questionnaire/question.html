@@ -85,9 +85,17 @@
                     </div>
 
                     <div class="d-flex justify-content-between">
-                        <a th:href="@{/questionnaire/start}" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-left"></i> Cancel
-                        </a>
+                        <div>
+                            <a th:href="@{/questionnaire/start}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button th:if="${hasPrevious}"
+                                    type="button"
+                                    onclick="goToPrevious()"
+                                    class="btn btn-outline-primary ms-2">
+                                <i class="bi bi-arrow-left"></i> Previous
+                            </button>
+                        </div>
                         <button type="submit" class="btn btn-primary btn-lg">
                             Next <i class="bi bi-arrow-right"></i>
                         </button>
@@ -138,37 +146,42 @@
         function goToPrevious() {
             const urlPrefix = document.querySelector('main').dataset.urlPrefix || '/questionnaire';
             const sessionId = new URLSearchParams(window.location.search).get('sessionId');
-            if (!sessionId) {
+            const category = new URLSearchParams(window.location.search).get('category');
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = urlPrefix + '/previous';
+
+            const sessionIdInput = document.createElement('input');
+            sessionIdInput.type = 'hidden';
+            sessionIdInput.name = 'sessionId';
+
+            if (sessionId) {
+                sessionIdInput.value = sessionId;
+            } else {
                 // Try to get from hidden input if available
                 const sessionInput = document.querySelector('input[name="sessionId"]');
                 if (sessionInput) {
-                    const form = document.createElement('form');
-                    form.method = 'POST';
-                    form.action = urlPrefix + '/previous';
-
-                    const sessionIdInput = document.createElement('input');
-                    sessionIdInput.type = 'hidden';
-                    sessionIdInput.name = 'sessionId';
                     sessionIdInput.value = sessionInput.value;
-                    form.appendChild(sessionIdInput);
-
-                    document.body.appendChild(form);
-                    form.submit();
+                } else {
+                    console.error('Session ID not found');
+                    return;
                 }
-            } else {
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = urlPrefix + '/previous';
-
-                const sessionIdInput = document.createElement('input');
-                sessionIdInput.type = 'hidden';
-                sessionIdInput.name = 'sessionId';
-                sessionIdInput.value = sessionId;
-                form.appendChild(sessionIdInput);
-
-                document.body.appendChild(form);
-                form.submit();
             }
+
+            form.appendChild(sessionIdInput);
+
+            // Add category if present
+            if (category) {
+                const categoryInput = document.createElement('input');
+                categoryInput.type = 'hidden';
+                categoryInput.name = 'category';
+                categoryInput.value = category;
+                form.appendChild(categoryInput);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
         }
     </script>
 </body>
