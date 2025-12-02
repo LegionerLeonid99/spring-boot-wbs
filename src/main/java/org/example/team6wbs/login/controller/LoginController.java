@@ -51,7 +51,7 @@ public class LoginController {
 
         // Decide redirect based on actual user role
         if (Role.ADMIN.name().equalsIgnoreCase(roleName)) {
-            return "AdminDashboard";
+            return "redirect:/adminDashboard";
         }
 
         return "redirect:/forms/1";

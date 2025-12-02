@@ -1,14 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Staff Dashboard</title>
-    <div th:replace="~{fragments/head :: commonHead(staffDashboard)}"></div>
-    <link th:href= "@{/css/dashboards.css}" rel="stylesheet">
-
-</head>
+<head th:replace="~{fragments/head :: commonHead('Staff Dashboard')}"></head>
 <body>
-    <div th:replace="fragments/head :: navbar('staffDashboard')"></div>
+    <!-- include navbar with named parameter to match fragment signature -->
+    <header th:replace="~{fragments/head :: navbar(currentPage='staffDashboard')}"></header>
 
     <div class="container">
         <h1>Staff Dashboard</h1>
