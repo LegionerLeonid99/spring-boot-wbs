@@ -77,23 +77,33 @@
             <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
                 <ul class="navbar-nav">
                     <!-- Show navigation only when logged in -->
-                        <!-- Show 'Dashboard', 'Editor', and 'Form Editor' links only for ADMIN role -->
-                        <th:block th:if="${session.userRole == 'ADMIN'}">
-                            <li class="nav-item">
-                                <a class="nav-link" th:href="@{/editor}">Editor</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" th:href="@{/form-editor}">Form Editor</a>
-                            </li>
-                        </th:block>
-
-                        <!-- Show 'Logout' link when logged in -->
-                        <li class="nav-item" th:if="${session.loggedInUser != null}">
-                            <a class="nav-link" href="/login/logout">Logout</a>
+                    <!-- Show 'Dashboard', 'Editor', and 'Form Editor' links only for ADMIN role -->
+                    <th:block th:if="${session.userRole == 'ADMIN'}">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/editor}">Account Editor</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/dashboard}">Dashboard</a> <!-- Admin Dashboard -->
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/form-editor}">Form Editor</a>
+                        </li>
+                    </th:block>
+
+                    <!-- SENIOR_STAFF: show dashboard and account creation, remove editing controls -->
+                    <th:block th:if="${session.userRole == 'SENIOR_STAFF'}">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/dashboard}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/accounts/create}">Create Account</a>
+                        </li>
+                    </th:block>
+
+                    <!-- Show 'Logout' link when logged in -->
+                    <li class="nav-item" th:if="${session.loggedInUser != null}">
+                        <a class="nav-link" href="/login/logout">Logout</a>
+                    </li>
                 </ul>
             </div>
         </div>
