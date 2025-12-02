@@ -1,10 +1,11 @@
 package org.example.team6wbs.analysis.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.example.team6wbs.analysis.RawLocation;
 import org.example.team6wbs.analysis.service.ResultService;
 import org.example.team6wbs.analysis.service.AnalysisService;
+import org.example.team6wbs.utility.Pair;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
@@ -24,23 +25,17 @@ public class AnalysisController {
     }
 
     @GetMapping("/panel")
-    public ModelAndView dashboard(HttpServletRequest request, Model model) {
+    public ModelAndView dashboard(HttpServletRequest request) {
         ModelAndView modelAndView = new ModelAndView("analysis/panel");
 
-        List<Object[]> intensityPoints = this.resultService.getIntensityPoints();
+        List<Pair<RawLocation, Integer>> intensityPoints = this.resultService.getIntensityPoints();
 
-        if(!intensityPoints.isEmpty()) {
+        if(intensityPoints != null && !intensityPoints.isEmpty()) {
             modelAndView.addObject("intensityPoints", intensityPoints);
             modelAndView.addObject("mostIntensity", intensityPoints.getFirst());
             modelAndView.addObject("leastIntensity", intensityPoints.getLast());
         }
 
-        modelAndView.addObject("frequencyByTime", this.resultService.getFrequencyByTime());
-
-        modelAndView.addObject("resultCount", this.resultService.getResultCount());
-        modelAndView.addObject("locationCount", this.resultService.getLocationCount());
-
         return modelAndView;
     }
-
 }
