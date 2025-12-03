@@ -42,6 +42,13 @@ public class AccountController {
         return "redirect:/accounts";
     }
 
+    @PostMapping("/delete")
+    public String deleteUser(@RequestParam Long id) {
+        loginRepository.deleteById(id);
+        return "redirect:/accounts";
+    }
+    
+
 }
 
 
