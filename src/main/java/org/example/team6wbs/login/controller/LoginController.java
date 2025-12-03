@@ -54,7 +54,7 @@ public class LoginController {
             return "AdminDashboard";
         }
 
-        return "redirect:/forms/1";
+        return "redirect:/staffDashboard";
     }
 
 

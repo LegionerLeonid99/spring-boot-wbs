@@ -19,13 +19,19 @@ DROP TABLE IF EXISTS sessions;
 CREATE TABLE sessions (
                           id BIGINT PRIMARY KEY AUTO_INCREMENT,
                           session_type VARCHAR(50) NOT NULL COMMENT 'PATIENT_CASE or EDUCATIONAL',
+                          user_id BIGINT NOT NULL COMMENT 'Foreign key to users table - identifies who created the session',
                           created_at DATETIME NOT NULL COMMENT 'Timestamp when session was created',
                           updated_at DATETIME COMMENT 'Timestamp when session was last updated',
                           is_completed BOOLEAN DEFAULT FALSE COMMENT 'Whether the session has been completed',
                           initial_weight BIGINT COMMENT 'Initial complexity weight before questionnaire',
+                          education_mode VARCHAR(20) COMMENT 'Education mode: generate, quiz, or test (only for EDUCATIONAL sessions)',
+                          education_category VARCHAR(50) COMMENT 'Category for educational sessions (ABO, Rh, etc.)',
+                          education_scenario_id BIGINT COMMENT 'Scenario ID for educational sessions (if admin scenario selected)',
                           INDEX idx_session_type (session_type),
+                          INDEX idx_user_id (user_id),
                           INDEX idx_created_at (created_at),
-                          INDEX idx_is_completed (is_completed)
+                          INDEX idx_is_completed (is_completed),
+                          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Table: questions

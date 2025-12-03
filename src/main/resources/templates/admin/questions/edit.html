@@ -14,317 +14,317 @@
     </style>
 </head>
 <body>
-<div th:replace="~{fragments/head :: navbar('admin')}"></div>
+    <div th:replace="~{fragments/head :: navbar}"></div>
 
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-md-10 offset-md-1">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1><i class="bi bi-pencil"></i> Edit Question</h1>
-                <a href="/admin/questions" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> Back to List
-                </a>
-            </div>
-
-            <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="bi bi-check-circle"></i> <span th:text="${success}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-
-            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-
-            <!-- Question Form -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="mb-0">Question Details</h5>
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-10 offset-md-1">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1><i class="bi bi-pencil"></i> Edit Question</h1>
+                    <a href="/admin/questions" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to List
+                    </a>
                 </div>
-                <div class="card-body">
-                    <form th:action="@{/admin/questions/{id}/edit(id=${question.id})}" method="post" th:object="${question}" enctype="multipart/form-data">
-                        <input type="hidden" th:field="*{id}"/>
+
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle"></i> <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Question Form -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Question Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/admin/questions/{id}/edit(id=${question.id})}" method="post" th:object="${question}" enctype="multipart/form-data">
+                            <input type="hidden" th:field="*{id}"/>
+
+                            <div class="mb-3">
+                                <label for="text" class="form-label">Question Text <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="text" name="text" rows="3"
+                                          th:field="*{text}" required maxlength="1000"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" id="category" name="category" th:field="*{category}">
+                                    <option value="">-- Select Category --</option>
+                                    <option th:each="cat : ${categories}"
+                                            th:value="${cat.name()}"
+                                            th:selected="${question.category == cat.name()}"
+                                            th:text="${cat.displayName}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="isFirstQuestion"
+                                           name="isFirstQuestion" th:checked="${question.isFirstQuestion}">
+                                    <label class="form-check-label" for="isFirstQuestion">
+                                        Is First Question
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="suggestion" class="form-label">Suggestion</label>
+                                <textarea class="form-control" id="suggestion" name="suggestion" rows="4"
+                                          th:field="*{suggestion}" maxlength="2000"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="informationPoint" class="form-label">Information Point</label>
+                                <textarea class="form-control" id="informationPoint" name="informationPoint" rows="4"
+                                          th:field="*{informationPoint}" maxlength="2000"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="imageFile" class="form-label">Question Image</label>
+                                <div th:if="${question.imagePath != null and !question.imagePath.isEmpty()}" class="mb-2">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img th:src="@{${question.imagePath}}"
+                                             alt="Question Image"
+                                             style="max-width: 200px; max-height: 200px; border: 1px solid #dee2e6; border-radius: 4px;">
+                                        <div>
+                                            <p class="mb-1"><strong>Current Image:</strong></p>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="deleteImage" name="deleteImage" value="true">
+                                                <label class="form-check-label" for="deleteImage">
+                                                    Delete current image
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="file" class="form-control" id="imageFile" name="imageFile"
+                                       accept="image/*">
+                                <div class="form-text">Upload a new image to replace the current one (optional). Supported formats: JPG, PNG, GIF</div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Update Question
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Answers Section -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Answers</h5>
+                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addAnswerModal">
+                            <i class="bi bi-plus-circle"></i> Add Answer
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${question.answers.isEmpty()}" class="text-center py-4">
+                            <i class="bi bi-inbox" style="font-size: 2rem; color: #ccc;"></i>
+                            <p class="text-muted mt-2">No answers yet. Add an answer to get started.</p>
+                        </div>
+
+                        <div th:if="${!question.answers.isEmpty()}">
+                            <div th:each="answer : ${question.answers}" class="answer-item">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 th:text="${answer.text}"></h6>
+                                        <div class="small text-muted mt-2">
+                                            <div th:if="${answer.weight != null}">
+                                                <strong>Weight:</strong> <span th:text="${answer.weight}"></span>
+                                            </div>
+                                            <div th:if="${answer.nextQuestionId != null}">
+                                                <strong>Next Question ID:</strong> <span th:text="${answer.nextQuestionId}"></span>
+                                            </div>
+                                            <div th:if="${answer.endMessage != null and !answer.endMessage.isEmpty()}">
+                                                <strong>End Message:</strong> <span th:text="${answer.endMessage}"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button"
+                                                class="btn btn-outline-primary"
+                                                title="Edit"
+                                                th:data-answer-id="${answer.id}"
+                                                th:data-answer-text="${answer.text}"
+                                                th:data-answer-weight="${answer.weight != null ? answer.weight : ''}"
+                                                th:data-answer-next-question-id="${answer.nextQuestionId != null ? answer.nextQuestionId : ''}"
+                                                th:data-answer-end-message="${answer.endMessage != null ? answer.endMessage : ''}"
+                                                onclick="openEditAnswerModal(this)">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <form th:action="@{/admin/questions/answers/{id}/delete(id=${answer.id})}"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to delete this answer?');">
+                                            <button type="submit" class="btn btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Answer Modal -->
+    <div class="modal fade" id="addAnswerModal" tabindex="-1" aria-labelledby="addAnswerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addAnswerModalLabel">Add Answer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/admin/questions/{id}/answers/create(id=${question.id})}" method="post" id="addAnswerForm">
+                    <div class="modal-body">
+                        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
                         <div class="mb-3">
-                            <label for="text" class="form-label">Question Text <span class="text-danger">*</span></label>
-                            <textarea class="form-control" id="text" name="text" rows="3"
-                                      th:field="*{text}" required maxlength="1000"></textarea>
+                            <label for="answerText" class="form-label">Answer Text <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="answerText" name="text" required maxlength="500">
+                            <div class="form-text">Maximum 500 characters</div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="category" class="form-label">Category</label>
-                            <select class="form-select" id="category" name="category" th:field="*{category}">
-                                <option value="">-- Select Category --</option>
-                                <option th:each="cat : ${categories}"
-                                        th:value="${cat.name()}"
-                                        th:selected="${question.category == cat.name()}"
-                                        th:text="${cat.displayName}">
+                            <label for="answerWeight" class="form-label">Weight</label>
+                            <input type="number" class="form-control" id="answerWeight" name="weight" min="0">
+                            <div class="form-text">Complexity weight for this answer (optional)</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="answerNextQuestionId" class="form-label">Next Question</label>
+                            <select class="form-select" id="answerNextQuestionId" name="nextQuestionId">
+                                <option value="">-- No Next Question (End Questionnaire) --</option>
+                                <option th:each="q : ${allQuestions}"
+                                        th:value="${q.id}"
+                                        th:text="${'Q' + q.id + ': ' + q.text}">
                                 </option>
                             </select>
+                            <div class="form-text">Select the next question to show after this answer is selected. Leave empty to end the questionnaire.</div>
                         </div>
 
                         <div class="mb-3">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="isFirstQuestion"
-                                       name="isFirstQuestion" th:checked="${question.isFirstQuestion}">
-                                <label class="form-check-label" for="isFirstQuestion">
-                                    Is First Question
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="suggestion" class="form-label">Suggestion</label>
-                            <textarea class="form-control" id="suggestion" name="suggestion" rows="4"
-                                      th:field="*{suggestion}" maxlength="2000"></textarea>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="informationPoint" class="form-label">Information Point</label>
-                            <textarea class="form-control" id="informationPoint" name="informationPoint" rows="4"
-                                      th:field="*{informationPoint}" maxlength="2000"></textarea>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="imageFile" class="form-label">Question Image</label>
-                            <div th:if="${question.imagePath != null and !question.imagePath.isEmpty()}" class="mb-2">
-                                <div class="d-flex align-items-center gap-3">
-                                    <img th:src="@{${question.imagePath}}"
-                                         alt="Question Image"
-                                         style="max-width: 200px; max-height: 200px; border: 1px solid #dee2e6; border-radius: 4px;">
-                                    <div>
-                                        <p class="mb-1"><strong>Current Image:</strong></p>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="deleteImage" name="deleteImage" value="true">
-                                            <label class="form-check-label" for="deleteImage">
-                                                Delete current image
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <input type="file" class="form-control" id="imageFile" name="imageFile"
-                                   accept="image/*">
-                            <div class="form-text">Upload a new image to replace the current one (optional). Supported formats: JPG, PNG, GIF</div>
-                        </div>
-
-                        <div class="d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-save"></i> Update Question
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Answers Section -->
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Answers</h5>
-                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addAnswerModal">
-                        <i class="bi bi-plus-circle"></i> Add Answer
-                    </button>
-                </div>
-                <div class="card-body">
-                    <div th:if="${question.answers.isEmpty()}" class="text-center py-4">
-                        <i class="bi bi-inbox" style="font-size: 2rem; color: #ccc;"></i>
-                        <p class="text-muted mt-2">No answers yet. Add an answer to get started.</p>
-                    </div>
-
-                    <div th:if="${!question.answers.isEmpty()}">
-                        <div th:each="answer : ${question.answers}" class="answer-item">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div class="flex-grow-1">
-                                    <h6 th:text="${answer.text}"></h6>
-                                    <div class="small text-muted mt-2">
-                                        <div th:if="${answer.weight != null}">
-                                            <strong>Weight:</strong> <span th:text="${answer.weight}"></span>
-                                        </div>
-                                        <div th:if="${answer.nextQuestionId != null}">
-                                            <strong>Next Question ID:</strong> <span th:text="${answer.nextQuestionId}"></span>
-                                        </div>
-                                        <div th:if="${answer.endMessage != null and !answer.endMessage.isEmpty()}">
-                                            <strong>End Message:</strong> <span th:text="${answer.endMessage}"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="btn-group btn-group-sm">
-                                    <button type="button"
-                                            class="btn btn-outline-primary"
-                                            title="Edit"
-                                            th:data-answer-id="${answer.id}"
-                                            th:data-answer-text="${answer.text}"
-                                            th:data-answer-weight="${answer.weight != null ? answer.weight : ''}"
-                                            th:data-answer-next-question-id="${answer.nextQuestionId != null ? answer.nextQuestionId : ''}"
-                                            th:data-answer-end-message="${answer.endMessage != null ? answer.endMessage : ''}"
-                                            onclick="openEditAnswerModal(this)">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
-                                    <form th:action="@{/admin/questions/answers/{id}/delete(id=${answer.id})}"
-                                          method="post"
-                                          class="d-inline"
-                                          onsubmit="return confirm('Are you sure you want to delete this answer?');">
-                                        <button type="submit" class="btn btn-outline-danger" title="Delete">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
+                            <label for="answerEndMessage" class="form-label">End Message</label>
+                            <textarea class="form-control" id="answerEndMessage" name="endMessage" rows="3" maxlength="500"></textarea>
+                            <div class="form-text">Message to display when this answer ends the questionnaire (optional)</div>
                         </div>
                     </div>
-                </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Create Answer
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
-</div>
 
-<!-- Add Answer Modal -->
-<div class="modal fade" id="addAnswerModal" tabindex="-1" aria-labelledby="addAnswerModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="addAnswerModalLabel">Add Answer</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <!-- Edit Answer Modal -->
+    <div class="modal fade" id="editAnswerModal" tabindex="-1" aria-labelledby="editAnswerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editAnswerModalLabel">Edit Answer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form action="/admin/questions/answers/0/edit" method="post" id="editAnswerForm">
+                    <input type="hidden" id="editAnswerId" name="id"/>
+                    <div class="modal-body">
+                        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+                        <div class="mb-3">
+                            <label for="editAnswerText" class="form-label">Answer Text <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editAnswerText" name="text" required maxlength="500">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editAnswerWeight" class="form-label">Weight</label>
+                            <input type="number" class="form-control" id="editAnswerWeight" name="weight" min="0">
+                            <div class="form-text">Complexity weight for this answer</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editAnswerNextQuestionId" class="form-label">Next Question</label>
+                            <select class="form-select" id="editAnswerNextQuestionId" name="nextQuestionId">
+                                <option value="">-- No Next Question (End Questionnaire) --</option>
+                                <option th:each="q : ${allQuestions}"
+                                        th:value="${q.id}"
+                                        th:text="${'Q' + q.id + ': ' + q.text}">
+                                </option>
+                            </select>
+                            <div class="form-text">Select the next question to show after this answer is selected.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editAnswerEndMessage" class="form-label">End Message</label>
+                            <textarea class="form-control" id="editAnswerEndMessage" name="endMessage" rows="3" maxlength="500"></textarea>
+                            <div class="form-text">Message to display when this answer ends the questionnaire</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Update Answer
+                        </button>
+                    </div>
+                </form>
             </div>
-            <form th:action="@{/admin/questions/{id}/answers/create(id=${question.id})}" method="post" id="addAnswerForm">
-                <div class="modal-body">
-                    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-
-                    <div class="mb-3">
-                        <label for="answerText" class="form-label">Answer Text <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="answerText" name="text" required maxlength="500">
-                        <div class="form-text">Maximum 500 characters</div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="answerWeight" class="form-label">Weight</label>
-                        <input type="number" class="form-control" id="answerWeight" name="weight" min="0">
-                        <div class="form-text">Complexity weight for this answer (optional)</div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="answerNextQuestionId" class="form-label">Next Question</label>
-                        <select class="form-select" id="answerNextQuestionId" name="nextQuestionId">
-                            <option value="">-- No Next Question (End Questionnaire) --</option>
-                            <option th:each="q : ${allQuestions}"
-                                    th:value="${q.id}"
-                                    th:text="${'Q' + q.id + ': ' + q.text}">
-                            </option>
-                        </select>
-                        <div class="form-text">Select the next question to show after this answer is selected. Leave empty to end the questionnaire.</div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="answerEndMessage" class="form-label">End Message</label>
-                        <textarea class="form-control" id="answerEndMessage" name="endMessage" rows="3" maxlength="500"></textarea>
-                        <div class="form-text">Message to display when this answer ends the questionnaire (optional)</div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Create Answer
-                    </button>
-                </div>
-            </form>
         </div>
     </div>
-</div>
 
-<!-- Edit Answer Modal -->
-<div class="modal fade" id="editAnswerModal" tabindex="-1" aria-labelledby="editAnswerModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="editAnswerModalLabel">Edit Answer</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form action="/admin/questions/answers/0/edit" method="post" id="editAnswerForm">
-                <input type="hidden" id="editAnswerId" name="id"/>
-                <div class="modal-body">
-                    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
 
-                    <div class="mb-3">
-                        <label for="editAnswerText" class="form-label">Answer Text <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="editAnswerText" name="text" required maxlength="500">
-                    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function openEditAnswerModal(button) {
+            const answerId = button.getAttribute('data-answer-id');
+            const answerText = button.getAttribute('data-answer-text');
+            const answerWeight = button.getAttribute('data-answer-weight');
+            const answerNextQuestionId = button.getAttribute('data-answer-next-question-id');
+            const answerEndMessage = button.getAttribute('data-answer-end-message') || '';
 
-                    <div class="mb-3">
-                        <label for="editAnswerWeight" class="form-label">Weight</label>
-                        <input type="number" class="form-control" id="editAnswerWeight" name="weight" min="0">
-                        <div class="form-text">Complexity weight for this answer</div>
-                    </div>
+            // Set form values
+            document.getElementById('editAnswerId').value = answerId;
+            document.getElementById('editAnswerText').value = answerText;
+            document.getElementById('editAnswerWeight').value = answerWeight || '';
+            document.getElementById('editAnswerNextQuestionId').value = answerNextQuestionId || '';
+            document.getElementById('editAnswerEndMessage').value = answerEndMessage;
 
-                    <div class="mb-3">
-                        <label for="editAnswerNextQuestionId" class="form-label">Next Question</label>
-                        <select class="form-select" id="editAnswerNextQuestionId" name="nextQuestionId">
-                            <option value="">-- No Next Question (End Questionnaire) --</option>
-                            <option th:each="q : ${allQuestions}"
-                                    th:value="${q.id}"
-                                    th:text="${'Q' + q.id + ': ' + q.text}">
-                            </option>
-                        </select>
-                        <div class="form-text">Select the next question to show after this answer is selected.</div>
-                    </div>
+            // Update form action URL
+            const form = document.getElementById('editAnswerForm');
+            form.action = '/admin/questions/answers/' + answerId + '/edit';
 
-                    <div class="mb-3">
-                        <label for="editAnswerEndMessage" class="form-label">End Message</label>
-                        <textarea class="form-control" id="editAnswerEndMessage" name="endMessage" rows="3" maxlength="500"></textarea>
-                        <div class="form-text">Message to display when this answer ends the questionnaire</div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Update Answer
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('editAnswerModal'));
+            modal.show();
+        }
 
-<div th:replace="~{fragments/footer :: footer}"></div>
+        // Clear add answer form when modal is closed
+        document.getElementById('addAnswerModal').addEventListener('hidden.bs.modal', function () {
+            document.getElementById('addAnswerForm').reset();
+        });
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    function openEditAnswerModal(button) {
-        const answerId = button.getAttribute('data-answer-id');
-        const answerText = button.getAttribute('data-answer-text');
-        const answerWeight = button.getAttribute('data-answer-weight');
-        const answerNextQuestionId = button.getAttribute('data-answer-next-question-id');
-        const answerEndMessage = button.getAttribute('data-answer-end-message') || '';
+        // Handle form submission success - reload page to show new/updated answer
+        document.getElementById('addAnswerForm').addEventListener('submit', function(e) {
+            // Form will submit normally, page will reload with success message
+        });
 
-        // Set form values
-        document.getElementById('editAnswerId').value = answerId;
-        document.getElementById('editAnswerText').value = answerText;
-        document.getElementById('editAnswerWeight').value = answerWeight || '';
-        document.getElementById('editAnswerNextQuestionId').value = answerNextQuestionId || '';
-        document.getElementById('editAnswerEndMessage').value = answerEndMessage;
-
-        // Update form action URL
-        const form = document.getElementById('editAnswerForm');
-        form.action = '/admin/questions/answers/' + answerId + '/edit';
-
-        // Show modal
-        const modal = new bootstrap.Modal(document.getElementById('editAnswerModal'));
-        modal.show();
-    }
-
-    // Clear add answer form when modal is closed
-    document.getElementById('addAnswerModal').addEventListener('hidden.bs.modal', function () {
-        document.getElementById('addAnswerForm').reset();
-    });
-
-    // Handle form submission success - reload page to show new/updated answer
-    document.getElementById('addAnswerForm').addEventListener('submit', function(e) {
-        // Form will submit normally, page will reload with success message
-    });
-
-    document.getElementById('editAnswerForm').addEventListener('submit', function(e) {
-        // Form will submit normally, page will reload with success message
-    });
-</script>
+        document.getElementById('editAnswerForm').addEventListener('submit', function(e) {
+            // Form will submit normally, page will reload with success message
+        });
+    </script>
 </body>
 </html>
 

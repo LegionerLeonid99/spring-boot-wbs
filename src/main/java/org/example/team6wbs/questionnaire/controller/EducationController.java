@@ -1,11 +1,13 @@
 package org.example.team6wbs.questionnaire.controller;
 
+import jakarta.servlet.http.HttpSession;
 import org.example.team6wbs.complexity.record.ReferralDecisionResult;
 import org.example.team6wbs.complexity.service.SeverityScoringService;
 import org.example.team6wbs.questionnaire.dto.QuestionDto;
 import org.example.team6wbs.questionnaire.entity.QuestionCategory;
 import org.example.team6wbs.questionnaire.service.AiService;
 import org.example.team6wbs.questionnaire.service.QuestionAdminService;
+import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.example.team6wbs.questionnaire.service.ScenarioAdminService;
 import org.example.team6wbs.questionnaire.dto.ScenarioDto;
 import org.springframework.stereotype.Controller;
@@ -30,27 +32,47 @@ public class EducationController {
     private final AiService aiService;
     private final SeverityScoringService severityScoringService;
     private final ScenarioAdminService scenarioAdminService;
+    private final QuestionnaireService questionnaireService;
 
     public EducationController(QuestionAdminService questionAdminService,
                                AiService aiService,
                                SeverityScoringService severityScoringService,
-                               ScenarioAdminService scenarioAdminService) {
+                               ScenarioAdminService scenarioAdminService,
+                               QuestionnaireService questionnaireService) {
         this.questionAdminService = questionAdminService;
         this.aiService = aiService;
         this.severityScoringService = severityScoringService;
         this.scenarioAdminService = scenarioAdminService;
+        this.questionnaireService = questionnaireService;
     }
 
     @GetMapping("/options")
-    public String educationOptions(@RequestParam("sessionId") Long sessionId, Model model) {
+    public String educationOptions(HttpSession session, @RequestParam("sessionId") Long sessionId, Model model) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         model.addAttribute("sessionId", sessionId);
         return "questionnaire/education/options";
     }
 
     @GetMapping("/categories")
-    public String educationCategories(@RequestParam("sessionId") Long sessionId,
+    public String educationCategories(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                       @RequestParam(value = "mode", required = false) String mode,
                                       Model model) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
+        // Store the education mode in the session entity
+        if (mode != null && (mode.equals("generate") || mode.equals("quiz") || mode.equals("test"))) {
+            org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
+            questionnaireSession.setEducationMode(mode);
+            questionnaireService.updateSession(questionnaireSession);
+        }
+
         model.addAttribute("sessionId", sessionId);
         model.addAttribute("categories", QuestionCategory.values());
         model.addAttribute("mode", mode != null ? mode : "generate");
@@ -58,10 +80,15 @@ public class EducationController {
     }
 
     @GetMapping("/scenarios")
-    public String selectScenario(@RequestParam("sessionId") Long sessionId,
+    public String selectScenario(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                  @RequestParam("category") String category,
                                  @RequestParam(value = "mode", required = false, defaultValue = "generate") String mode,
                                  Model model) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         try {
             List<ScenarioDto> scenarios = scenarioAdminService.getPublishedScenariosByCategory(category);
             model.addAttribute("sessionId", sessionId);
@@ -77,11 +104,24 @@ public class EducationController {
     }
 
     @GetMapping("/generate")
-    public String educationGenerate(@RequestParam("sessionId") Long sessionId,
+    public String educationGenerate(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                     @RequestParam("category") String category,
                                     @RequestParam(value = "scenarioId", required = false) Long scenarioId,
                                     Model model) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         try {
+            // Store category and scenarioId in the session entity
+            org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
+            questionnaireSession.setEducationCategory(category);
+            if (scenarioId != null) {
+                questionnaireSession.setEducationScenarioId(scenarioId);
+            }
+            questionnaireService.updateSession(questionnaireSession);
+
             model.addAttribute("sessionId", sessionId);
             model.addAttribute("category", category);
 
@@ -242,11 +282,24 @@ public class EducationController {
     }
 
     @GetMapping("/quiz")
-    public String educationQuiz(@RequestParam("sessionId") Long sessionId,
+    public String educationQuiz(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                 @RequestParam("category") String category,
                                 @RequestParam(value = "scenarioId", required = false) Long scenarioId,
                                 Model model) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         try {
+            // Store category and scenarioId in the session entity
+            org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
+            questionnaireSession.setEducationCategory(category);
+            if (scenarioId != null) {
+                questionnaireSession.setEducationScenarioId(scenarioId);
+            }
+            questionnaireService.updateSession(questionnaireSession);
+
             model.addAttribute("sessionId", sessionId);
             model.addAttribute("category", category);
 
@@ -358,7 +411,15 @@ public class EducationController {
 
     @PostMapping("/quiz/feedback")
     @ResponseBody
-    public Map<String, Object> quizFeedback(@RequestBody QuizFeedbackRequest request) {
+    public Map<String, Object> quizFeedback(HttpSession session, @RequestBody QuizFeedbackRequest request) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("error", "Authentication required");
+            return errorResponse;
+        }
+
         Map<String, Object> response = new HashMap<>();
         try {
             // Extract data from request
@@ -480,9 +541,14 @@ public class EducationController {
     }
 
     @GetMapping("/test")
-    public String educationTest(@RequestParam("sessionId") Long sessionId,
+    public String educationTest(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                 Model model,
                                 RedirectAttributes redirectAttributes) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         //Test mode works exactly like patient case questionnaire but with different URLs
         redirectAttributes.addAttribute("sessionId", sessionId);
         return "redirect:/education-test/categories?sessionId=" + sessionId;

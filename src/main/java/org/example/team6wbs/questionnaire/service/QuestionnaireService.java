@@ -138,15 +138,21 @@ public class QuestionnaireService {
         }
     }
 
-    public Session createSession(Session.SessionType sessionType) {
+    public Session createSession(Session.SessionType sessionType, org.example.team6wbs.login.entity.User user) {
         Session session = new Session(sessionType);
+        session.setUser(user);
         return sessionRepository.save(session);
     }
 
-    public Session createSession(Session.SessionType sessionType, Long initialWeight) {
+    public Session createSession(Session.SessionType sessionType, Long initialWeight, org.example.team6wbs.login.entity.User user) {
         Session session = new Session(sessionType);
         session.setInitialWeight(initialWeight);
+        session.setUser(user);
         return sessionRepository.save(session);
+    }
+
+    public List<Session> getSessionsByUser(org.example.team6wbs.login.entity.User user) {
+        return sessionRepository.findByUserId(user.getId());
     }
 
     public Session getSession(Long sessionId) {

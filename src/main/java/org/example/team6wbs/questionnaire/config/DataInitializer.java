@@ -29,9 +29,9 @@ public class DataInitializer implements CommandLineRunner {
         initializeQuestions();
 
 //         For production, use this instead:
-         if (questionsRepository.count() == 0) {
-             initializeQuestions();
-         }
+        if (questionsRepository.count() == 0) {
+            initializeQuestions();
+        }
     }
 
     private void initializeQuestions() {
