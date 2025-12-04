@@ -21,6 +21,13 @@ public class Answer {
     @JoinColumn(name = "next_question_id")
     private Question nextQuestion;
 
+    @Column(name = "weight")
+    private Long weight;  // Can be 0, null, or any value
+
+    @Column(name = "end_message", length = 500)
+    private String endMessage; //Message to display when this answer ends the questionnaire
+
+
     public Answer() {}
 
     public Answer(String text) { this.text = text; }
@@ -40,4 +47,12 @@ public class Answer {
     public Question getNextQuestion() { return nextQuestion; }
 
     public void setNextQuestion(Question nextQuestion) { this.nextQuestion = nextQuestion; }
+
+    public String getEndMessage() { return endMessage; }
+
+    public void setEndMessage(String endMessage) { this.endMessage = endMessage; }
+
+    public Long getWeight() { return weight; }
+
+    public void setWeight(Long weight) { this.weight = weight; }
 }

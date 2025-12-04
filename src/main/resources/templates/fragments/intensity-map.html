@@ -1,0 +1,37 @@
+<!doctype html>
+<html
+        lang="en"
+        xmlns:th="http://www.thymeleaf.org"
+>
+<head>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" th:fragment="leaflet-css"/>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js" th:fragment="leaflet-js"></script>
+    <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js" th:fragment="leaflet-heat-js"></script>
+</head>
+<body>
+    <div class="intensity-map" th:fragment="intensityMap(intensityPoints)">
+        <div id="intensityMap" style="height: 400px;"></div>
+
+        <script th:inline="javascript">
+            const points = [[${intensityPoints}]];
+            const map = L.map('intensityMap').setView([52.1307, -3.7837], 7);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+            if(points) {
+
+                const heatData = points.map(point => [
+                    point.first.latitude,
+                    point.first.longitude,
+                    point.second * 200
+                ]);
+
+                L.heatLayer(heatData, {
+                    radius: 10,
+                    blur: 10,
+                    minOpacity: 0.4
+                }).addTo(map);
+            }
+        </script>
+    </div>
+</body>
+</html>

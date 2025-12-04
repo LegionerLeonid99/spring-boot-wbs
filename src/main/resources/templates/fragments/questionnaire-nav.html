@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Hamburger Menu and Side Navigation Fragment -->
+<th:block th:fragment="hamburgerMenu">
+    <!-- Hamburger Menu Icon -->
+    <i class="bi bi-list ui-icons hamburger-menu" id="hamburgerMenuIcon" onclick="toggleSideNav()"></i>
+
+    <!-- Side Navigation Overlay -->
+    <div class="side-nav-overlay" id="sideNavOverlay" onclick="closeSideNav()"></div>
+
+    <!-- Side Navigation Bar -->
+    <nav class="side-nav" id="sideNav">
+        <div class="side-nav-header">
+            <h5 class="mb-0">
+                <i class="bi bi-clipboard-check"></i> Navigation
+            </h5>
+            <button type="button" class="btn-close btn-close-white" onclick="closeSideNav()" aria-label="Close"></button>
+        </div>
+        <div class="side-nav-body">
+            <ul class="side-nav-list">
+                <li>
+                    <a th:href="@{/homepage}" class="side-nav-link" onclick="closeSideNav()">
+                        <i class="bi bi-house"></i> Home
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/questionnaire/start}" class="side-nav-link" onclick="closeSideNav()">
+                        <i class="bi bi-play-circle"></i> Start Questionnaire
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/forms/1}" class="side-nav-link" onclick="closeSideNav()">
+                        <i class="bi bi-file-text"></i> Patient Form
+                    </a>
+                </li>
+<!--                <li>-->
+<!--                    <a th:href="@{/admin/questions}" class="side-nav-link" onclick="closeSideNav()">-->
+<!--                        <i class="bi bi-gear"></i> Questionnaire Setup-->
+<!--                    </a>-->
+<!--                </li>-->
+                <li class="side-nav-divider"></li>
+                <li>
+                    <a th:href="@{/categories}" class="side-nav-link" onclick="closeSideNav()">
+                        <i class="bi bi-tags"></i> Categories
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+</th:block>
+
+<!-- Side Navigation Styles -->
+<th:block th:fragment="sideNavStyles">
+    <style>
+        /* Side Navigation Styles */
+        .side-nav-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1040;
+            transition: opacity 0.3s ease;
+        }
+
+        .side-nav-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .side-nav {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background-color: #00539F;
+            z-index: 1050;
+            transition: left 0.3s ease;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
+        }
+
+        .side-nav.active {
+            left: 0;
+        }
+
+        .side-nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            background-color: rgba(0, 0, 0, 0.2);
+            color: white;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .side-nav-header h5 {
+            color: white;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .side-nav-body {
+            padding: 1rem 0;
+        }
+
+        .side-nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .side-nav-list li {
+            margin: 0;
+        }
+
+        .side-nav-link {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .side-nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left-color: white;
+            color: white;
+        }
+
+        .side-nav-link i {
+            margin-right: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .side-nav-divider {
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.2);
+            margin: 0.5rem 1.5rem;
+        }
+
+        /* Hamburger Menu Icon Enhancement */
+        .hamburger-menu {
+            cursor: pointer;
+            z-index: 1060;
+        }
+
+        .hamburger-menu:hover {
+            opacity: 0.8;
+            transform: scale(1.1);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .side-nav {
+                width: 280px;
+            }
+        }
+    </style>
+</th:block>
+
+<!-- Side Navigation Script -->
+<th:block th:fragment="sideNavScript">
+    <script>
+        function toggleSideNav() {
+            const sideNav = document.getElementById('sideNav');
+            const overlay = document.getElementById('sideNavOverlay');
+
+            if (sideNav && overlay) {
+                sideNav.classList.toggle('active');
+                overlay.classList.toggle('active');
+
+                // Prevent body scroll when nav is open
+                if (sideNav.classList.contains('active')) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = '';
+                }
+            }
+        }
+
+        function closeSideNav() {
+            const sideNav = document.getElementById('sideNav');
+            const overlay = document.getElementById('sideNavOverlay');
+
+            if (sideNav && overlay) {
+                sideNav.classList.remove('active');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // Close side nav when pressing Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeSideNav();
+            }
+        });
+
+        // Close side nav when clicking outside (on overlay)
+        document.addEventListener('DOMContentLoaded', function() {
+            const overlay = document.getElementById('sideNavOverlay');
+            if (overlay) {
+                overlay.addEventListener('click', closeSideNav);
+            }
+        });
+    </script>
+</th:block>
+</body>
+</html>
+

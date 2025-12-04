@@ -1,25 +1,102 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Welsh Blood Service</title>
-    <link rel="stylesheet" href="/homepage.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
-
-
-
+    <th:block th:insert="~{fragments/head :: commonHead('Welsh Blood Service')}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/homepage.css}"/>
 </head>
 <body>
+    <div th:replace="~{fragments/head :: navbar(currentPage='home')}"></div>
 
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Welsh Blood Service</h1>
+                <p>Gwasanaeth Gwaed Cymru</p>
+                <p class="hero-subtitle">Saving lives through comprehensive blood service management</p>
+            </div>
+            <div class="hero-image">
+                <img th:src="@{/WBSLOGO.jpg}" alt="Welsh Blood Service" class="hero-logo">
+            </div>
+        </div>
+    </section>
 
-<div class="navbar">
-    <img src="/Red.png" alt="logo">
-    <ul>
-        <li><a href="#">Home</a></li>
-       <li><a href="#">Form</a></li>
-        <li><a href="#">About Us</a></li>
-        <li><a href="#">Login</a></li>
-   </ul>
-</div>
+    <section class="container" style="padding: 50px 20px;">
+        <!-- Tool Summary Section -->
+        <section class="tool-summary">
+            <div class="summary-header">
+                <h1 class="main-heading">Our Services</h1>
+                <p class="subtitle">Comprehensive assessment and guidance for blood service professionals</p>
+            </div>
+
+            <div class="features-grid">
+                <!-- Feature 1: Educational -->
+                <div class="feature-card feature-card-educational">
+                    <div class="feature-image-overlay"></div>
+                    <div class="feature-content">
+                        <div class="feature-icon">
+                            <i class="bi bi-book"></i>
+                        </div>
+                        <h3>Educational Questionnaire</h3>
+                        <p>Interactive assessment modules with weighted scoring to evaluate knowledge and understanding of blood service protocols and procedures.</p>
+                    </div>
+                </div>
+
+                <!-- Feature 2: Patient Case -->
+                <div class="feature-card feature-card-patient">
+                    <div class="feature-image-overlay"></div>
+                    <div class="feature-content">
+                        <div class="feature-icon">
+                            <i class="bi bi-clipboard-heart"></i>
+                        </div>
+                        <h3>Patient Case Assessment</h3>
+                        <p>Case-based evaluations with automatic severity scoring that provides monitor, referral, or urgent referral recommendations based on threshold analysis.</p>
+                    </div>
+                </div>
+
+                <!-- Feature 3: Results & Guidance -->
+                <div class="feature-card feature-card-results">
+                    <div class="feature-image-overlay"></div>
+                    <div class="feature-content">
+                        <div class="feature-icon">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <h3>Results & Guidance</h3>
+                        <p>Instant severity assessment results with evidence-based referral recommendations and detailed guidance for clinical decision-making.</p>
+                    </div>
+                </div>
+
+                <!-- Feature 4: Geographic Analysis -->
+                <div class="feature-card feature-card-analysis">
+                    <div class="feature-image-overlay"></div>
+                    <div class="feature-content">
+                        <div class="feature-icon">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+                        <h3>Geographic Analysis</h3>
+                        <p>Visualize regional data with intensity heat maps to identify areas requiring additional resources and optimize blood service delivery across Wales.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Description Box with Image -->
+            <div class="form-description-box">
+                <div class="image-placeholder">
+                    <img th:src="@{/istockphoto-1542757420-612x612.jpg}" alt="Medical Assessment" class="summary-image">
+                </div>
+                <div class="description-content">
+                    <h2>Start your assessment</h2>
+                    <p>Choose from educational modules or patient case evaluations with automatic severity scoring.</p>
+                    <p class="secondary-text">Complete questionnaires that provide instant referral recommendations based on weighted responses. Save drafts and continue later with automatic backup functionality.</p>
+                    <!-- Login Button -->
+                    <a th:href="@{/login}" class="action-button">GET STARTED</a>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Select Category - Education WBS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/question.css}" rel="stylesheet">
+    <th:block th:insert="~{fragments/questionnaire-nav :: sideNavStyles}"></th:block>
+    <style>
+        .category-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #dee2e6;
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            height: 100%;
+        }
+        .category-card:hover {
+            border-color: #00539F;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 83, 159, 0.3);
+        }
+        .category-card.selected {
+            border-color: #00539F;
+            background-color: #e3f2fd;
+        }
+        .education-title {
+            color: #00539F;
+            font-weight: 700;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Blurred background -->
+    <div class="background-image"></div>
+    <div class="background-overlay"></div>
+
+    <!-- Hamburger Menu and Side Navigation -->
+    <th:block th:insert="~{fragments/questionnaire-nav :: hamburgerMenu}"></th:block>
+
+    <!-- UI Icons -->
+    <div class="progress-bar"></div>
+
+    <main class="main-content">
+        <div class="question-card" style="max-width: 900px;">
+            <h2 class="education-title text-center">
+                <i class="bi bi-tags"></i> Select Category
+            </h2>
+
+            <h4 class="text-center mb-4" style="color: #666;">Choose a category</h4>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6 col-lg-4" th:each="category : ${categories}">
+                    <div class="category-card" th:data-category="${category.name()}" onclick="selectCategory(this.dataset.category)">
+                        <i class="bi bi-tag fs-1 mb-3" style="color: #00539F;"></i>
+                        <h5 th:text="${category.displayName}"></h5>
+                    </div>
+                </div>
+            </div>
+
+            <div id="scenarioSelection" class="card mt-4 mb-4" style="border: 2px solid #00539F; display: none;">
+                <div class="card-body text-center">
+                    <h5 class="mb-4">Choose Scenario Type</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-primary btn-lg w-100" style="padding: 2rem;" onclick="selectAIScenario()">
+                                <i class="bi bi-magic fs-1 d-block mb-2"></i>
+                                <strong>AI Scenario</strong>
+                                <p class="small mb-0 mt-2">AI-generated scenario</p>
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-success btn-lg w-100" style="padding: 2rem;" onclick="selectAdminScenario()">
+                                <i class="bi bi-book fs-1 d-block mb-2"></i>
+                                <strong>Admin Scenario</strong>
+                                <p class="small mb-0 mt-2">Expert-created scenario</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a th:href="@{/questionnaire/education/options(sessionId=${sessionId})}" class="btn-previous" style="text-decoration: none;">
+                    <i class="bi bi-arrow-left"></i> Previous
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <th:block th:insert="~{fragments/questionnaire-nav :: sideNavScript}"></th:block>
+    <script th:inline="javascript">
+        let selectedCategory = null;
+        const sessionId = /*[[${sessionId}]]*/ '';
+
+        function selectCategory(category) {
+            selectedCategory = category;
+            document.querySelectorAll('.category-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            // Show scenario type selection
+            const scenarioSelection = document.getElementById('scenarioSelection');
+            if (scenarioSelection) {
+                scenarioSelection.style.display = 'block';
+            }
+        }
+
+        function selectAIScenario() {
+            if (!selectedCategory) return;
+            const mode = /*[[${mode}]]*/ 'generate';
+            if (mode === 'quiz') {
+                window.location.href = '/questionnaire/education/quiz?sessionId=' + sessionId + '&category=' + selectedCategory;
+            } else {
+                window.location.href = '/questionnaire/education/generate?sessionId=' + sessionId + '&category=' + selectedCategory;
+            }
+        }
+
+        function selectAdminScenario() {
+            if (!selectedCategory) return;
+            const mode = /*[[${mode}]]*/ 'generate';
+            window.location.href = '/questionnaire/education/scenarios?sessionId=' + sessionId + '&category=' + selectedCategory + '&mode=' + mode;
+        }
+    </script>
+</body>
+</html>
+

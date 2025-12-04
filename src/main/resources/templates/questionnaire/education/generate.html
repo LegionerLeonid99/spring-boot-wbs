@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Generate - Education WBS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/question.css}" rel="stylesheet">
+    <th:block th:insert="~{fragments/questionnaire-nav :: sideNavStyles}"></th:block>
+    <style>
+        .education-title {
+            color: #00539F;
+            font-weight: 700;
+            margin-bottom: 2rem;
+        }
+        .scenario-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f8f9fa 100%);
+            border-left: 4px solid #00539F;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .question-item {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        .answer-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+        }
+        .answer-selected {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border: 2px solid #0f5132;
+        }
+        .answer-not-selected {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            border: 1px solid #dee2e6;
+        }
+        .result-section {
+            background-color: #e3f2fd;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            border: 2px solid #00539F;
+        }
+        .result-badge {
+            font-size: 1.5rem;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+        .result-complex {
+            background-color: #dc3545;
+            color: white;
+        }
+        .result-non-complex {
+            background-color: #28a745;
+            color: white;
+        }
+        .explanation-box {
+            background-color: #fff;
+            border-left: 4px solid #00539F;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Blurred background -->
+    <div class="background-image"></div>
+    <div class="background-overlay"></div>
+
+    <!-- Hamburger Menu and Side Navigation -->
+    <th:block th:insert="~{fragments/questionnaire-nav :: hamburgerMenu}"></th:block>
+
+    <!-- UI Icons -->
+    <div class="progress-bar"></div>
+
+    <main class="main-content">
+        <div class="question-card" style="max-width: 1000px;">
+            <h2 class="education-title">
+                <i class="bi bi-magic"></i> GENERATE
+            </h2>
+
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- No Questions Message -->
+            <div th:if="${noQuestions}" class="alert alert-info" role="alert">
+                <div class="text-center py-4">
+                    <i class="bi bi-info-circle-fill" style="font-size: 3rem; color: #00539F;"></i>
+                    <h5 class="mt-3 mb-2" style="color: #00539F;">No Questions Available</h5>
+                    <p class="mb-0" th:text="${message}"></p>
+                </div>
+            </div>
+
+            <!-- Scenario Display -->
+            <div class="scenario-box" th:if="${scenario != null and noQuestions != true}">
+                <h5 class="mb-3">
+                    <i th:class="${isAdminScenario} ? 'bi bi-book-fill me-2' : 'bi bi-lightbulb-fill me-2'"></i>
+                    <span th:text="${isAdminScenario} ? 'Admin-Created Patient Scenario' : 'AI-Generated Patient Scenario'"></span>
+                </h5>
+                <p class="mb-0" style="white-space: pre-line; line-height: 1.8;" th:text="${scenario}"></p>
+            </div>
+
+            <!-- Questions and Answers -->
+            <div th:if="${noQuestions != true}">
+                <h4 class="mb-3 mt-4" style="color: #00539F;">
+                    <i class="bi bi-list-check me-2"></i> Questions and Selected Answers
+                </h4>
+
+                <div th:each="question, iterStat : ${questions}" class="question-item">
+                    <div class="mb-2">
+                        <strong th:text="${iterStat.count + '. ' + question.text}">Question...</strong>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                            <span th:each="answer : ${question.answers}"
+                                  th:class="${selectedAnswers != null and selectedAnswers.containsKey(question.id) and selectedAnswers.get(question.id) == answer.id ?
+                                            'answer-badge answer-selected' : 'answer-badge answer-not-selected'}"
+                                  th:text="${answer.text}">
+                                Answer
+                            </span>
+                    </div>
+                    <!-- Show per-answer feedback for admin scenarios -->
+                    <div th:if="${isAdminScenario and scenarioFeedbacks != null}" class="mt-2">
+                        <div th:each="feedback : ${scenarioFeedbacks}">
+                            <div th:if="${feedback.questionId == question.id}" class="small text-muted" style="font-style: italic; padding: 0.5rem; background: #f8f9fa; border-radius: 4px; margin-top: 0.5rem;">
+                                <strong th:text="${feedback.answer.text + ':'}"></strong>
+                                <span th:text="${feedback.feedbackText}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div class="result-section" th:if="${result != null and noQuestions != true}">
+                <h5 class="mb-3" style="color: #00539F;">
+                    <i class="bi bi-clipboard-check me-2"></i> Assessment Result
+                </h5>
+                <div class="text-center mb-3">
+                    <div th:class="${complexityResult == 'COMPLEX' ? 'result-badge result-complex' : 'result-badge result-non-complex'}"
+                         th:text="${complexityResult}">
+                        COMPLEX
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <p class="mb-1"><strong>Complexity Score:</strong> <span th:text="${result.totalWeight}"></span></p>
+                    <p class="mb-1"><strong>Referral Level:</strong>
+                        <span th:text="${result.referralLevel}"
+                              th:class="${result.referralLevel.toString() == 'URGENT_REFERRAL' ? 'badge bg-danger' :
+                                               (result.referralLevel.toString() == 'REFERRAL' ? 'badge bg-warning text-dark' :
+                                                'badge bg-success')}">
+                                    N/A
+                                </span>
+                    </p>
+                    <p class="mb-0"><strong>Guidance:</strong> <span th:text="${result.guidance}"></span></p>
+                </div>
+
+                <!-- Explanation (AI or Admin) -->
+                <div class="explanation-box" th:if="${explanation != null}">
+                    <h6 class="mb-2">
+                        <i th:class="${isAdminScenario} ? 'bi bi-book-fill me-2' : 'bi bi-info-circle-fill me-2'"></i>
+                        <span th:text="${isAdminScenario} ? 'Expert Feedback' : 'AI Explanation'"></span>
+                    </h6>
+                    <p class="mb-0" style="white-space: pre-line; line-height: 1.8;" th:text="${explanation}"></p>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a th:href="@{/questionnaire/education/categories(sessionId=${sessionId})}" class="btn-previous" style="text-decoration: none;">
+                    <i class="bi bi-arrow-left"></i> Previous
+                </a>
+                <a th:href="@{/questionnaire/education/options(sessionId=${sessionId})}" class="btn-submit" style="text-decoration: none;">
+                    Back to Options <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <th:block th:insert="~{fragments/questionnaire-nav :: sideNavScript}"></th:block>
+</body>
+</html>
