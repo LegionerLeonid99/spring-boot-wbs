@@ -1,11 +1,8 @@
 package org.example.team6wbs.questionnaire.entity;
 
-
 import jakarta.persistence.*;
-
+import org.example.team6wbs.login.entity.User;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "sessions")
@@ -15,11 +12,15 @@ public class Session {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "session_type", nullable = false, length = 50)
     @Enumerated(EnumType.STRING)
+    @Column(name = "session_type", nullable = false, length = 50)
     private SessionType sessionType;
 
-    @Column(name = "created_at", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
@@ -28,8 +29,17 @@ public class Session {
     @Column(name = "is_completed")
     private Boolean isCompleted = false;
 
-    @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<SessionAnswer> sessionAnswers = new ArrayList<>();
+    @Column(name = "initial_weight")
+    private Long initialWeight;
+
+    @Column(name = "education_mode", length = 20)
+    private String educationMode; // 'generate', 'quiz', or 'test' - only for EDUCATIONAL sessions
+
+    @Column(name = "education_category", length = 50)
+    private String educationCategory; // Category for educational sessions (ABO, Rh, etc.)
+
+    @Column(name = "education_scenario_id")
+    private Long educationScenarioId; // Scenario ID for educational sessions (if admin scenario selected)
 
     public enum SessionType {
         PATIENT_CASE,
@@ -47,8 +57,7 @@ public class Session {
         updatedAt = LocalDateTime.now();
     }
 
-    public Session() {
-    }
+    public Session() {}
 
     public Session(SessionType sessionType) {
         this.sessionType = sessionType;
@@ -74,13 +83,23 @@ public class Session {
 
     public void setIsCompleted(Boolean isCompleted) { this.isCompleted = isCompleted; }
 
-    public List<SessionAnswer> getSessionAnswers() { return sessionAnswers; }
+    public Long getInitialWeight() { return initialWeight; }
 
-    public void setSessionAnswers(List<SessionAnswer> sessionAnswers) { this.sessionAnswers = sessionAnswers; }
+    public void setInitialWeight(Long initialWeight) { this.initialWeight = initialWeight; }
 
-    public void addSessionAnswer(SessionAnswer sessionAnswer) {
-        sessionAnswers.add(sessionAnswer);
-        sessionAnswer.setSession(this);
-    }
+    public User getUser() { return user; }
+
+    public void setUser(User user) { this.user = user; }
+
+    public String getEducationMode() { return educationMode; }
+
+    public void setEducationMode(String educationMode) { this.educationMode = educationMode; }
+
+    public String getEducationCategory() { return educationCategory; }
+
+    public void setEducationCategory(String educationCategory) { this.educationCategory = educationCategory; }
+
+    public Long getEducationScenarioId() { return educationScenarioId; }
+
+    public void setEducationScenarioId(Long educationScenarioId) { this.educationScenarioId = educationScenarioId; }
 }
-

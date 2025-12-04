@@ -34,4 +34,9 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
     """, nativeQuery = true)
     Object[] getLeastFrequentLocation();
 
+    @Query(value = """
+    SELECT COUNT(id)
+    FROM locations
+    """, nativeQuery = true)
+    long count();
 }

@@ -6,8 +6,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
-    @GetMapping("/homepage")
+    @GetMapping("/")
     public String homepage() {
+        return "homepage";
+    }
+
+    @GetMapping("/homepage")
+    public String homepageAlias() {
         return "homepage";
     }
 }

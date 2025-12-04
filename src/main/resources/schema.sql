@@ -1,4 +1,5 @@
--- Drop existing tables to ensure clean schema (handles foreign key constraints)
+-- Form schema cleanup
+DROP TABLE IF EXISTS form_answer_options;
 DROP TABLE IF EXISTS form_answer;
 DROP TABLE IF EXISTS form_response;
 DROP TABLE IF EXISTS form_questions;
@@ -47,33 +48,42 @@ CREATE TABLE form_answer (
                              INDEX idx_form_response_id (form_response_id),
                              INDEX idx_question_id (question_id),
                              FOREIGN KEY (form_response_id) REFERENCES form_response(id) ON DELETE CASCADE,
-                             FOREIGN KEY (question_id) REFERENCES questions(id)
+                             FOREIGN KEY (question_id) REFERENCES form_questions(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Table for form answer options with weights
+-- This table stores predefined answer options and their complexity weights
+-- Used to calculate initial weight before questionnaire
+CREATE TABLE form_answer_options (
+                                      id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                      question_id BIGINT NOT NULL,
+                                      option_text VARCHAR(500) NOT NULL,
+                                      weight BIGINT DEFAULT 0 COMMENT 'Weight to add to initial complexity score',
+                                      INDEX idx_question_id (question_id),
+                                      FOREIGN KEY (question_id) REFERENCES form_questions(id) ON DELETE CASCADE,
+                                      UNIQUE KEY unique_question_option (question_id, option_text)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 -- Insert diverse sample questions for Patient Intake Form
 INSERT INTO form_questions (form_id, text, order_index, required, type, options) VALUES
-    -- Text input questions
-    (1, 'What is your full name?', 1, TRUE, 'TEXT', NULL),
-    (1, 'What is your phone number?', 2, TRUE, 'TEXT', NULL),
-
     -- Radio button question (single selection)
-    (1, 'What is your gender?', 3, TRUE, 'RADIO_BUTTON', JSON_ARRAY('Male', 'Female', 'Non-binary', 'Prefer not to say')),
+    (1, 'What is your gender?', 1, TRUE, 'RADIO_BUTTON', JSON_ARRAY('Male', 'Female', 'Non-binary', 'Prefer not to say')),
 
     -- Multiple choice question (single selection)
-    (1, 'What is your blood type?', 4, FALSE, 'MULTIPLE_CHOICE', JSON_ARRAY('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown')),
+    (1, 'What is your blood type?', 2, FALSE, 'MULTIPLE_CHOICE', JSON_ARRAY('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown')),
 
     -- Checkbox question (multiple selections)
-    (1, 'Do you have any of the following symptoms? (Select all that apply)', 5, FALSE, 'CHECKBOX', JSON_ARRAY('Fever', 'Cough', 'Headache', 'Fatigue', 'Shortness of breath', 'None')),
+    (1, 'Do you have any of the following symptoms? (Select all that apply)', 3, FALSE, 'CHECKBOX', JSON_ARRAY('Fever', 'Cough', 'Headache', 'Fatigue', 'Shortness of breath', 'None')),
 
     -- Another checkbox for medical history
-    (1, 'Do you have any of the following conditions? (Select all that apply)', 6, FALSE, 'CHECKBOX', JSON_ARRAY('Diabetes', 'Hypertension', 'Asthma', 'Heart disease', 'Allergies', 'None')),
+    (1, 'Do you have any of the following conditions? (Select all that apply)', 4, FALSE, 'CHECKBOX', JSON_ARRAY('Diabetes', 'Hypertension', 'Asthma', 'Heart disease', 'Allergies', 'None')),
 
     -- Radio button for Yes/No question
-    (1, 'Are you currently taking any medications?', 7, TRUE, 'RADIO_BUTTON', JSON_ARRAY('Yes', 'No')),
+    (1, 'Are you currently taking any medications?', 5, TRUE, 'RADIO_BUTTON', JSON_ARRAY('Yes', 'No')),
 
     -- Text area for additional information
-    (1, 'Please list any allergies or additional information:', 8, FALSE, 'TEXT', NULL);
+    (1, 'Please list any allergies or additional information:', 6, FALSE, 'TEXT', NULL);
 
 -- Note: The form now showcases:
 -- - TEXT fields for open-ended responses
@@ -81,6 +91,45 @@ INSERT INTO form_questions (form_id, text, order_index, required, type, options)
 -- - MULTIPLE_CHOICE for single selection from a list
 -- - CHECKBOX for multiple selection options
 
+-- Insert weights for form answer options
+-- Blood type weights (question_id = 2, order_index = 2)
+INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
+    (2, 'A+', 2),
+    (2, 'A-', 5),
+    (2, 'B+', 2),
+    (2, 'B-', 5),
+    (2, 'AB+', 3),
+    (2, 'AB-', 8),
+    (2, 'O+', 1),
+    (2, 'O-', 6),
+    (2, 'Unknown', 0);
+
+-- Symptom weights (question_id = 3, order_index = 3)
+INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
+    (3, 'Fever', 5),
+    (3, 'Cough', 3),
+    (3, 'Headache', 2),
+    (3, 'Fatigue', 2),
+    (3, 'Shortness of breath', 10),
+    (3, 'None', 0);
+
+-- Medical condition weights (question_id = 4, order_index = 4)
+INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
+    (4, 'Diabetes', 8),
+    (4, 'Hypertension', 7),
+    (4, 'Asthma', 6),
+    (4, 'Heart disease', 12),
+    (4, 'Allergies', 3),
+    (4, 'None', 0);
+
+-- Medication weights (question_id = 5, order_index = 5)
+INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
+    (5, 'Yes', 5),
+    (5, 'No', 0);
+
+
+DROP TABLE IF EXISTS results;
+DROP TABLE IF EXISTS locations;
 
 CREATE TABLE IF NOT EXISTS locations (
      id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -91,8 +140,9 @@ CREATE TABLE IF NOT EXISTS locations (
 
 CREATE TABLE IF NOT EXISTS results (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    author BIGINT,
+    author_id BIGINT,
     complexity ENUM('Complex', 'Non-complex'),
     location_id BIGINT,
+    time TIMESTAMP,
     FOREIGN KEY (location_id) REFERENCES locations(id)
 ) ENGINE = InnoDB;
