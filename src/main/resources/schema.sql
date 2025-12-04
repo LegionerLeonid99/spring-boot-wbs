@@ -145,6 +145,11 @@ CREATE TABLE IF NOT EXISTS results (
 ) ENGINE = InnoDB;
 
 
-CREATE TABLE IF NOT EXISTS patientCases (
+DROP TABLE IF EXISTS users;
 
-)
+CREATE TABLE users (
+                       id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                       username VARCHAR(100),
+                       password VARCHAR(255),
+                       role VARCHAR(50)
+);

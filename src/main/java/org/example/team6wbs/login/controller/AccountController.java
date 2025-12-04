@@ -19,8 +19,9 @@ public class AccountController {
         this.loginRepository = loginRepository;
     }
 
+
     @GetMapping
-    public String accounts(Model model) {
+    public String AccountsPage(Model model) {
         model.addAttribute("logins", loginRepository.findAll());
         return "accounts";
     }
@@ -47,7 +48,7 @@ public class AccountController {
         loginRepository.deleteById(id);
         return "redirect:/accounts";
     }
-    
+
 
 }
 
