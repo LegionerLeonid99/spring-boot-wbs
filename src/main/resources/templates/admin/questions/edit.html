@@ -14,7 +14,7 @@
     </style>
 </head>
 <body>
-    <div th:replace="~{fragments/head :: navbar}"></div>
+    <header th:replace="~{fragments/head :: navbar(currentPage='admin')}"></header>
 
     <div class="container mt-4">
         <div class="row">
