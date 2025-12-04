@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
+import org.example.team6wbs.analysis.RawLocation;
 import org.example.team6wbs.utility.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -19,7 +20,7 @@ public class AnalysisService {
         return ip.split(",")[0];
     }
 
-    public Pair<Double, Double> getCoordinates(String address) {
+    public RawLocation getLocation(String address) {
         RestTemplate restTemplate = new RestTemplate();
         String json = restTemplate.getForObject("http://ip-api.com/json/" + address, String.class);
 
@@ -30,14 +31,13 @@ public class AnalysisService {
             double lat = root.path("lat").asDouble();
             double lon = root.path("lon").asDouble();
 
-            String location = root.path("city").textValue() + ", " + root.path("regionName").textValue();
+            String desc = root.path("city").textValue() + ", " + root.path("regionName").textValue();
 
-            return new Pair<>(lat, lon);
+            return new RawLocation(lat, lon, desc);
 
         } catch(JsonProcessingException e) {
             e.printStackTrace();
             return null;
         }
-
     }
 }

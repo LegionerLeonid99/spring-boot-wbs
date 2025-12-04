@@ -1,10 +1,12 @@
 package org.example.team6wbs.questionnaire.controller;
 
+import jakarta.servlet.http.HttpSession;
 import org.example.team6wbs.complexity.record.CaseSeverityThresholds;
 import org.example.team6wbs.complexity.record.ReferralDecisionResult;
 import org.example.team6wbs.complexity.record.ReferralLevel;
 import org.example.team6wbs.complexity.service.SeverityScoringService;
 import org.example.team6wbs.questionnaire.dto.QuestionDto;
+import org.example.team6wbs.questionnaire.dto.QuestionSummaryDto;
 import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Session;
 import org.example.team6wbs.questionnaire.entity.SessionAnswer;
@@ -13,7 +15,6 @@ import org.example.team6wbs.viewQuestionnaireResults.QuestionnaireResults;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import org.slf4j.Logger;
@@ -21,6 +22,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -41,7 +43,12 @@ public class QuestionnaireController {
     }
 
     @GetMapping("/start")
-    public String startQuestionnaire(Model model, @RequestParam(value = "initialWeight", required = false) Long initialWeight) {
+    public String startQuestionnaire(HttpSession session, Model model, @RequestParam(value = "initialWeight", required = false) Long initialWeight) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         CaseSeverityThresholds thresholds = severityScoringService.getThresholds();
         model.addAttribute("monitorThreshold", thresholds.monitor());
         model.addAttribute("referralThreshold", thresholds.referral());
@@ -56,44 +63,55 @@ public class QuestionnaireController {
     }
 
     @PostMapping("/start")
-    public String createSession(@RequestParam("sessionType") String sessionType,
+    public String createSession(HttpSession session, @RequestParam("sessionType") String sessionType,
                                 @RequestParam(value = "initialWeight", required = false) Long initialWeight,
                                 RedirectAttributes redirectAttributes) {
-        Session.SessionType type = Session.SessionType.valueOf(sessionType.toUpperCase());
-
-        // Create session with initial weight
-        Session session;
-        if (initialWeight != null) {
-            session = questionnaireService.createSession(type, initialWeight);
-        } else {
-            session = questionnaireService.createSession(type);
+        // Require login to access questionnaire
+        org.example.team6wbs.login.entity.User loggedInUser = (org.example.team6wbs.login.entity.User) session.getAttribute("loggedInUser");
+        if (loggedInUser == null) {
+            return "redirect:/login";
         }
 
-        redirectAttributes.addAttribute("sessionId", session.getId());
+        Session.SessionType type = Session.SessionType.valueOf(sessionType.toUpperCase());
+
+        // Create session with initial weight and user
+        Session questionnaireSession;
+        if (initialWeight != null) {
+            questionnaireSession = questionnaireService.createSession(type, initialWeight, loggedInUser);
+        } else {
+            questionnaireSession = questionnaireService.createSession(type, loggedInUser);
+        }
+
+        redirectAttributes.addAttribute("sessionId", questionnaireSession.getId());
 
         //Redirect Educational sessions to education options
         if (type == Session.SessionType.EDUCATIONAL) {
-            redirectAttributes.addAttribute("sessionId", session.getId());
+            redirectAttributes.addAttribute("sessionId", questionnaireSession.getId());
             return "redirect:/questionnaire/education/options";
         }
 
         // For Patient Case: redirect to Categories page first
         if (type == Session.SessionType.PATIENT_CASE) {
-            return "redirect:/categories?sessionId=" + session.getId();
+            return "redirect:/categories?sessionId=" + questionnaireSession.getId();
         }
 
         return "redirect:/questionnaire/question";
     }
 
     @GetMapping("/question")
-    public String showQuestion(@RequestParam("sessionId") Long sessionId,
+    public String showQuestion(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                @RequestParam(value = "category", required = false) String category,
                                Model model,
                                RedirectAttributes redirectAttributes) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         try {
             // Get session to retrieve initial weight
-            Session session = questionnaireService.getSession(sessionId);
-            Long initialWeight = session.getInitialWeight();
+            Session questionnaireSession = questionnaireService.getSession(sessionId);
+            Long initialWeight = questionnaireSession.getInitialWeight();
 
             QuestionDto question;
 
@@ -107,9 +125,9 @@ public class QuestionnaireController {
 
 
             if (question == null) {
-                // Questionnaire completed
+                // Questionnaire completed - redirect to summary page
                 redirectAttributes.addAttribute("sessionId", sessionId);
-                return "redirect:/questionnaire/viewResults";
+                return "redirect:/questionnaire/summary";
             }
 
             model.addAttribute("question", question);
@@ -125,8 +143,14 @@ public class QuestionnaireController {
     }
 
     @PostMapping("/previous")
-    public String goToPreviousQuestion(@RequestParam("sessionId") Long sessionId,
+    public String goToPreviousQuestion(HttpSession session, @RequestParam("sessionId") Long sessionId,
+                                       @RequestParam(value = "category", required = false) String category,
                                        RedirectAttributes redirectAttributes) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         try{
             //Get the previous question with its saved answer BEFORE removing anything
             QuestionDto previousQuestion = questionnaireService.getPreviousQuestionForSession(sessionId);
@@ -141,22 +165,33 @@ public class QuestionnaireController {
             questionnaireService.removeLastAnswer(sessionId);
 
             // Pass the previous question through flash attribute so it shows with its saved answer
-            redirectAttributes.addAttribute("showQuestion", previousQuestion);
+            redirectAttributes.addFlashAttribute("showQuestion", previousQuestion);
             redirectAttributes.addAttribute("sessionId", sessionId);
+            if (category != null) {
+                redirectAttributes.addAttribute("category", category);
+            }
             return "redirect:/questionnaire/question";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "Error going to previous question: " + e.getMessage());
             redirectAttributes.addAttribute("sessionId", sessionId);
+            if (category != null) {
+                redirectAttributes.addAttribute("category", category);
+            }
             return "redirect:/questionnaire/question";
         }
     }
 
     @PostMapping("/answer")
-    public String submitAnswer(@RequestParam("sessionId") Long sessionId,
+    public String submitAnswer(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                @RequestParam(value = "answerId", required = false) Long answerId,
                                @RequestParam("questionId") Long questionId,
                                @RequestParam(value = "category", required = false) String category,
                                RedirectAttributes redirectAttributes) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         if (answerId == null) {
             redirectAttributes.addFlashAttribute("error", "Please select an answer before proceeding.");
             redirectAttributes.addAttribute("sessionId", sessionId);
@@ -172,9 +207,9 @@ public class QuestionnaireController {
             QuestionDto nextQuestion = questionnaireService.getNextQuestion(answerId, sessionId, category);
 
             if (nextQuestion == null) {
-                // Questionnaire completed
+                // Questionnaire completed - redirect to summary page
                 redirectAttributes.addAttribute("sessionId", sessionId);
-                return "redirect:/questionnaire/viewResults";
+                return "redirect:/questionnaire/summary";
             }
 
             redirectAttributes.addAttribute("sessionId", sessionId);
@@ -189,12 +224,17 @@ public class QuestionnaireController {
     }
 
     @GetMapping("/complete")
-    public String completeQuestionnaire(@RequestParam("sessionId") Long sessionId,
+    public String completeQuestionnaire(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                         Model model) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         try {
             // Get session to retrieve initial weight
-            Session session = questionnaireService.getSession(sessionId);
-            Long initialWeight = session.getInitialWeight();
+            Session questionnaireSession = questionnaireService.getSession(sessionId);
+            Long initialWeight = questionnaireSession.getInitialWeight();
 
             List<SessionAnswer> sessionAnswers = questionnaireService.getSessionAnswers(sessionId);
 
@@ -274,12 +314,17 @@ public class QuestionnaireController {
     }
 
     @GetMapping("/viewResults")
-    public String viewResults(@RequestParam("sessionId") Long sessionId,
+    public String viewResults(HttpSession session, @RequestParam("sessionId") Long sessionId,
                               Model model) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         try {
             // Get session to retrieve initial weight
-            Session session = questionnaireService.getSession(sessionId);
-            Long initialWeight = session.getInitialWeight();
+            Session questionnaireSession = questionnaireService.getSession(sessionId);
+            Long initialWeight = questionnaireSession.getInitialWeight();
 
             List<SessionAnswer> sessionAnswers = questionnaireService.getSessionAnswers(sessionId);
 
@@ -359,9 +404,131 @@ public class QuestionnaireController {
     }
 
     @GetMapping("/resume")
-    public String resumeQuestionnaire(@RequestParam("sessionId") Long sessionId,
+    public String resumeQuestionnaire(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                       RedirectAttributes redirectAttributes) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         redirectAttributes.addAttribute("sessionId", sessionId);
         return "redirect:/questionnaire/question";
+    }
+
+    @GetMapping("/summary")
+    public String showSummary(HttpSession session, @RequestParam("sessionId") Long sessionId,
+                              Model model) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            List<QuestionSummaryDto> summaries = questionnaireService.getQuestionSummary(sessionId);
+
+            if (summaries.isEmpty()) {
+                model.addAttribute("error", "No answers found for this session. Please complete the questionnaire first.");
+                return "questionnaire/error";
+            }
+
+            model.addAttribute("summaries", summaries);
+            model.addAttribute("sessionId", sessionId);
+            return "questionnaire/summary";
+        } catch (Exception e) {
+            log.error("Error loading summary for session {}", sessionId, e);
+            model.addAttribute("error", "Error loading summary: " + e.getMessage());
+            return "questionnaire/error";
+        }
+    }
+
+    @GetMapping("/summary/edit")
+    public String editAnswerFromSummary(HttpSession session, @RequestParam("sessionId") Long sessionId,
+                                        @RequestParam("questionId") Long questionId,
+                                        @RequestParam(value = "category", required = false) String category,
+                                        RedirectAttributes redirectAttributes) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            // Get all answers sorted by answered_at
+            List<SessionAnswer> allAnswers = questionnaireService.getSessionAnswers(sessionId);
+            List<SessionAnswer> sortedAnswers = allAnswers.stream()
+                    .sorted((sa1, sa2) -> sa1.getAnsweredAt().compareTo(sa2.getAnsweredAt()))
+                    .collect(Collectors.toList());
+
+            // Find the position of this question and remove all answers after it
+            boolean found = false;
+            for (SessionAnswer sa : sortedAnswers) {
+                if (sa.getQuestion().getId().equals(questionId)) {
+                    found = true;
+                    // Continue to find and remove subsequent answers
+                    int index = sortedAnswers.indexOf(sa);
+                    for (int i = index + 1; i < sortedAnswers.size(); i++) {
+                        questionnaireService.removeAnswerForQuestion(sessionId, sortedAnswers.get(i).getQuestion().getId());
+                    }
+                    break;
+                }
+            }
+
+            if (!found) {
+                redirectAttributes.addFlashAttribute("error", "Question not found in session.");
+                redirectAttributes.addAttribute("sessionId", sessionId);
+                return "redirect:/questionnaire/summary";
+            }
+
+            // Mark session as not completed since we're editing
+            Session questionnaireSession = questionnaireService.getSession(sessionId);
+            questionnaireSession.setIsCompleted(false);
+            questionnaireService.updateSession(questionnaireSession);
+
+            // Get the question DTO to show it with its saved answer
+            QuestionDto questionDto = questionnaireService.getQuestionById(questionId);
+            // Mark the saved answer if it exists
+            Optional<SessionAnswer> existingAnswer = questionnaireService.getSessionAnswerForQuestion(sessionId, questionId);
+            if (existingAnswer.isPresent()) {
+                questionDto.setSelectedAnswerId(existingAnswer.get().getAnswer().getId());
+            }
+
+            String questionCategory = category != null ? category : questionDto.getCategory();
+
+            // Pass the question through flash attribute so it shows with its saved answer
+            redirectAttributes.addFlashAttribute("showQuestion", questionDto);
+            redirectAttributes.addAttribute("sessionId", sessionId);
+            if (questionCategory != null && !questionCategory.isEmpty()) {
+                redirectAttributes.addAttribute("category", questionCategory);
+            }
+            return "redirect:/questionnaire/question";
+        } catch (Exception e) {
+            log.error("Error editing answer from summary for session {}", sessionId, e);
+            redirectAttributes.addFlashAttribute("error", "Error editing answer: " + e.getMessage());
+            redirectAttributes.addAttribute("sessionId", sessionId);
+            return "redirect:/questionnaire/summary";
+        }
+    }
+
+    @PostMapping("/summary/confirm")
+    public String confirmAndContinue(HttpSession session, @RequestParam("sessionId") Long sessionId,
+                                     RedirectAttributes redirectAttributes) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            // Mark session as completed
+            Session questionnaireSession = questionnaireService.getSession(sessionId);
+            questionnaireSession.setIsCompleted(true);
+            questionnaireService.updateSession(questionnaireSession);
+
+            redirectAttributes.addAttribute("sessionId", sessionId);
+            return "redirect:/questionnaire/viewResults";
+        } catch (Exception e) {
+            log.error("Error confirming summary for session {}", sessionId, e);
+            redirectAttributes.addFlashAttribute("error", "Error confirming: " + e.getMessage());
+            redirectAttributes.addAttribute("sessionId", sessionId);
+            return "redirect:/questionnaire/summary";
+        }
     }
 }

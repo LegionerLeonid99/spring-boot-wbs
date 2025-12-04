@@ -1,42 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-    <link rel="stylesheet" href="/register.css">
-
-
-
-
-</head>
+<head th:replace="~{fragments/head :: commonHead('Register')}"></head>
+<!-- page-specific stylesheet after head replacement -->
+<link rel="stylesheet" href="/register.css">
 <body>
 
-
-<div class="navbar">
-    <img src="/Red.png" alt="logo">
-    <ul>
-        <li><a href="/homepage.html">Home</a></li>
-        <li><a href="#">Form</a></li>
-        <li><a href="#">About Us</a></li>
-        <li><a href="#">Login</a></li>
-    </ul>
-</div>
-
+<!-- include navbar fragment and mark current page for active links -->
+<header th:replace="~{fragments/head :: navbar(currentPage='register')}"></header>
 
 <div class="formcontainer">
     <form action="/register" method="post">
-        <label>Create An Account</label><br>
+        <h2>Create An Account</h2>
 
-        <label>Username</label><br>
-        <input type="text" name="username" required>
+        <div class="mb-3">
+            <label for="username" class="form-label">Username</label><br>
+            <input id="username" type="text" name="username" required class="form-control">
+        </div>
 
-        <label>Password:</label><br>
-        <input type="password" name="password" required>
+        <div class="mb-3">
+            <label for="password" class="form-label">Password:</label><br>
+            <input id="password" type="password" name="password" required class="form-control">
+        </div>
 
-        <label>Role:</label><br>
-        <input type="text" name="role" required>
+        <div class="mb-3">
+            <label for="role" class="form-label">Role:</label>
+            <select id="role" name="role" required class="form-select">
+                <!-- Admin can assign SENIOR_STAFF; everyone can choose STAFF -->
+                <option th:if="${session.userRole == 'ADMIN'}" th:value="'SENIOR_STAFF'">Senior Staff</option>
+                <option th:value="'STAFF'">Staff</option>
+            </select>
+            <div class="form-text">Select a role for the new account. Admins may assign Senior Staff.</div>
+        </div>
 
-        <button type="submit">Create Account</button>
+        <button type="submit" class="btn btn-primary">Create Account</button>
     </form>
 
 </div>

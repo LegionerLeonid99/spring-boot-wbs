@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head th:replace="~{fragments/head :: commonHead('Senior Staff Dashboard')}"></head>
+<body>
+    <!-- include navbar with named parameter to match fragment signature -->
+    <header th:replace="~{fragments/head :: navbar(currentPage='seniorStaffDashboard')}"></header>
+    <div class="container">
+        <h1>Senior Dashboard</h1>
+        <div class ="dashboard-cards">
+            <div th:replace="fragments/card-fragment :: card(
+                            title='Create account',
+                            description='Create a new user account for staff member. You can assign roles such as Admin, Senior Staff.',
+                            link='/register')">
+            </div>
+            <div th:replace="fragments/card-fragment :: card(
+                        title='Patient cases',
+                        description='Information about patient cases',
+                        link='/patientCases')">
+
+            </div>
+            <div th:replace="fragments/card-fragment :: card(
+                            title='Educational cases',
+                            description='Information about educational cases',
+                            link='/')">
+            </div>
+        </div>
+
+    </div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

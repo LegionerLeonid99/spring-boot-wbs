@@ -6,6 +6,7 @@ import org.example.team6wbs.questionnaire.repository.SessionAnswerRepository;
 import org.example.team6wbs.questionnaire.repository.SessionRepository;
 import org.example.team6wbs.questionnaire.dto.AnswerDto;
 import org.example.team6wbs.questionnaire.dto.QuestionDto;
+import org.example.team6wbs.questionnaire.dto.QuestionSummaryDto;
 import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Question;
 import org.example.team6wbs.questionnaire.entity.Session;
@@ -137,15 +138,21 @@ public class QuestionnaireService {
         }
     }
 
-    public Session createSession(Session.SessionType sessionType) {
+    public Session createSession(Session.SessionType sessionType, org.example.team6wbs.login.entity.User user) {
         Session session = new Session(sessionType);
+        session.setUser(user);
         return sessionRepository.save(session);
     }
 
-    public Session createSession(Session.SessionType sessionType, Long initialWeight) {
+    public Session createSession(Session.SessionType sessionType, Long initialWeight, org.example.team6wbs.login.entity.User user) {
         Session session = new Session(sessionType);
         session.setInitialWeight(initialWeight);
+        session.setUser(user);
         return sessionRepository.save(session);
+    }
+
+    public List<Session> getSessionsByUser(org.example.team6wbs.login.entity.User user) {
+        return sessionRepository.findByUserId(user.getId());
     }
 
     public Session getSession(Long sessionId) {
@@ -220,6 +227,47 @@ public class QuestionnaireService {
 
     public boolean hasPreviousQuestion(Long sessionId) {
         return sessionAnswerRepository.findLastBySessionId(sessionId).isPresent();
+    }
+
+    public List<QuestionSummaryDto> getQuestionSummary(Long sessionId) {
+        List<SessionAnswer> sessionAnswers = getSessionAnswers(sessionId);
+
+        List<QuestionSummaryDto> summaries = new java.util.ArrayList<>();
+        int order = 1;
+        for (SessionAnswer sessionAnswer : sessionAnswers.stream()
+                .sorted((sa1, sa2) -> sa1.getAnsweredAt().compareTo(sa2.getAnsweredAt()))
+                .collect(Collectors.toList())) {
+            // Load full question and answer entities to get text
+            Question question = questionsRepository.findById(sessionAnswer.getQuestion().getId())
+                    .orElseThrow(() -> new RuntimeException("Question not found: " + sessionAnswer.getQuestion().getId()));
+            Answer answer = answerRepository.findById(sessionAnswer.getAnswer().getId())
+                    .orElseThrow(() -> new RuntimeException("Answer not found: " + sessionAnswer.getAnswer().getId()));
+
+            QuestionSummaryDto summary = new QuestionSummaryDto(
+                    question.getId(),
+                    question.getText(),
+                    answer.getId(),
+                    answer.getText(),
+                    order++
+            );
+            summaries.add(summary);
+        }
+        return summaries;
+    }
+
+    public void removeAnswerForQuestion(Long sessionId, Long questionId) {
+        Optional<SessionAnswer> sessionAnswer = sessionAnswerRepository.findBySessionAndQuestion(sessionId, questionId);
+        if (sessionAnswer.isPresent()) {
+            sessionAnswerRepository.deleteById(sessionAnswer.get().getId());
+        }
+    }
+
+    public Optional<SessionAnswer> getSessionAnswerForQuestion(Long sessionId, Long questionId) {
+        return sessionAnswerRepository.findBySessionAndQuestion(sessionId, questionId);
+    }
+
+    public Session updateSession(Session session) {
+        return sessionRepository.save(session);
     }
 
     private void markSavedAnswer(QuestionDto questionDto, Long sessionId) {

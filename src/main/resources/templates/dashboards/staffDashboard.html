@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Staff Dashboard</title>
+    <div th:replace="~{fragments/head :: commonHead('Staff Dashboard')}"></div>
+    <link th:href= "@{/css/dashboards.css}" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+            min-height: 100vh;
+        }
+        .dashboard-header {
+            background: linear-gradient(135deg, #B11218 0%, #E1071F 50%, #B80010 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        .dashboard-header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .welcome-message {
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+        .welcome-message strong {
+            color: black;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .dashboard-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #dc3545 0%, #c82333 100%);
+        }
+        .dashboard-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.2);
+            border-color: #dc3545;
+        }
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            height: 100%;
+        }
+        .card-icon {
+            font-size: 3rem;
+            color: #dc3545;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .card-title {
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: #2c3e50;
+            font-size: 1.4rem;
+        }
+        .card-description {
+            color: #666;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        .questionnaire-card {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+            border-color: #dc3545;
+        }
+        .questionnaire-card::before {
+            height: 8px;
+        }
+        .questionnaire-card .card-icon {
+            color: #dc3545;
+            animation: pulse 2s infinite;
+        }
+        .session-history-section {
+            margin-bottom: 3rem;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <header th:replace="~{fragments/head :: navbar(currentPage='staffDashboard')}"></header>
+
+    <div class="dashboard-header">
+        <div class="container">
+            <h1><i class="bi bi-heart-pulse-fill"></i> Staff Dashboard</h1>
+            <p th:if="${loggedInUser != null}" class="welcome-message">
+                Welcome, <strong th:text="${loggedInUser.username}">User</strong>!
+            </p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="dashboard-cards">
+            <div class="dashboard-card questionnaire-card">
+                <a th:href="@{/forms/1}" class="card-link">
+                    <i class="bi bi-clipboard-pulse card-icon"></i>
+                    <div class="card-title">Questionnaire</div>
+                    <div class="card-description">
+                        Start a new patient assessment questionnaire to evaluate transfusion cases and make informed decisions.
+                    </div>
+                </a>
+            </div>
+
+            <div class="dashboard-card">
+                <a th:href="@{/patientCases}" class="card-link">
+                    <i class="bi bi-file-medical card-icon"></i>
+                    <div class="card-title">Patient Cases</div>
+                    <div class="card-description">
+                        Access and review patient case information, history, and transfusion records.
+                    </div>
+                </a>
+            </div>
+
+            <div class="dashboard-card">
+                <a th:href="@{/}" class="card-link">
+                    <i class="bi bi-book-medical card-icon"></i>
+                    <div class="card-title">Educational Cases</div>
+                    <div class="card-description">
+                        Explore educational resources and training cases to enhance your transfusion medicine knowledge.
+                    </div>
+                </a>
+            </div>
+
+            <div class="dashboard-card">
+                <a href="https://www.transfusionguidelines.org/red-book#:~:text=They%20reflect%20an%20expert%20view,cite%20as%20a%20website%2C%20e.g."
+                   target="_blank" class="card-link">
+                    <i class="bi bi-journal-text card-icon"></i>
+                    <div class="card-title">Transfusion Guidelines</div>
+                    <div class="card-description">
+                        Access the latest transfusion medicine guidelines and best practices from authoritative sources.
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Session History Section -->
+        <div class="session-history-section mt-5">
+            <div class="card">
+                <div class="card-header" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white;">
+                    <h3 class="mb-0"><i class="bi bi-clock-history"></i> Your Questionnaire History</h3>
+                </div>
+                <div class="card-body">
+                    <div th:if="${userSessions == null or userSessions.isEmpty()}" class="text-center py-4">
+                        <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                        <p class="text-muted mt-3">No questionnaire sessions yet. Start your first questionnaire above!</p>
+                    </div>
+                    <div th:if="${userSessions != null and !userSessions.isEmpty()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                <tr>
+                                    <th>Session ID</th>
+                                    <th>Type</th>
+                                    <th>Mode</th>
+                                    <th>Created</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="userSession : ${userSessions}">
+                                    <td th:text="'SESSION-' + ${userSession.id}">SESSION-1</td>
+                                    <td>
+                                                <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE}"
+                                                      class="badge bg-primary">Patient Case</span>
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL}"
+                                              class="badge bg-info">Educational</span>
+                                    </td>
+                                    <td>
+                                                <span th:if="${userSession.educationMode != null}"
+                                                      class="badge bg-secondary"
+                                                      th:text="${#strings.capitalize(userSession.educationMode)}">Generate</span>
+                                        <span th:if="${userSession.educationMode == null}"
+                                              class="text-muted">-</span>
+                                    </td>
+                                    <td th:text="${#temporals.format(userSession.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01 12:00</td>
+                                    <td>
+                                        <!-- For educational sessions with mode quiz, generate, or null - always show Completed -->
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and (userSession.educationMode == 'quiz' or userSession.educationMode == 'generate' or userSession.educationMode == null)}"
+                                              class="badge bg-success">Completed</span>
+                                        <!-- For other educational modes (like test) - show based on isCompleted -->
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and userSession.isCompleted}"
+                                              class="badge bg-success">Completed</span>
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and !userSession.isCompleted}"
+                                              class="badge bg-warning">In Progress</span>
+                                        <!-- For patient case sessions -->
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE and userSession.isCompleted}"
+                                              class="badge bg-success">Completed</span>
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE and !userSession.isCompleted}"
+                                              class="badge bg-warning">In Progress</span>
+                                    </td>
+                                    <td>
+                                        <!-- For educational generate mode, always show View action -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'generate' and userSession.educationScenarioId != null}"
+                                           th:href="@{/questionnaire/education/generate(sessionId=${userSession.id}, category=${userSession.educationCategory != null ? userSession.educationCategory : 'ABO'}, scenarioId=${userSession.educationScenarioId})}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'generate' and userSession.educationScenarioId == null}"
+                                           th:href="@{/questionnaire/education/generate(sessionId=${userSession.id}, category=${userSession.educationCategory != null ? userSession.educationCategory : 'ABO'})}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        <!-- For educational quiz mode, always show View action (since status is always Completed) -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and userSession.educationScenarioId != null}"
+                                           th:href="@{/questionnaire/education/quiz(sessionId=${userSession.id}, category=${userSession.educationCategory != null ? userSession.educationCategory : 'ABO'}, scenarioId=${userSession.educationScenarioId})}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and userSession.educationScenarioId == null}"
+                                           th:href="@{/questionnaire/education/quiz(sessionId=${userSession.id}, category=${userSession.educationCategory != null ? userSession.educationCategory : 'ABO'})}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        <!-- For educational sessions with no mode (null), always show View action -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == null}"
+                                           th:href="@{/questionnaire/education/categories(sessionId=${userSession.id})}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View
+                                        </a>
+                                        <!-- For educational test mode or other modes -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and userSession.isCompleted}"
+                                           th:href="@{/questionnaire/viewResults(sessionId=${userSession.id})}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View Results
+                                        </a>
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and !userSession.isCompleted}"
+                                           th:href="@{/questionnaire/resume(sessionId=${userSession.id})}"
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-play-circle"></i> Resume
+                                        </a>
+                                        <!-- For patient case sessions -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE and userSession.isCompleted}"
+                                           th:href="@{/questionnaire/viewResults(sessionId=${userSession.id})}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i> View Results
+                                        </a>
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE and !userSession.isCompleted}"
+                                           th:href="@{/questionnaire/resume(sessionId=${userSession.id})}"
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-play-circle"></i> Resume
+                                        </a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

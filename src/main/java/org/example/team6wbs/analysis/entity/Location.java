@@ -1,37 +1,21 @@
 package org.example.team6wbs.analysis.entity;
 
 import jakarta.persistence.*;
+import org.example.team6wbs.analysis.RawLocation;
 
 @Entity
 @Table(name = "locations")
-public class Location {
+public class Location extends RawLocation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
-    private double latitude;
-    private double longitude;
-    private String description;
 
     public Location(double latitude, double longitude, String description) {
-        this.latitude = latitude;
-        this.longitude = longitude;
-        this.description = description;
+        super(latitude, longitude, description);
     }
 
     public Location() {
         this(0D, 0D, null);
-    }
-
-    public double getLatitude() {
-        return latitude;
-    }
-
-    public double getLongitude() {
-        return longitude;
-    }
-
-    public String getDescription() {
-        return description;
     }
 }

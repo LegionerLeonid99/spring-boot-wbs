@@ -1,6 +1,17 @@
+<!-- html -->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
+<style>
+    /* Ensure full-height layout and push footer to bottom */
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; flex-direction: column; min-height: 100vh; }
+    /* Make the page content grow to fill available space.
+       Ensure your page templates wrap content in <main> or another element that can use flex:1 */
+    main { flex: 1 0 auto; }
+    footer.footer { flex-shrink: 0; }
+</style>
+
 <footer th:fragment="footer" class="footer mt-auto py-5 bg-dark text-light">
     <div class="container" style="padding: 0 20px;">
         <div class="row">
@@ -34,4 +45,3 @@
 </footer>
 </body>
 </html>
-
