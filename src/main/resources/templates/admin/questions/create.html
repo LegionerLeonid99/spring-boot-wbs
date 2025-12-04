@@ -1,103 +1,103 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/head :: commonHead('Create Question - WBS')}"></head>
-<!-- page css after head replacement -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<head>
+    <th:block th:insert="~{fragments/head :: commonHead('Create Question - WBS')}"></th:block>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
 </head>
 <body>
-<!-- include navbar with named parameter to match fragment signature -->
-<header th:replace="~{fragments/head :: navbar(currentPage='admin')}"></header>
+    <div th:replace="~{fragments/head :: navbar}"></div>
 
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-md-8 offset-md-2">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1><i class="bi bi-plus-circle"></i> Create New Question</h1>
-                <a href="/admin/questions" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> Back to List
-                </a>
-            </div>
-
-            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-
-            <div class="card">
-                <div class="card-body">
-                    <form th:action="@{/admin/questions/create}" method="post" th:object="${question}" enctype="multipart/form-data">
-                        <div class="mb-3">
-                            <label for="text" class="form-label">Question Text <span class="text-danger">*</span></label>
-                            <textarea class="form-control" id="text" name="text" rows="3"
-                                      th:field="*{text}" required maxlength="1000"></textarea>
-                            <div class="form-text">Maximum 1000 characters</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="category" class="form-label">Category</label>
-                            <select class="form-select" id="category" name="category" th:field="*{category}">
-                                <option value="">-- Select Category --</option>
-                                <option th:each="cat : ${categories}"
-                                        th:value="${cat.name()}"
-                                        th:text="${cat.displayName}">
-                                </option>
-                            </select>
-                            <div class="form-text">Select the category this question belongs to</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="isFirstQuestion"
-                                       name="isFirstQuestion" th:field="*{isFirstQuestion}">
-                                <label class="form-check-label" for="isFirstQuestion">
-                                    Is First Question
-                                </label>
-                            </div>
-                            <div class="form-text">Check if this is the first question in the questionnaire flow</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="suggestion" class="form-label">Suggestion</label>
-                            <textarea class="form-control" id="suggestion" name="suggestion" rows="4"
-                                      th:field="*{suggestion}" maxlength="2000"></textarea>
-                            <div class="form-text">Guidance or explanation text to display with this question (optional)</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="informationPoint" class="form-label">Information Point</label>
-                            <textarea class="form-control" id="informationPoint" name="informationPoint" rows="4"
-                                      th:field="*{informationPoint}" maxlength="2000"></textarea>
-                            <div class="form-text">Information to display after certain answers (optional)</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="imageFile" class="form-label">Question Image</label>
-                            <input type="file" class="form-control" id="imageFile" name="imageFile"
-                                   accept="image/*">
-                            <div class="form-text">Upload an image for this question (optional). Supported formats: JPG, PNG, GIF</div>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a href="/admin/questions" class="btn btn-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-save"></i> Create Question
-                            </button>
-                        </div>
-                    </form>
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h1><i class="bi bi-plus-circle"></i> Create New Question</h1>
+                    <a href="/admin/questions" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to List
+                    </a>
                 </div>
-            </div>
 
-            <div class="alert alert-info mt-3">
-                <i class="bi bi-info-circle"></i>
-                <strong>Note:</strong> After creating the question, you can add answers to it by editing the question.
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{/admin/questions/create}" method="post" th:object="${question}" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="text" class="form-label">Question Text <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="text" name="text" rows="3"
+                                          th:field="*{text}" required maxlength="1000"></textarea>
+                                <div class="form-text">Maximum 1000 characters</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" id="category" name="category" th:field="*{category}">
+                                    <option value="">-- Select Category --</option>
+                                    <option th:each="cat : ${categories}"
+                                            th:value="${cat.name()}"
+                                            th:text="${cat.displayName}">
+                                    </option>
+                                </select>
+                                <div class="form-text">Select the category this question belongs to</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="isFirstQuestion"
+                                           name="isFirstQuestion" th:field="*{isFirstQuestion}">
+                                    <label class="form-check-label" for="isFirstQuestion">
+                                        Is First Question
+                                    </label>
+                                </div>
+                                <div class="form-text">Check if this is the first question in the questionnaire flow</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="suggestion" class="form-label">Suggestion</label>
+                                <textarea class="form-control" id="suggestion" name="suggestion" rows="4"
+                                          th:field="*{suggestion}" maxlength="2000"></textarea>
+                                <div class="form-text">Guidance or explanation text to display with this question (optional)</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="informationPoint" class="form-label">Information Point</label>
+                                <textarea class="form-control" id="informationPoint" name="informationPoint" rows="4"
+                                          th:field="*{informationPoint}" maxlength="2000"></textarea>
+                                <div class="form-text">Information to display after certain answers (optional)</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="imageFile" class="form-label">Question Image</label>
+                                <input type="file" class="form-control" id="imageFile" name="imageFile"
+                                       accept="image/*">
+                                <div class="form-text">Upload an image for this question (optional). Supported formats: JPG, PNG, GIF</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="/admin/questions" class="btn btn-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Create Question
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Note:</strong> After creating the question, you can add answers to it by editing the question.
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<div th:replace="~{fragments/footer :: footer}"></div>
+    <div th:replace="~{fragments/footer :: footer}"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
