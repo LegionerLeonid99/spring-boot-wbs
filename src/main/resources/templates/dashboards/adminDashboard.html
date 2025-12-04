@@ -1,42 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin Dashboard</title>
-    <div th:replace="~{fragments/head :: commonHead(staffDashboard)}"></div>
-    <link th:href= "@{/css/dashboards.css}" rel="stylesheet">
-</head>
+<head th:replace="~{fragments/head :: commonHead('Admin Dashboard')}"></head>
 <body>
-<div th:replace="fragments/head :: navbar('adminDashboard')"></div>
-<div class="container">
-    <h1>Admin Dashboard</h1>
-    <div class ="dashboard-cards">
-        <div th:replace="fragments/card-fragment :: card(
-                        title='Create account',
-                        description='',
-                        link='/register')">
-        </div>
-        <div th:replace="fragments/card-fragment :: card(
-                    title='Patient cases',
-                    description='Information about patient cases',
-                    link='/patientCases')">
-
-        </div>
-        <div th:replace="fragments/card-fragment :: card(
-                        title='Educational cases',
-                        description='Information about educational cases',
-                        link='/')">
-        </div>
-        <div th:replace="fragments/card-fragment :: card(
-                        title='Hospitals',
-                        description='Information about guidelines',
-                        link='')">
+<main>
+    <!-- Include navbar with named parameter 'currentPage' using th:replace so the fragment is inserted as header -->
+    <header th:replace="~{fragments/head :: navbar(currentPage='adminDashboard')}"></header>
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+        <div class="dashboard-cards">
+            <div th:replace="fragments/card-fragment :: card(
+                      title='Create account',
+                      description='',
+                      link='/register')"></div>
+            <div th:replace="fragments/card-fragment :: card(
+                      title='Patient cases',
+                      description='Information about patient cases',
+                      link='/patientCases')"></div>
+            <div th:replace="fragments/card-fragment :: card(
+                      title='Educational cases',
+                      description='Information about educational cases',
+                      link='/')"></div>
+            <div th:replace="fragments/card-fragment :: card(
+                      title='Hospitals',
+                      description='Information about guidelines',
+                      link='')"></div>
         </div>
     </div>
-
-</div>
+</main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
-
 </body>
 </html>

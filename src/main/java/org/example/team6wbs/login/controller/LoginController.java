@@ -5,6 +5,7 @@ import org.example.team6wbs.login.entity.Role;
 import org.example.team6wbs.login.entity.User;
 import org.example.team6wbs.login.repository.LoginRepository;
 import org.example.team6wbs.login.service.LoginService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -51,7 +52,7 @@ public class LoginController {
 
         // Decide redirect based on actual user role
         if (Role.ADMIN.name().equalsIgnoreCase(roleName)) {
-            return "AdminDashboard";
+            return "redirect:/adminDashboard";
         }
 
         return "redirect:/staffDashboard";
@@ -63,6 +64,5 @@ public class LoginController {
         session.invalidate();
         return "redirect:/login";
     }
-
 
 }

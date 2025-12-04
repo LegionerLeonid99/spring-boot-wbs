@@ -1,10 +1,252 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <th:block th:insert="~{fragments/head :: commonHead('Form Editor - WBS')}"></th:block>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .question-card { margin-bottom: 1rem; }
+        .drag-handle { cursor: move; }
+        .option-area { white-space: pre-wrap; }
+    </style>
 </head>
 <body>
+<div th:replace="~{fragments/head :: navbar('admin')}"></div>
 
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1><i class="bi bi-card-list"></i> Form Editor</h1>
+        <div>
+            <a href="/admin/forms" class="btn btn-outline-secondary me-2"><i class="bi bi-arrow-left"></i> Back to Forms</a>
+            <button id="addQuestionBtn" type="button" class="btn btn-success"><i class="bi bi-plus-lg"></i> Add Question</button>
+        </div>
+    </div>
+
+    <div th:if="${message}" class="alert alert-success" role="alert">
+        <i class="bi bi-check-circle"></i> <span th:text="${message}"></span>
+    </div>
+
+    <form th:action="@{/admin/form/alter/save}" method="post" id="formEditor">
+        <input type="hidden" name="formId" th:value="${form.id}" />
+
+        <div id="questionsList">
+            <div th:each="question, qStat : ${form.questions}" class="card question-card" th:attr="data-qid=${question.id}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title">Question <span th:text="${qStat.index + 1}"></span></h5>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-secondary move-up"><i class="bi bi-arrow-up"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary move-down"><i class="bi bi-arrow-down"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-question"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </div>
+
+                    <input type="hidden" class="q-id" th:value="${question.id}" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Question Text <span class="text-danger">*</span></label>
+                        <textarea class="form-control q-text" rows="2" required th:text="${question.text}"></textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Type</label>
+                            <select class="form-select q-type">
+                                <option th:selected="${question.type == 'TEXT'}" value="TEXT">Text</option>
+                                <option th:selected="${question.type == 'MULTIPLE_CHOICE'}" value="MULTIPLE_CHOICE">Multiple Choice</option>
+                                <option th:selected="${question.type == 'CHECKBOX'}" value="CHECKBOX">Checkbox</option>
+                                <option th:selected="${question.type == 'RADIO_BUTTON'}" value="RADIO_BUTTON">Radio Button</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Required</label>
+                            <div class="form-check">
+                                <input class="form-check-input q-required" type="checkbox" th:checked="${question.required}" />
+                                <label class="form-check-label">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Image (preview)</label>
+                            <div th:if="${question.imagePath != null}">
+                                <img th:src="@{${question.imagePath}}" alt="Question image" class="img-fluid" style="max-height:80px;" />
+                            </div>
+                            <div th:if="${question.imagePath == null}" class="text-muted">No image</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 option-area" th:if="${question.type != 'TEXT'}">
+                        <label class="form-label">Options (one per line)</label>
+                        <textarea class="form-control q-options" rows="3" th:text="${#strings.arrayJoin(question.options, '\n')}"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Suggestion / Help Text</label>
+                        <textarea class="form-control q-suggestion" rows="2" th:text="${question.suggestion}"></textarea>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Template for new question (cloned by JS) -->
+        <div id="questionTemplate" class="d-none">
+            <div class="card question-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="card-title">Question <span class="q-number"></span></h5>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-secondary move-up"><i class="bi bi-arrow-up"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary move-down"><i class="bi bi-arrow-down"></i></button>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-question"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </div>
+
+                    <input type="hidden" class="q-id" value="" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Question Text <span class="text-danger">*</span></label>
+                        <textarea class="form-control q-text" rows="2" required></textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Type</label>
+                            <select class="form-select q-type">
+                                <option value="TEXT">Text</option>
+                                <option value="MULTIPLE_CHOICE">Multiple Choice</option>
+                                <option value="CHECKBOX">Checkbox</option>
+                                <option value="RADIO_BUTTON">Radio Button</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Required</label>
+                            <div class="form-check">
+                                <input class="form-check-input q-required" type="checkbox" />
+                                <label class="form-check-label">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Image (preview)</label>
+                            <div class="text-muted">No image</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 option-area d-none">
+                        <label class="form-label">Options (one per line)</label>
+                        <textarea class="form-control q-options" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Suggestion / Help Text</label>
+                        <textarea class="form-control q-suggestion" rows="2"></textarea>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            <a href="/admin/forms" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="saveBtn"><i class="bi bi-save"></i> Save Form</button>
+        </div>
+    </form>
+
+    <div class="alert alert-info mt-3">
+        <i class="bi bi-info-circle"></i>
+        Changes here will update the form structure. Use with caution.
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function(){
+        const addBtn = document.getElementById('addQuestionBtn');
+        const questionsList = document.getElementById('questionsList');
+        const template = document.getElementById('questionTemplate').firstElementChild;
+        const form = document.getElementById('formEditor');
+
+        function bindControls(card) {
+            const typeSel = card.querySelector('.q-type');
+            const optionsArea = card.querySelector('.option-area');
+            if (typeSel) {
+                typeSel.addEventListener('change', function(){
+                    if (this.value === 'TEXT') {
+                        if (optionsArea) optionsArea.classList.add('d-none');
+                    } else {
+                        if (optionsArea) optionsArea.classList.remove('d-none');
+                    }
+                });
+            }
+
+            const removeBtn = card.querySelector('.remove-question');
+            removeBtn.addEventListener('click', function(){
+                card.remove();
+                updateIndexes();
+            });
+
+            const upBtn = card.querySelector('.move-up');
+            upBtn.addEventListener('click', function(){
+                const prev = card.previousElementSibling;
+                if (prev) {
+                    questionsList.insertBefore(card, prev);
+                    updateIndexes();
+                }
+            });
+            const downBtn = card.querySelector('.move-down');
+            downBtn.addEventListener('click', function(){
+                const next = card.nextElementSibling;
+                if (next) {
+                    questionsList.insertBefore(next, card);
+                    updateIndexes();
+                }
+            });
+        }
+
+        function updateIndexes(){
+            const cards = Array.from(questionsList.querySelectorAll('.question-card'));
+            cards.forEach((card, idx) => {
+                // update visible number
+                const number = card.querySelector('.card-title span') || card.querySelector('.q-number');
+                if (number) number.textContent = idx + 1;
+
+                // set proper names for inputs so Spring can bind
+                const idInput = card.querySelector('.q-id');
+                if (idInput) idInput.setAttribute('name', `questions[${idx}].id`);
+                const textEl = card.querySelector('.q-text');
+                if (textEl) textEl.setAttribute('name', `questions[${idx}].text`);
+                const typeEl = card.querySelector('.q-type');
+                if (typeEl) typeEl.setAttribute('name', `questions[${idx}].type`);
+                const reqEl = card.querySelector('.q-required');
+                if (reqEl) reqEl.setAttribute('name', `questions[${idx}].required`);
+                const optionsEl = card.querySelector('.q-options');
+                if (optionsEl) optionsEl.setAttribute('name', `questions[${idx}].optionsRaw`);
+                const sugEl = card.querySelector('.q-suggestion');
+                if (sugEl) sugEl.setAttribute('name', `questions[${idx}].suggestion`);
+            });
+        }
+
+        // initial bind
+        document.querySelectorAll('.question-card').forEach(card => bindControls(card));
+        updateIndexes();
+
+        addBtn.addEventListener('click', function(){
+            const clone = template.cloneNode(true);
+            clone.classList.remove('d-none');
+            questionsList.appendChild(clone);
+            bindControls(clone);
+            updateIndexes();
+            // focus the new question text
+            const ta = clone.querySelector('.q-text'); if (ta) ta.focus();
+        });
+
+        // Ensure indexes are correct before submit
+        form.addEventListener('submit', function(e){
+            updateIndexes();
+            // Nothing else special client-side; server handles validation
+        });
+    })();
+</script>
 </body>
 </html>

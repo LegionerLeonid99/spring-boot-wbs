@@ -1,20 +1,21 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: commonHead('Login')}"></head>
 <link rel="stylesheet" href="/login.css">
 <body>
 
-<header th:replace="~{fragments/head :: navbar}"></header>
+<!-- include navbar with named parameter to satisfy fragment signature -->
+<header th:replace="~{fragments/head :: navbar(currentPage='login')}"></header>
 
 <div class="formcontainer">
     <!-- Show login form only if user is NOT logged in -->
     <div th:if="${session.loggedInUser == null}">
         <form action="/login" method="post">
-            <label>Username</label><br>
-            <input type="text" name="username" required>
+            <label for="username">Username</label><br>
+            <input id="username" type="text" name="username" required>
 
-            <label>Password:</label><br>
-            <input type="password" name="password" required>
+            <label for="password">Password:</label><br>
+            <input id="password" type="password" name="password" required>
 
             <button type="submit">Login</button>
         </form>
