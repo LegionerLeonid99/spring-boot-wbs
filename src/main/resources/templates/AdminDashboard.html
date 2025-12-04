@@ -1,24 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <th:block th:insert="~{fragments/head :: commonHead('Admin Dashboard - WBS')}"></th:block>
+    <title>Admin Dashboard - WBS</title>
     <link rel="stylesheet" href="/AdminDashboard.css">
 </head>
 <body>
-<div class="navbar">
-    <img src="/Red.png" alt="logo">
-    <ul>
-        <li><a href="/homepage.html">Home</a></li>
-        <li><a href="#">Form</a></li>
-        <li><a href="#">About Us</a></li>
-        <li><a href="#">Login</a></li>
-    </ul>
-</div>
+<header th:replace="~{fragments/head :: navbar}"></header>
 
-
+<!-- Main Content -->
+<h1>Admin Dashboard</h1>
 
 <a href="/register">Create New User</a>
-
 </body>
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
 </html>

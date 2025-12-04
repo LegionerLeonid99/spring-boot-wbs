@@ -110,7 +110,8 @@
             <!-- Scenario Display -->
             <div class="scenario-box" th:if="${scenario != null and noQuestions != true}">
                 <h5 class="mb-3">
-                    <i class="bi bi-lightbulb-fill me-2"></i> Patient Scenario
+                    <i th:class="${isAdminScenario} ? 'bi bi-book-fill me-2' : 'bi bi-lightbulb-fill me-2'"></i>
+                    <span th:text="${isAdminScenario} ? 'Admin-Created Patient Scenario' : 'AI-Generated Patient Scenario'"></span>
                 </h5>
                 <p id="scenarioText" class="mb-0" style="white-space: pre-line; line-height: 1.8;" th:text="${scenario}"></p>
             </div>
@@ -124,6 +125,7 @@
                 <form id="quizForm" th:action="@{/questionnaire/education/quiz/feedback}" method="post">
                     <input type="hidden" name="sessionId" th:value="${sessionId}">
                     <input type="hidden" name="category" th:value="${category}">
+                    <input type="hidden" id="scenarioIdInput" name="scenarioId" th:value="${scenarioId}" th:if="${scenarioId != null}">
 
                     <div th:each="question, iterStat : ${questions}" class="question-item" th:data-question-id="${question.id}">
                         <h6 class="mb-3">
@@ -163,8 +165,8 @@
                         <div class="col-md-6">
                             <label for="userExplanation" class="form-label">Explain your result:</label>
                             <div class="d-flex">
-                                <textarea class="form-control me-2" id="userExplanation" name="userExplanation"
-                                          rows="3" placeholder="Explain why you think the result is COMPLEX or NON-COMPLEX" required></textarea>
+                                    <textarea class="form-control me-2" id="userExplanation" name="userExplanation"
+                                              rows="3" placeholder="Explain why you think the result is COMPLEX or NON-COMPLEX" required></textarea>
                                 <button type="submit" class="btn-submit align-self-start" style="white-space: nowrap;" id="submitBtn">
                                     <span class="loading-spinner spinner-border spinner-border-sm me-2" role="status"></span>
                                     Get Feedback
@@ -225,6 +227,14 @@
             const userResult = formData.get('userResult');
             const userExplanation = formData.get('userExplanation');
 
+            // Get scenarioId from hidden input if it exists
+            const scenarioIdInput = document.getElementById('scenarioIdInput');
+            const scenarioId = scenarioIdInput ? scenarioIdInput.value : null;
+
+            // Debug logging
+            console.log('scenarioIdInput element:', scenarioIdInput);
+            console.log('scenarioId value:', scenarioId);
+
             // Get scenario from the page
             const scenarioElement = document.getElementById('scenarioText');
             const scenario = scenarioElement ? scenarioElement.textContent.trim() : '';
@@ -271,10 +281,14 @@
                 sessionId: parseInt(sessionId),
                 category: category,
                 scenario: scenario,
+                scenarioId: scenarioId ? parseInt(scenarioId) : null,
                 questions: questionsData,
                 userResult: userResult,
                 userExplanation: userExplanation
             };
+
+            // Debug logging
+            console.log('Sending feedback request with scenarioId:', requestData.scenarioId);
 
             // Send AJAX request with JSON
             fetch(this.action, {
@@ -306,6 +320,14 @@
                             feedbackSection.className = 'feedback-section feedback-incorrect';
                             feedbackIcon.className = 'bi bi-x-circle-fill text-danger me-2';
                             feedbackStatus.textContent = 'Incorrect';
+                        }
+
+                        // Update feedback label based on whether it's admin scenario or AI
+                        const feedbackLabel = document.querySelector('#feedbackSection .mt-3 strong');
+                        if (data.isAdminScenario && feedbackLabel) {
+                            feedbackLabel.innerHTML = '<i class="bi bi-book-fill me-2"></i>Expert Feedback:';
+                        } else if (feedbackLabel) {
+                            feedbackLabel.innerHTML = '<i class="bi bi-info-circle-fill me-2"></i>AI Feedback:';
                         }
 
                         // Populate feedback
