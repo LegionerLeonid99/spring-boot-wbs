@@ -23,4 +23,13 @@ public class RawLocation {
     public String getDescription() {
         return description;
     }
+
+    @Override
+    public String toString() {
+        return "RawLocation{" +
+                "latitude=" + latitude +
+                ", longitude=" + longitude +
+                ", description='" + description + '\'' +
+                '}';
+    }
 }

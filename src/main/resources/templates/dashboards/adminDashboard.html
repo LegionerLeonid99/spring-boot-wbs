@@ -5,6 +5,11 @@
     <title>Admin Dashboard</title>
     <div th:replace="~{fragments/head :: commonHead(staffDashboard)}"></div>
     <link th:href= "@{/css/dashboards.css}" rel="stylesheet">
+    <link th:href= "@{/css/admin-dashboard.css}" rel="stylesheet">
+
+    <link th:replace="~{fragments/intensity-map :: leaflet-css}"/>
+    <script th:replace="~{fragments/intensity-map :: leaflet-js}"></script>
+    <script th:replace="~{fragments/intensity-map :: leaflet-heat-js}"></script>
 </head>
 <body>
 <div th:replace="fragments/head :: navbar('adminDashboard')"></div>
@@ -33,6 +38,39 @@
                         link='')">
         </div>
     </div>
+
+    <section class="analytics">
+        <div th:replace="fragments/intensity-map :: intensityMap(${intensityPoints})"></div>
+    </section>
+
+    <section class="analytics">
+        <canvas class="frequency-graph"></canvas>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script th:inline="javascript">
+            const data = [[${frequencyByTime}]];
+            const labels = data.map(d => d[0]);
+            const values = data.map(d => d[1]);
+
+            new Chart(document.getElementsByClassName('frequency-graph').item(0), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Frequency per Day',
+                        data: values,
+                        backgroundColor: 'steelblue'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: {title: {display: true, text: 'Day'}},
+                        y: {title: {display: true, text: 'Frequency'}}
+                    }
+                }
+            });
+        </script>
+    </section>
 
 </div>
 

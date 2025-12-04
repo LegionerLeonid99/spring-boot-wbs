@@ -25,9 +25,9 @@ public class ResultService {
         return this.resultRepository.findAll();
     }
 
-    public List<Pair<RawLocation, Integer>> getIntensityPoints() {
+    public List<Pair<RawLocation, Long>> getIntensityPoints() {
         List<Object[]> objectArrays = this.locationRepository.getLocationFrequencies();
-        List<Pair<RawLocation, Integer>> pairs = new ArrayList<>();
+        List<Pair<RawLocation, Long>> pairs = new ArrayList<>();
 
         objectArrays.forEach(objectArray -> pairs.add(this.toLocationFrequencyPair(objectArray)));
 
@@ -46,19 +46,19 @@ public class ResultService {
         return this.locationRepository.count();
     }
 
-    public Pair<RawLocation, Integer> getMostIntensePoint() {
+    public Pair<RawLocation, Long> getMostIntensePoint() {
         return this.toLocationFrequencyPair(this.locationRepository.getMostFrequentLocation());
     }
 
-    public Pair<RawLocation, Integer> getLeastIntensePoint() {
+    public Pair<RawLocation, Long> getLeastIntensePoint() {
         return this.toLocationFrequencyPair(this.locationRepository.getLeastFrequentLocation());
     }
 
-    private Pair<RawLocation, Integer> toLocationFrequencyPair(Object[] objectArray) {
+    private Pair<RawLocation, Long> toLocationFrequencyPair(Object[] objectArray) {
         if(objectArray == null) return null;
         return new Pair<>(
                 new RawLocation((Double) objectArray[1], (Double) objectArray[2], (String) objectArray[3]),
-                (Integer) objectArray[4]
+                (Long) objectArray[4]
         );
     }
 }

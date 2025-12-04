@@ -20,11 +20,11 @@
             if(points) {
 
                 const heatData = points.map(point => [
-                    point.getFirst().getLatitude(),
-                    point.getFirst().getLongitude(),
-                    point.getSecond() * 200
+                    point.first.latitude,
+                    point.first.longitude,
+                    point.second * 200
                 ]);
-
+                
                 L.heatLayer(heatData, {
                     radius: 10,
                     blur: 10,

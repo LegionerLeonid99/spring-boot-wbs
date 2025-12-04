@@ -1,7 +1,9 @@
 package org.example.team6wbs.analysis.controller;
 
+import org.example.team6wbs.analysis.RawLocation;
 import org.example.team6wbs.analysis.service.AnalysisService;
 import org.example.team6wbs.analysis.service.ResultService;
+import org.example.team6wbs.utility.Pair;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,17 +23,17 @@ public class AnalysisApiController {
     }
 
     @GetMapping("/intensity-points")
-    public List<Object[]> getIntensityPoints() {
+    public List<Pair<RawLocation, Long>> getIntensityPoints() {
         return this.resultService.getIntensityPoints();
     }
 
     @GetMapping("/most-intense-point")
-    public Object[] getMostIntensePoint() {
+    public Pair<RawLocation, Long> getMostIntensePoint() {
         return this.resultService.getMostIntensePoint();
     }
 
     @GetMapping("/least-intense-point")
-    public Object[] getLeastIntensePoint() {
+    public Pair<RawLocation, Long> getLeastIntensePoint() {
         return this.resultService.getLeastIntensePoint();
     }
 

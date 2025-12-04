@@ -128,6 +128,9 @@ INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
     (5, 'No', 0);
 
 
+DROP TABLE IF EXISTS results;
+DROP TABLE IF EXISTS locations;
+
 CREATE TABLE IF NOT EXISTS locations (
      id BIGINT PRIMARY KEY AUTO_INCREMENT,
      latitude DOUBLE,
@@ -143,8 +146,3 @@ CREATE TABLE IF NOT EXISTS results (
     time TIMESTAMP,
     FOREIGN KEY (location_id) REFERENCES locations(id)
 ) ENGINE = InnoDB;
-
-
-CREATE TABLE IF NOT EXISTS patientCases (
-
-)
