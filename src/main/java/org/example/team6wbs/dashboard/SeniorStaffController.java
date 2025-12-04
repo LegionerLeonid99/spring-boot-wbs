@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class SeniorStaffController {
     @GetMapping("/seniorStaffDashboard")
-    public String adminDashboard(){
+    public String seniorStaffDashboard(){
         return "dashboards/seniorStaffDashboard";
     }
 }
