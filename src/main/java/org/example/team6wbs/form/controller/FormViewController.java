@@ -187,7 +187,7 @@ public class FormViewController {
         if ("draft".equals(action)) {
             try {
                 String editingDraftIdParam = httpRequest.getParameter("editingDraftId");
-                Long usedDraftId = null;
+                Long usedDraftId;
 
                 // Check if an existing draft is being edited
                 if (editingDraftIdParam != null && !editingDraftIdParam.isEmpty()) {
