@@ -109,7 +109,7 @@
     </style>
 </head>
 <body>
-    <div th:replace="fragments/head :: navbar"></div>
+<header th:replace="~{fragments/head :: navbar(currentPage='staffDashboard')}"></header>
 
     <div class="dashboard-header">
         <div class="container">
