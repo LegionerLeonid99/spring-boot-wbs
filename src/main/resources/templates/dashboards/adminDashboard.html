@@ -37,6 +37,16 @@
                         description='Information about guidelines',
                         link='')">
         </div>
+        <div th:replace="fragments/card-fragment :: card(
+                        title='Senarios',
+                        description='',
+                        link='/admin/senarios')">
+        </div>
+        <div th:replace="fragments/card-fragment :: card(
+                        title='Questionnaire management',
+                        description='',
+                        link='/admin/questions')">
+        </div>
     </div>
 
     <section class="analytics">
