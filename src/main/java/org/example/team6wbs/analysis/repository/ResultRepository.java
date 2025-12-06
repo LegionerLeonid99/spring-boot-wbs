@@ -9,7 +9,9 @@ import java.util.List;
 public interface ResultRepository extends JpaRepository<Result, Long> {
 
     @Query("""
-    SELECT DATE(r.time), COUNT(r)
+    SELECT DATE(r.time),
+           COUNT(CASE WHEN r.complexity = 'Complex' THEN 1 END),
+           COUNT(CASE WHEN r.complexity = 'Non-complex' THEN 1 END)
     FROM Result r
     GROUP BY DATE(r.time)
     ORDER BY DATE(r.time)

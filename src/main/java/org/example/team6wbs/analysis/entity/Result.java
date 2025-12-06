@@ -13,6 +13,7 @@ public class Result {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
     private long authorId;
+    @Enumerated(EnumType.STRING)
     private Complexity complexity;
     @ManyToOne
     @JoinColumn(name = "location_id")

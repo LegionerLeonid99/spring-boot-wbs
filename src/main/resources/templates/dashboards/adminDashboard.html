@@ -43,7 +43,7 @@
                         link='')">
         </div>
         <div th:replace="fragments/card-fragment :: card(
-                        title='Senarios',
+                        title='Scenarios',
                         description='',
                         link='/admin/scenarios')">
         </div>
@@ -63,24 +63,45 @@
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <script th:inline="javascript">
             const data = [[${frequencyByTime}]];
+
             const labels = data.map(d => d[0]);
-            const values = data.map(d => d[1]);
+            const complexValues = data.map(d => d[1]);
+            const nonComplexValues = data.map(d => d[2]);
 
             new Chart(document.getElementsByClassName('frequency-graph').item(0), {
                 type: 'bar',
                 data: {
                     labels: labels,
-                    datasets: [{
-                        label: 'Frequency per Day',
-                        data: values,
-                        backgroundColor: 'steelblue'
-                    }]
+                    datasets: [
+                        {
+                            label: 'Complex Cases',
+                            data: complexValues,
+                            backgroundColor: 'steelblue'
+                        },
+                        {
+                            label: 'Non-complex Cases',
+                            data: nonComplexValues,
+                            backgroundColor: 'orange'
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     scales: {
-                        x: {title: {display: true, text: 'Day'}},
-                        y: {title: {display: true, text: 'Frequency'}}
+                        x: {
+                            stacked: true,
+                            title: {
+                                display: true,
+                                text: 'Day'
+                            }
+                        },
+                        y: {
+                            stacked: true,
+                            title: {
+                                display: true,
+                                text: 'Frequency'
+                            }
+                        }
                     }
                 }
             });
