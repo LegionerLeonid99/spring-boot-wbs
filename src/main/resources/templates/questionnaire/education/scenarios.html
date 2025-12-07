@@ -20,16 +20,16 @@
             height: 100%;
         }
         .scenario-card:hover {
-            border-color: #00539F;
+            border-color: #E1071F;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 83, 159, 0.3);
+            box-shadow: 0 4px 12px rgba(225, 7, 31, 0.3);
         }
         .scenario-card.selected {
-            border-color: #00539F;
-            background-color: #e3f2fd;
+            border-color: #E1071F;
+            background-color: #ffe5e7;
         }
         .education-title {
-            color: #00539F;
+            color: #E1071F;
             font-weight: 700;
             margin-bottom: 2rem;
         }
@@ -68,8 +68,8 @@
 
             <div th:if="${scenarios == null or scenarios.isEmpty()}" class="alert alert-info">
                 <div class="text-center py-4">
-                    <i class="bi bi-info-circle-fill" style="font-size: 3rem; color: #00539F;"></i>
-                    <h5 class="mt-3 mb-2" style="color: #00539F;">No Scenarios Available</h5>
+                    <i class="bi bi-info-circle-fill" style="font-size: 3rem; color: #E1071F;"></i>
+                    <h5 class="mt-3 mb-2" style="color: #E1071F;">No Scenarios Available</h5>
                     <p class="mb-0">No admin-created scenarios are available for this category yet.</p>
                     <a th:href="@{/questionnaire/education/categories(sessionId=${sessionId}, mode=${mode})}" class="btn btn-primary mt-3">
                         <i class="bi bi-arrow-left"></i> Back to Categories

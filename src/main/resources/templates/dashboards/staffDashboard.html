@@ -121,6 +121,16 @@
     </div>
 
     <div class="container">
+        <!-- Success/Error Messages -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <i class="bi bi-check-circle-fill"></i> <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
         <div class="dashboard-cards">
             <div class="dashboard-card questionnaire-card">
                 <a th:href="@{/forms/1}" class="card-link">
@@ -192,22 +202,27 @@
                                 <tr th:each="userSession : ${userSessions}">
                                     <td th:text="'SESSION-' + ${userSession.id}">SESSION-1</td>
                                     <td>
-                                                <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE}"
-                                                      class="badge bg-primary">Patient Case</span>
+                                                    <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE}"
+                                                          class="badge bg-primary">Patient Case</span>
                                         <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL}"
                                               class="badge bg-info">Educational</span>
                                     </td>
                                     <td>
-                                                <span th:if="${userSession.educationMode != null}"
-                                                      class="badge bg-secondary"
-                                                      th:text="${#strings.capitalize(userSession.educationMode)}">Generate</span>
+                                                    <span th:if="${userSession.educationMode != null}"
+                                                          class="badge bg-secondary"
+                                                          th:text="${#strings.capitalize(userSession.educationMode)}">Generate</span>
                                         <span th:if="${userSession.educationMode == null}"
                                               class="text-muted">-</span>
                                     </td>
                                     <td th:text="${#temporals.format(userSession.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01 12:00</td>
                                     <td>
-                                        <!-- For educational sessions with mode quiz, generate, or null - always show Completed -->
-                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and (userSession.educationMode == 'quiz' or userSession.educationMode == 'generate' or userSession.educationMode == null)}"
+                                        <!-- For educational quiz mode - show In Progress if no quiz result exists, Completed if result exists -->
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and (sessionHasQuizResult == null or !sessionHasQuizResult.get(userSession.id))}"
+                                              class="badge bg-warning">In Progress</span>
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and sessionHasQuizResult != null and sessionHasQuizResult.get(userSession.id)}"
+                                              class="badge bg-success">Completed</span>
+                                        <!-- For educational sessions with mode generate or null - always show Completed -->
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and (userSession.educationMode == 'generate' or userSession.educationMode == null)}"
                                               class="badge bg-success">Completed</span>
                                         <!-- For other educational modes (like test) - show based on isCompleted -->
                                         <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and userSession.isCompleted}"
@@ -232,13 +247,13 @@
                                            class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-eye"></i> View
                                         </a>
-                                        <!-- For educational quiz mode, always show View action (since status is always Completed) -->
-                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and userSession.educationScenarioId != null}"
+                                        <!-- For educational quiz mode, only show View action if quiz result exists -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and userSession.educationScenarioId != null and sessionHasQuizResult != null and sessionHasQuizResult.get(userSession.id)}"
                                            th:href="@{/questionnaire/education/quiz(sessionId=${userSession.id}, category=${userSession.educationCategory != null ? userSession.educationCategory : 'ABO'}, scenarioId=${userSession.educationScenarioId})}"
                                            class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-eye"></i> View
                                         </a>
-                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and userSession.educationScenarioId == null}"
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and userSession.educationScenarioId == null and sessionHasQuizResult != null and sessionHasQuizResult.get(userSession.id)}"
                                            th:href="@{/questionnaire/education/quiz(sessionId=${userSession.id}, category=${userSession.educationCategory != null ? userSession.educationCategory : 'ABO'})}"
                                            class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-eye"></i> View
@@ -271,6 +286,13 @@
                                            class="btn btn-sm btn-outline-success">
                                             <i class="bi bi-play-circle"></i> Resume
                                         </a>
+                                        <!-- Delete button for all sessions -->
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger ms-2"
+                                                th:onclick="'confirmDelete(' + ${userSession.id} + ')'"
+                                                title="Delete Session">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
                                     </td>
                                 </tr>
                                 </tbody>
@@ -283,5 +305,54 @@
     </div>
 
     <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <!-- Bootstrap Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteSessionModal" tabindex="-1" aria-labelledby="deleteSessionModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteSessionModalLabel">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Confirm Delete Session
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Are you sure you want to delete this session?</strong></p>
+                    <p class="text-danger mb-0">This action will permanently delete:</p>
+                    <ul class="text-danger">
+                        <li>The session and all its data</li>
+                        <li>All quiz results associated with this session</li>
+                        <li>All session answers</li>
+                    </ul>
+                    <p class="text-danger"><strong>This action cannot be undone!</strong></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                    <form id="deleteSessionForm" method="post" th:action="@{/staffDashboard/deleteSession}" style="display: inline;">
+                        <input type="hidden" name="sessionId" id="deleteSessionId">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Delete Session
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle (required for modals) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function confirmDelete(sessionId) {
+            // Set the session ID in the hidden input
+            document.getElementById('deleteSessionId').value = sessionId;
+
+            // Show the Bootstrap modal
+            const deleteModal = new bootstrap.Modal(document.getElementById('deleteSessionModal'));
+            deleteModal.show();
+        }
+    </script>
 </body>
 </html>

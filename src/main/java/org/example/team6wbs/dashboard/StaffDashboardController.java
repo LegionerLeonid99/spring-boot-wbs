@@ -6,6 +6,9 @@ import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class StaffDashboardController {
@@ -27,9 +30,48 @@ public class StaffDashboardController {
 
         // Get user's session history
         var userSessions = questionnaireService.getSessionsByUser(loggedInUser);
+
+        // Create a map of session IDs to whether they have quiz results
+        java.util.Map<Long, Boolean> sessionHasQuizResult = new java.util.HashMap<>();
+        for (var userSession : userSessions) {
+            if (userSession.getSessionType() == org.example.team6wbs.questionnaire.entity.Session.SessionType.EDUCATIONAL
+                    && "quiz".equals(userSession.getEducationMode())) {
+                sessionHasQuizResult.put(userSession.getId(), questionnaireService.hasQuizResult(userSession.getId()));
+            }
+        }
+
         model.addAttribute("loggedInUser", loggedInUser);
         model.addAttribute("userSessions", userSessions);
+        model.addAttribute("sessionHasQuizResult", sessionHasQuizResult);
         return "dashboards/staffDashboard";
+    }
+
+    @PostMapping("/staffDashboard/deleteSession")
+    public String deleteSession(HttpSession session, @RequestParam("sessionId") Long sessionId,
+                                RedirectAttributes redirectAttributes) {
+        User loggedInUser = (User) session.getAttribute("loggedInUser");
+
+        // Require login to access
+        if (loggedInUser == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            // Verify the session belongs to the logged-in user
+            var userSession = questionnaireService.getSession(sessionId);
+            if (!userSession.getUser().getId().equals(loggedInUser.getId())) {
+                redirectAttributes.addFlashAttribute("error", "You do not have permission to delete this session.");
+                return "redirect:/staffDashboard";
+            }
+
+            // Delete the session
+            questionnaireService.deleteSession(sessionId);
+            redirectAttributes.addFlashAttribute("success", "Session deleted successfully.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error deleting session: " + e.getMessage());
+        }
+
+        return "redirect:/staffDashboard";
     }
 
     @GetMapping("/patientCases")
