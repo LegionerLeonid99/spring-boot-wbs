@@ -10,6 +10,9 @@ import org.example.team6wbs.questionnaire.service.QuestionAdminService;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.example.team6wbs.questionnaire.service.ScenarioAdminService;
 import org.example.team6wbs.questionnaire.dto.ScenarioDto;
+import org.example.team6wbs.questionnaire.entity.QuizResult;
+import org.example.team6wbs.questionnaire.repository.QuizResultRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -33,17 +36,22 @@ public class EducationController {
     private final SeverityScoringService severityScoringService;
     private final ScenarioAdminService scenarioAdminService;
     private final QuestionnaireService questionnaireService;
+    private final QuizResultRepository quizResultRepository;
+    private final ObjectMapper objectMapper;
 
     public EducationController(QuestionAdminService questionAdminService,
                                AiService aiService,
                                SeverityScoringService severityScoringService,
                                ScenarioAdminService scenarioAdminService,
-                               QuestionnaireService questionnaireService) {
+                               QuestionnaireService questionnaireService,
+                               QuizResultRepository quizResultRepository) {
         this.questionAdminService = questionAdminService;
         this.aiService = aiService;
         this.severityScoringService = severityScoringService;
         this.scenarioAdminService = scenarioAdminService;
         this.questionnaireService = questionnaireService;
+        this.quizResultRepository = quizResultRepository;
+        this.objectMapper = new ObjectMapper();
     }
 
     @GetMapping("/options")
@@ -401,6 +409,20 @@ public class EducationController {
                 model.addAttribute("scenarioOverallFeedback", adminScenario.getOverallFeedback());
             }
 
+            // Check if quiz result already exists for this session
+            java.util.Optional<QuizResult> existingQuizResult = quizResultRepository.findBySessionId(sessionId);
+            if (existingQuizResult.isPresent()) {
+                QuizResult quizResult = existingQuizResult.get();
+                model.addAttribute("hasQuizResult", true);
+                model.addAttribute("savedUserResult", quizResult.getUserResult());
+                model.addAttribute("savedUserExplanation", quizResult.getUserExplanation());
+                model.addAttribute("savedCorrectResult", quizResult.getCorrectResult());
+                model.addAttribute("savedFeedback", quizResult.getFeedback());
+                model.addAttribute("savedIsCorrect", quizResult.getIsCorrect());
+            } else {
+                model.addAttribute("hasQuizResult", false);
+            }
+
             return "questionnaire/education/quiz";
         } catch (Exception e) {
             model.addAttribute("error", "Error generating quiz: " + e.getMessage());
@@ -521,6 +543,45 @@ public class EducationController {
 
                 isCorrect = (Boolean) aiEvaluation.get("isCorrect");
                 explanation = (String) aiEvaluation.get("explanation");
+            }
+
+            // Save quiz result to database
+            try {
+                String questionAnswersJson = objectMapper.writeValueAsString(questionsData);
+
+                // Get the session entity
+                org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(request.getSessionId());
+
+                // Check if quiz result already exists for this session
+                java.util.Optional<QuizResult> existingResult = quizResultRepository.findBySessionId(request.getSessionId());
+
+                QuizResult quizResult;
+                if (existingResult.isPresent()) {
+                    // Update existing result
+                    quizResult = existingResult.get();
+                    quizResult.setUserResult(userResult);
+                    quizResult.setUserExplanation(userExplanation);
+                    quizResult.setCorrectResult(correctResult);
+                    quizResult.setFeedback(explanation);
+                    quizResult.setIsCorrect(isCorrect);
+                    quizResult.setQuestionAnswersJson(questionAnswersJson);
+                } else {
+                    // Create new result
+                    quizResult = new QuizResult(
+                            questionnaireSession,
+                            userResult,
+                            userExplanation,
+                            correctResult,
+                            explanation,
+                            isCorrect,
+                            questionAnswersJson
+                    );
+                }
+                quizResultRepository.save(quizResult);
+            } catch (Exception e) {
+                System.err.println("Error saving quiz result: " + e.getMessage());
+                e.printStackTrace();
+                // Continue even if saving fails - don't break the response
             }
 
             response.put("success", true);

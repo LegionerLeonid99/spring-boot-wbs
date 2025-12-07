@@ -8,17 +8,18 @@
         body {
             min-height: 100vh;
             position: relative;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* Red blood-themed background */
+        /* Medical-themed background */
         .background-image {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
-            height: 100%;
-            /* background-image: url('https://images.pexels.com/photos/9718149/pexels-photo-9718149.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&fit=crop'); */
-            background-image: url('./bg.jpg');
+            height: 100vh;
+            background-image: url('/mainpagebg.jpg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -26,7 +27,7 @@
             overflow: hidden;
         }
 
-        /* Red overlay to enhance blood theme */
+        /* Subtle overlay to ensure content readability */
         .background-image::before {
             content: '';
             position: absolute;
@@ -34,59 +35,26 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(135deg, rgba(176, 16, 50, 0.7) 0%, rgba(139, 8, 38, 0.8) 100%);
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.5) 100%);
             z-index: 1;
-        }
-
-        /* Abstract blood cell patterns overlay */
-        .background-image::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background:
-                    radial-gradient(circle at 20% 30%, rgba(220, 20, 60, 0.2) 0%, transparent 25%),
-                    radial-gradient(circle at 80% 70%, rgba(178, 34, 34, 0.15) 0%, transparent 30%),
-                    radial-gradient(circle at 50% 50%, rgba(139, 0, 0, 0.15) 0%, transparent 35%);
-            z-index: 2;
-            animation: bloodCellFloat 30s ease-in-out infinite;
-        }
-
-        @keyframes bloodCellFloat {
-            0%, 100% {
-                transform: translate(0, 0) scale(1);
-                opacity: 1;
-            }
-            50% {
-                transform: translate(2%, -1%) scale(1.05);
-                opacity: 0.9;
-            }
-        }
-
-        /* Texture overlay */
-        .background-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: url('/texture.png');
-            background-size: 200px 200px;
-            background-repeat: repeat;
-            opacity: 0.12;
-            mix-blend-mode: overlay;
-            z-index: 3;
-            pointer-events: none;
         }
 
         .main-content {
             position: relative;
             z-index: 100;
-            min-height: 100vh;
+            flex: 1 0 auto;
             padding: 2rem;
             padding-top: 4rem;
+            padding-bottom: 4rem;
+        }
+
+        /* Ensure footer is visible above background */
+        footer.footer {
+            position: relative;
+            z-index: 200;
+            background-color: #212529 !important;
+            flex-shrink: 0;
+            margin-top: auto;
         }
 
         .result-hero {
@@ -117,7 +85,7 @@
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border-radius: 30px 20px 40px 25px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+            /*box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);*/
             border: 1px solid rgba(255, 255, 255, 0.2);
             overflow: hidden;
         }
