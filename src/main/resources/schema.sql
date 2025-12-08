@@ -145,6 +145,16 @@ CREATE TABLE IF NOT EXISTS results (
 ) ENGINE = InnoDB;
 
 
-CREATE TABLE IF NOT EXISTS patientCases (
+# CREATE TABLE IF NOT EXISTS patientCases (
+#
+# )
 
+CREATE TABLE IF NOT EXISTS questionnaire_sessions(
+     session_id BIGINT PRIMARY KEY,
+     case_type VARCHAR(50) NOT NULL,
+     case_id VARCHAR(255),
+    #complexity??
+     referral VARCHAR(50),
+     guidance TEXT,
+     summary TEXT
 )

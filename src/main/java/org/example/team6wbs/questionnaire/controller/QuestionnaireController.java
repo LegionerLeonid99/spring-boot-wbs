@@ -8,8 +8,10 @@ import org.example.team6wbs.questionnaire.dto.QuestionDto;
 import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Session;
 import org.example.team6wbs.questionnaire.entity.SessionAnswer;
+import org.example.team6wbs.questionnaire.repository.QuestionnaireSessionRepository;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.example.team6wbs.viewQuestionnaireResults.QuestionnaireResults;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -33,11 +35,19 @@ public class QuestionnaireController {
     private final QuestionnaireService questionnaireService;
     private final SeverityScoringService severityScoringService;
     private static final Logger log = LoggerFactory.getLogger(QuestionnaireController.class);
+    private final QuestionnaireSessionRepository questionnaireSessionRepository;
+    private final JdbcTemplate jdbc;
 
+
+    //andzhelina added
     public QuestionnaireController(QuestionnaireService questionnaireService,
-                                   SeverityScoringService severityScoringService) {
+                                   SeverityScoringService severityScoringService,
+                                   QuestionnaireSessionRepository questionnaireSessionRepository, JdbcTemplate jdbc) {
         this.questionnaireService = questionnaireService;
         this.severityScoringService = severityScoringService;
+        this.questionnaireSessionRepository = questionnaireSessionRepository;
+        this.jdbc = jdbc;
+
     }
 
     @GetMapping("/start")
@@ -280,7 +290,7 @@ public class QuestionnaireController {
             // Get session to retrieve initial weight
             Session session = questionnaireService.getSession(sessionId);
             Long initialWeight = session.getInitialWeight();
-
+            Session.SessionType sessionType = session.getSessionType();
             List<SessionAnswer> sessionAnswers = questionnaireService.getSessionAnswers(sessionId);
 
             if (sessionAnswers.isEmpty()) {
@@ -338,6 +348,32 @@ public class QuestionnaireController {
                         .append("<br/><br/>");
             }
 
+            //andzhelina added a method
+            try {
+                String checkSql = "SELECT COUNT(*) FROM questionnaire_sessions WHERE session_id = ?";
+                Integer count = jdbc.queryForObject(checkSql, Integer.class, sessionId);
+
+                if (count == 0) {
+                    questionnaireSessionRepository.saveResults(
+                            sessionId,
+                            sessionType.toString(),
+                            "PAT_CASE" + sessionId,
+                            result.referralLevel().toString(),
+                            result.guidance(),
+                            detailedSummary.toString()
+                    );
+                }
+            } catch (Exception e) {
+                questionnaireSessionRepository.saveResults(
+                        sessionId,
+                        sessionType.toString(),
+                        "PAT_CASE" + sessionId,
+                        result.referralLevel().toString(),
+                        result.guidance(),
+                        detailedSummary.toString()
+                );
+            }
+
             // Create results object with detailed information
             QuestionnaireResults results = new QuestionnaireResults(
                     result.referralLevel().toString(),
@@ -358,10 +394,24 @@ public class QuestionnaireController {
         }
     }
 
+    //andzhelina added get mapping
+
+
+    @GetMapping("/patientCases")
+    public String viewPatientCases(Model model) {
+        List<Map<String, Object>> patientCases = questionnaireSessionRepository.findPatientCase();
+        model.addAttribute("patientCases", patientCases);
+        return "patientCases";
+    }
+
+
     @GetMapping("/resume")
     public String resumeQuestionnaire(@RequestParam("sessionId") Long sessionId,
                                       RedirectAttributes redirectAttributes) {
         redirectAttributes.addAttribute("sessionId", sessionId);
         return "redirect:/questionnaire/question";
     }
+
+
+
 }

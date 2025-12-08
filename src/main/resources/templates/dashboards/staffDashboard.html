@@ -5,7 +5,6 @@
     <title>Staff Dashboard</title>
     <div th:replace="~{fragments/head :: commonHead(staffDashboard)}"></div>
     <link th:href= "@{/css/dashboards.css}" rel="stylesheet">
-
 </head>
 <body>
     <div th:replace="fragments/head :: navbar('staffDashboard')"></div>
@@ -23,7 +22,7 @@
             <div th:replace="fragments/card-fragment :: card(
                         title='Educational cases',
                         description='Information about educational cases',
-                        link='/')">
+                        link='/educationalCases')">
             </div>
             <div th:replace="fragments/card-fragment :: card(
                         title='Guidelines',

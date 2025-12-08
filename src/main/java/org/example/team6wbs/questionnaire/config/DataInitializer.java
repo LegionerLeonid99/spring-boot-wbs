@@ -22,16 +22,16 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        // Clear existing data and reinitialize (for development)
+        //Clear existing data and reinitialize (for development)
 
-//        answerRepository.deleteAll();
-//        questionsRepository.deleteAll();
-//        initializeQuestions();
+        answerRepository.deleteAll();
+        questionsRepository.deleteAll();
+        initializeQuestions();
 
-        // For production, use this instead:
-        // if (questionsRepository.count() == 0) {
-        //     initializeQuestions();
-        // }
+         //For production, use this instead:
+         if (questionsRepository.count() == 0) {
+             initializeQuestions();
+         }
     }
 
     private void initializeQuestions() {
