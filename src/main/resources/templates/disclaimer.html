@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('Disclaimer')}">
+    <meta charset="UTF-8">
+    <title>Disclaimer</title>
+</head>
+<body style="background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%); min-height: 100vh;">
+<header th:replace="~{fragments/head :: navbar('disclaimer')}"></header>
+
+<main class="container py-5">
+    <!-- Header Section with Logo and Branding -->
+    <div class="disclaimer-header" style="background: linear-gradient(135deg, #B11218 0%, #E1071F 50%, #B80010 100%); color: white; padding: 2rem; border-radius: 15px; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div style="background: white; padding: 10px; border-radius: 10px; margin-right: 1rem;">
+                    <img th:src="@{/WBSLOGO.jpg}" alt="Welsh Blood Service Logo" style="height:50px"/>
+                </div>
+                <div>
+                    <h1 class="mb-0" style="font-size: 1.75rem; font-weight: 700;" data-en>Important Information</h1>
+                    <h1 class="mb-0 d-none" style="font-size: 1.75rem; font-weight: 700;" data-cy>Gwybodaeth Bwysig</h1>
+                    <p class="mb-0 mt-1" style="opacity: 0.9;" data-en>Please read before proceeding to the questionnaire</p>
+                    <p class="mb-0 mt-1 d-none" style="opacity: 0.9;" data-cy>Darllenwch cyn symud ymlaen i'r holiadur</p>
+                </div>
+            </div>
+            <button id="langToggle" class="btn btn-light" style="font-weight: 600;">Cymraeg</button>
+        </div>
+    </div>
+
+    <!-- Disclaimer Content Box -->
+    <div class="disclaimer-content" style="background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #dc3545;">
+        <h2 class="mb-4" style="color: #2c3e50; font-weight: 700;" data-en>Before Proceeding to the Questionnaire</h2>
+        <h2 class="mb-4 d-none" style="color: #2c3e50; font-weight: 700;" data-cy>Cyn Symud Ymlaen i'r Holiadur</h2>
+
+        <div class="info-section" style="background: #fff5f5; border-left: 4px solid #dc3545; padding: 1rem 1.5rem; border-radius: 0 8px 8px 0; margin-bottom: 1.5rem;">
+            <p class="mb-0" data-en>
+                The information provided by the Welsh Blood Service is intended for general informational purposes only.
+                It does not replace professional medical advice, diagnosis, or treatment. Always seek the advice of a qualified
+                healthcare provider with any questions you may have regarding a medical condition.
+            </p>
+            <p class="mb-0 d-none" data-cy>
+                Mae'r wybodaeth a ddarperir gan Wasanaeth Gwaed Cymru wedi'i chynllunio at ddibenion gwybodaeth gyffredinol yn unig.
+                Nid yw'n disodli cyngor, diagnosis na thriniaeth feddygol proffesiynol. Cysylltwch â darparwr gofal iechyd cymwys os oes gennych gwestiynau am gyflwr meddygol.
+            </p>
+        </div>
+
+        <div class="info-section" style="background: #f8f9fa; border-left: 4px solid #6c757d; padding: 1rem 1.5rem; border-radius: 0 8px 8px 0; margin-bottom: 1.5rem;">
+            <p class="mb-0" data-en>
+                By proceeding to the questionnaire you acknowledge that you have read and understood this disclaimer and agree to
+                the terms described. Your answers will be used to assess your suitability to donate and to ensure donor safety.
+            </p>
+            <p class="mb-0 d-none" data-cy>
+                Trwy symud ymlaen i'r holiadur rydych yn cydnabod eich bod wedi darllen ac yn deall y datganiad prawf hwn ac yn cytuno â'r telerau a ddisgrifir.
+                Defnyddir eich atebion i asesu eich addasrwydd i roddi gwaed ac i sicrhau diogelwch y rhoddwr.
+            </p>
+        </div>
+
+        <div class="info-section" style="background: #f8f9fa; border-left: 4px solid #6c757d; padding: 1rem 1.5rem; border-radius: 0 8px 8px 0; margin-bottom: 1.5rem;">
+            <p class="mb-0" data-en>
+                If you have specific health concerns, ongoing conditions, or are taking medication, please consult your GP or a
+                healthcare professional before proceeding. Do not proceed if you are unsure about any medical issues that may affect donation.
+            </p>
+            <p class="mb-0 d-none" data-cy>
+                Os oes ganoch bryderon iechyd penodol, cyflwr parhaus neu os ydych yn cymryd meddyginiaeth, ymgynghorwch â'ch meddyg teulu neu broffesiynol iechyd cyn symud ymlaen.
+                Peidiwch â symud ymlaen os ydych yn ansicr am unrhyw faterion meddygol sy'n gallu effeithio ar roddi.
+            </p>
+        </div>
+
+        <div class="info-section" style="background: #f8f9fa; border-left: 4px solid #6c757d; padding: 1rem 1.5rem; border-radius: 0 8px 8px 0; margin-bottom: 1.5rem;">
+            <p class="mb-0" data-en>
+                You may stop the questionnaire at any time. Responses are stored securely and used only for assessing suitability and
+                improving donor services. For privacy details, consult our privacy policy.
+            </p>
+            <p class="mb-0 d-none" data-cy>
+                Gallwch roi'r holiadur i ffwrdd ar unrhyw adeg. Mae'r ymatebion yn cael eu storio'n ddiogel ac yn cael eu defnyddio'n unig i
+                asesu addasrwydd ac i wella gwasanaethau rhoddwyr. Am fanylion preifatrwydd, cyfeiriwch at ein polisi preifatrwydd.
+            </p>
+        </div>
+
+        <form id="disclaimerForm" th:action="@{/questionnaire/start}" method="get" class="mt-4" novalidate>
+            <!-- preserve initialWeight when forwarded -->
+            <input type="hidden" name="initialWeight" th:value="${initialWeight}" />
+
+            <div class="form-check mb-3" style="background: #fff5f5; padding: 1rem; border-radius: 8px; border: 2px solid #dc3545;">
+                <input class="form-check-input" type="checkbox" value="accepted" id="ackCheckbox" aria-describedby="ackHelp" required style="width: 1.25rem; height: 1.25rem; margin-top: 0.1rem;" />
+                <label class="form-check-label" for="ackCheckbox" data-en style="font-weight: 600; color: #2c3e50;">
+                    I have read and accept the disclaimer.
+                </label>
+                <label class="form-check-label d-none" for="ackCheckbox" data-cy style="font-weight: 600; color: #2c3e50;">
+                    Rwyf wedi darllen ac yn derbyn y datganiad prawf.
+                </label>
+                <div id="ackHelp" class="form-text small" data-en>
+                    You must accept before continuing to the questionnaire.
+                </div>
+                <div id="ackHelpCy" class="form-text small d-none" data-cy>
+                    Rhaid i chi dderbyn cyn parhau i'r holiadur.
+                </div>
+            </div>
+
+            <div class="text-danger mb-3 visually-hidden" id="ackError" role="alert" aria-live="polite">
+                <span data-en>Please confirm acceptance to continue.</span>
+                <span class="d-none" data-cy>Cadarnhewch eich derbyniad i barhau.</span>
+            </div>
+
+            <button id="continueEn" type="submit" class="btn btn-primary" data-en disabled style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); border: none; padding: 0.75rem 2rem; font-weight: 600; font-size: 1.1rem;">Continue to Questionnaire</button>
+            <button id="continueCy" type="submit" class="btn btn-primary d-none" data-cy disabled style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); border: none; padding: 0.75rem 2rem; font-weight: 600; font-size: 1.1rem;">Parhau i'r Holiadur</button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    (function () {
+        const enNodes = Array.from(document.querySelectorAll('[data-en]'));
+        const cyNodes = Array.from(document.querySelectorAll('[data-cy]'));
+        const toggle = document.getElementById('langToggle');
+
+        function showLang(lang) {
+            if (lang === 'cy') {
+                enNodes.forEach(el => el.classList.add('d-none'));
+                cyNodes.forEach(el => el.classList.remove('d-none'));
+                document.documentElement.lang = 'cy';
+                toggle.textContent = 'English';
+            } else {
+                enNodes.forEach(el => el.classList.remove('d-none'));
+                cyNodes.forEach(el => el.classList.add('d-none'));
+                document.documentElement.lang = 'en';
+                toggle.textContent = 'Cymraeg';
+            }
+            localStorage.setItem('wbs_lang', lang);
+        }
+
+        toggle.addEventListener('click', () => {
+            const current = document.documentElement.lang === 'cy' ? 'cy' : 'en';
+            showLang(current === 'cy' ? 'en' : 'cy');
+        });
+
+        const saved = localStorage.getItem('wbs_lang') || 'en';
+        showLang(saved);
+
+        // Acknowledgement enforcement
+        const ackCheckbox = document.getElementById('ackCheckbox');
+        const continueEn = document.getElementById('continueEn');
+        const continueCy = document.getElementById('continueCy');
+        const ackError = document.getElementById('ackError');
+
+        function updateButtons() {
+            const enabled = ackCheckbox.checked;
+            continueEn.disabled = !enabled;
+            continueCy.disabled = !enabled;
+            if (enabled) {
+                ackError.classList.add('visually-hidden');
+            }
+        }
+
+        ackCheckbox.addEventListener('change', updateButtons);
+
+        const form = document.getElementById('disclaimerForm');
+        form.addEventListener('submit', function (e) {
+            if (!ackCheckbox.checked) {
+                e.preventDefault();
+                ackError.classList.remove('visually-hidden');
+                const isCy = document.documentElement.lang === 'cy';
+                ackError.querySelector('[data-en]').classList.toggle('d-none', isCy);
+                ackError.querySelector('[data-cy]').classList.toggle('d-none', !isCy);
+                ackCheckbox.focus();
+            }
+        });
+
+        updateButtons();
+    })();
+</script>
+</body>
+</html>

@@ -3,10 +3,58 @@
 <head>
     <th:block th:insert="~{fragments/head :: commonHead('Confirmation')}"></th:block>
     <link rel="stylesheet" th:href="@{/css/form.css}"/>
+    <style>
+        .confirmation-box {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+            border: 2px solid #dc3545;
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .confirmation-box::before {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #B11218 0%, #E1071F 50%, #B80010 100%);
+            border-radius: 15px 15px 0 0;
+            margin: -3rem -3rem 2rem -3rem;
+            width: calc(100% + 6rem);
+        }
+        .confirmation-box .icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            color: white;
+            font-size: 3rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #c82333 0%, #a71d2a 100%);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            border: none;
+            padding: 0.75rem 1.5rem;
+        }
+    </style>
 </head>
 <body>
-    <div th:replace="~{fragments/head :: navbar(currentPage='form')}"></div>
+    <header th:replace="~{fragments/head :: navbar(currentPage='form')}"></header>
 
+    <main style="flex: 1 0 auto;">
     <div class="container" style="padding: 50px 20px;">
         <div class="confirmation-box">
             <div class="icon">✓</div>
@@ -38,14 +86,15 @@
                 <a th:if="${draftId}" th:href="@{/forms/{formId}/edit(formId=${draftFormId},draftId=${draftId})}" class="btn btn-primary">Continue Editing Draft</a>
 
                 <!-- Keep existing actions for both draft and submit paths -->
-                <form th:unless="${draftId}" th:action="@{/questionnaire/start}" method="get" style="display:inline">
+                <form th:unless="${draftId}" th:action="@{/disclaimer}" method="get" style="display:inline">
                     <input type="hidden" name="initialWeight" th:value="${initialWeight}" />
-                    <button type="submit" class="btn btn-primary">Move to the questionaire</button>
+                    <button type="submit" class="btn btn-primary">Move to the questionnaire</button>
                 </form>
                 <a href="/homepage" class="btn btn-secondary">Go to Home</a>
             </div>
         </div>
     </div>
+    </main>
 
     <div th:replace="~{fragments/footer :: footer}"></div>
 

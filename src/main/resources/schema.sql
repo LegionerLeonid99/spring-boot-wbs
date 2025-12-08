@@ -68,10 +68,10 @@ CREATE TABLE form_answer_options (
 -- Insert diverse sample questions for Patient Intake Form
 INSERT INTO form_questions (form_id, text, order_index, required, type, options) VALUES
     -- Radio button question (single selection)
-    (1, 'What is your gender?', 1, TRUE, 'RADIO_BUTTON', JSON_ARRAY('Male', 'Female', 'Non-binary', 'Prefer not to say')),
+    (1, 'What is your gender?', 1, TRUE, 'RADIO', JSON_ARRAY('Male', 'Female', 'Non-binary', 'Prefer not to say')),
 
     -- Multiple choice question (single selection)
-    (1, 'What is your blood type?', 2, FALSE, 'MULTIPLE_CHOICE', JSON_ARRAY('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown')),
+    (1, 'What is your blood type?', 2, FALSE, 'RADIO', JSON_ARRAY('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown')),
 
     -- Checkbox question (multiple selections)
     (1, 'Do you have any of the following symptoms? (Select all that apply)', 3, FALSE, 'CHECKBOX', JSON_ARRAY('Fever', 'Cough', 'Headache', 'Fatigue', 'Shortness of breath', 'None')),
@@ -80,10 +80,10 @@ INSERT INTO form_questions (form_id, text, order_index, required, type, options)
     (1, 'Do you have any of the following conditions? (Select all that apply)', 4, FALSE, 'CHECKBOX', JSON_ARRAY('Diabetes', 'Hypertension', 'Asthma', 'Heart disease', 'Allergies', 'None')),
 
     -- Radio button for Yes/No question
-    (1, 'Are you currently taking any medications?', 5, TRUE, 'RADIO_BUTTON', JSON_ARRAY('Yes', 'No')),
+    (1, 'Are you currently taking any medications?', 5, TRUE, 'RADIO', JSON_ARRAY('Yes', 'No')),
 
     -- Text area for additional information
-    (1, 'Please list any allergies or additional information:', 6, FALSE, 'TEXT', NULL);
+    (1, 'Please list any allergies or additional information:', 6, FALSE, 'TEXTAREA', NULL);
 
 -- Note: The form now showcases:
 -- - TEXT fields for open-ended responses
@@ -92,6 +92,13 @@ INSERT INTO form_questions (form_id, text, order_index, required, type, options)
 -- - CHECKBOX for multiple selection options
 
 -- Insert weights for form answer options
+-- Gender weights (question_id = 1, order_index = 1)
+INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
+    (1, 'Male', 0),
+    (1, 'Female', 0),
+    (1, 'Non-binary', 0),
+    (1, 'Prefer not to say', 0);
+
 -- Blood type weights (question_id = 2, order_index = 2)
 INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
     (2, 'A+', 2),

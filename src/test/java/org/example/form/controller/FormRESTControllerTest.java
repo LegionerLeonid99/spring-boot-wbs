@@ -1,15 +1,19 @@
 package org.example.form.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.team6wbs.Team6WbsApplication;
 import org.example.team6wbs.form.controller.FormRESTController;
 import org.example.team6wbs.form.dto.FormResponseDto;
 import org.example.team6wbs.form.dto.FormResponseRequest;
+import org.example.team6wbs.form.dto.QuestionDto;
+import org.example.team6wbs.form.model.FormAnswer;
 import org.example.team6wbs.form.model.FormResponse;
 import org.example.team6wbs.form.service.FormService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -22,7 +26,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 
-@WebMvcTest(FormRESTController.class)
+@WebMvcTest(controllers = FormRESTController.class)
+@ContextConfiguration(classes = {Team6WbsApplication.class, FormRESTController.class})
 public class FormRESTControllerTest {
 
     @Autowired
@@ -82,5 +87,35 @@ public class FormRESTControllerTest {
                         .andExpect(status().isOk())
                         .andExpect(content().json(objectMapper.writeValueAsString(expectedDraftEntity)));
     }
+
+    @Test
+    void getAnswer_ShouldReturnOkAndAnswer() throws Exception {
+        Long answerId = 5L;
+        FormAnswer expectedAnswer = new FormAnswer();
+        expectedAnswer.setId(answerId);
+        expectedAnswer.setQuestionId(1L);
+
+        given(formService.loadAnswer(answerId)).willReturn(expectedAnswer);
+
+        mockMvc.perform(get("/forms/answers/{answerId}", answerId))
+                .andExpect(status().isOk())
+                .andExpect(content().json(objectMapper.writeValueAsString(expectedAnswer)));
+    }
+
+
+    @Test
+    void handleRuntimeException_ShouldReturnBadRequest() throws Exception {
+        Long formId = 1L;
+        String errorMessage = "Form not found";
+
+        given(formService.getQuestionsByFormId(formId))
+                .willThrow(new RuntimeException(errorMessage));
+
+        mockMvc.perform(get("/forms/{formId}/questions", formId))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(errorMessage));
+    }
+
+
 
 }

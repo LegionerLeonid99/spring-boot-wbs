@@ -5,9 +5,11 @@ import org.example.team6wbs.form.dto.FormResponseDto;
 import org.example.team6wbs.form.dto.FormResponseRequest; // Assuming this is the DTO class
 import org.example.team6wbs.form.dto.QuestionDto;
 import org.example.team6wbs.form.model.FormAnswer;
+import org.example.team6wbs.form.model.FormAnswerOption;
 import org.example.team6wbs.form.model.FormResponse;
 
 import java.util.List;
+
 
 public interface FormService {
 
@@ -37,4 +39,13 @@ public interface FormService {
 
     // New: delete all answers for a specific formResponse
     void deleteAnswersForFormResponse(Long formResponseId);
+
+    // Question management methods
+    void updateQuestions(Long formId, List<QuestionDto> questions);
+    void addQuestion(Long formId, String type);
+    void deleteQuestion(Long questionId);
+    void addOptionToQuestion(Long questionId, String optionText, Long weight);
+    void deleteOption(Long optionId);
+    void updateOptionWeight(Long optionId, Long weight);
 }
+

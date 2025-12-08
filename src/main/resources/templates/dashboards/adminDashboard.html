@@ -10,52 +10,61 @@
     <link th:replace="~{fragments/intensity-map :: leaflet-css}"/>
     <script th:replace="~{fragments/intensity-map :: leaflet-js}"></script>
     <script th:replace="~{fragments/intensity-map :: leaflet-heat-js}"></script>
+    <style>
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%); min-height: 100vh; }
+        .dashboard-header { background: linear-gradient(135deg, #B11218 0%, #E1071F 50%, #B80010 100%); color: white; padding: 2rem; border-radius: 0 0 20px 20px; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3); }
+        .dashboard-header h1 { margin: 0; font-size: 2.5rem; font-weight: 700; }
+    </style>
 </head>
 <body>
-<div th:replace="fragments/head :: navbar('adminDashboard')"></div>
+<header th:replace="~{fragments/head :: navbar('adminDashboard')}"></header>
+<main style="flex: 1 0 auto;">
 <div class="container">
-    <h1>Admin Dashboard</h1>
+    <div class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <p class="mb-0" style="opacity: 0.9;">Manage system settings, accounts, and view analytics</p>
+    </div>
     <div class ="dashboard-cards">
-        <div th:replace="fragments/card-fragment :: card(
+        <div th:replace="~{fragments/card-fragment :: card(
                         title='Create account',
                         description='',
-                        link='/register')">
+                        link='/register')}">
         </div>
-        <div th:replace="fragments/card-fragment :: card(
+        <div th:replace="~{fragments/card-fragment :: card(
                         title='Edit accounts',
                         description='',
-                        link='/accounts')">
+                        link='/accounts')}">
         </div>
-        <div th:replace="fragments/card-fragment :: card(
+        <div th:replace="~{fragments/card-fragment :: card(
                     title='Patient cases',
                     description='Information about patient cases',
-                    link='/patientCases')">
+                    link='/patientCases')}">
 
         </div>
-        <div th:replace="fragments/card-fragment :: card(
+        <div th:replace="~{fragments/card-fragment :: card(
                         title='Educational cases',
                         description='Information about educational cases',
-                        link='/')">
+                        link='/')}">
         </div>
-        <div th:replace="fragments/card-fragment :: card(
+        <div th:replace="~{fragments/card-fragment :: card(
                         title='Hospitals',
                         description='Information about guidelines',
-                        link='')">
+                        link='')}">
         </div>
-        <div th:replace="fragments/card-fragment :: card(
-                        title='Senarios',
+        <div th:replace="~{fragments/card-fragment :: card(
+                        title='Sсenarios',
                         description='',
-                        link='/admin/scenarios')">
+                        link='/admin/scenarios')}">
         </div>
-        <div th:replace="fragments/card-fragment :: card(
+        <div th:replace="~{fragments/card-fragment :: card(
                         title='Questionnaire management',
                         description='',
-                        link='/admin/questions')">
+                        link='/admin/questions')}">
         </div>
     </div>
 
     <section class="analytics">
-        <div th:replace="fragments/intensity-map :: intensityMap(${intensityPoints})"></div>
+        <div th:replace="~{fragments/intensity-map :: intensityMap(${intensityPoints})}"></div>
     </section>
 
     <section class="analytics">
@@ -88,6 +97,7 @@
     </section>
 
 </div>
+</main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 
