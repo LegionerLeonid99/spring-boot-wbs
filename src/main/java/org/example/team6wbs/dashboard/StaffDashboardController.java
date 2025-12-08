@@ -9,10 +9,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Controller
 public class StaffDashboardController {
 
+    private static final Logger log = LoggerFactory.getLogger(StaffDashboardController.class);
     private final QuestionnaireService questionnaireService;
 
     public StaffDashboardController(QuestionnaireService questionnaireService) {
@@ -31,14 +34,29 @@ public class StaffDashboardController {
         // Get user's session history
         var userSessions = questionnaireService.getSessionsByUser(loggedInUser);
 
+        log.debug("=== Staff Dashboard ===");
+        log.debug("Loading dashboard for user: {} ({} sessions)", loggedInUser.getUsername(), userSessions.size());
+
         // Create a map of session IDs to whether they have quiz results
         java.util.Map<Long, Boolean> sessionHasQuizResult = new java.util.HashMap<>();
         for (var userSession : userSessions) {
             if (userSession.getSessionType() == org.example.team6wbs.questionnaire.entity.Session.SessionType.EDUCATIONAL
                     && "quiz".equals(userSession.getEducationMode())) {
-                sessionHasQuizResult.put(userSession.getId(), questionnaireService.hasQuizResult(userSession.getId()));
+                boolean hasResult = questionnaireService.hasQuizResult(userSession.getId());
+                sessionHasQuizResult.put(userSession.getId(), hasResult);
+
+                log.debug("Session {} - Type: EDUCATIONAL, Mode: quiz, HasQuizResult: {}, CurrentProgressUrl: {}",
+                        userSession.getId(), hasResult, userSession.getCurrentProgressUrl());
+            } else {
+                log.debug("Session {} - Type: {}, Mode: {}, CurrentProgressUrl: {}",
+                        userSession.getId(),
+                        userSession.getSessionType(),
+                        userSession.getEducationMode(),
+                        userSession.getCurrentProgressUrl());
             }
         }
+
+        log.debug("=== End Staff Dashboard ===");
 
         model.addAttribute("loggedInUser", loggedInUser);
         model.addAttribute("userSessions", userSessions);

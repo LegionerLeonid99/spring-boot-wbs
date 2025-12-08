@@ -41,6 +41,9 @@ public class Session {
     @Column(name = "education_scenario_id")
     private Long educationScenarioId; // Scenario ID for educational sessions (if admin scenario selected)
 
+    @Column(name = "current_progress_url", length = 500)
+    private String currentProgressUrl; // URL to continue/resume the session (e.g., quiz page URL)
+
     public enum SessionType {
         PATIENT_CASE,
         EDUCATIONAL
@@ -102,4 +105,8 @@ public class Session {
     public Long getEducationScenarioId() { return educationScenarioId; }
 
     public void setEducationScenarioId(Long educationScenarioId) { this.educationScenarioId = educationScenarioId; }
+
+    public String getCurrentProgressUrl() { return currentProgressUrl; }
+
+    public void setCurrentProgressUrl(String currentProgressUrl) { this.currentProgressUrl = currentProgressUrl; }
 }
