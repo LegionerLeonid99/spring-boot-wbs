@@ -4,6 +4,7 @@ import org.example.team6wbs.questionnaire.repository.AnswerRepository;
 import org.example.team6wbs.questionnaire.repository.QuestionsRepository;
 import org.example.team6wbs.questionnaire.repository.SessionAnswerRepository;
 import org.example.team6wbs.questionnaire.repository.SessionRepository;
+import org.example.team6wbs.questionnaire.repository.QuizResultRepository;
 import org.example.team6wbs.questionnaire.dto.AnswerDto;
 import org.example.team6wbs.questionnaire.dto.QuestionDto;
 import org.example.team6wbs.questionnaire.dto.QuestionSummaryDto;
@@ -26,16 +27,19 @@ public class QuestionnaireService {
     private final AnswerRepository answerRepository;
     private final SessionRepository sessionRepository;
     private final SessionAnswerRepository sessionAnswerRepository;
+    private final QuizResultRepository quizResultRepository;
 
     public QuestionnaireService(
             QuestionsRepository questionsRepository,
             AnswerRepository answerRepository,
             SessionRepository sessionRepository,
-            SessionAnswerRepository sessionAnswerRepository) {
+            SessionAnswerRepository sessionAnswerRepository,
+            QuizResultRepository quizResultRepository) {
         this.questionsRepository = questionsRepository;
         this.answerRepository = answerRepository;
         this.sessionRepository = sessionRepository;
         this.sessionAnswerRepository = sessionAnswerRepository;
+        this.quizResultRepository = quizResultRepository;
     }
 
     public QuestionDto getFirstQuestion() {
@@ -268,6 +272,25 @@ public class QuestionnaireService {
 
     public Session updateSession(Session session) {
         return sessionRepository.save(session);
+    }
+
+    public boolean hasQuizResult(Long sessionId) {
+        return quizResultRepository.existsBySessionId(sessionId);
+    }
+
+    public void deleteSession(Long sessionId) {
+        // Verify session exists (will throw exception if not found)
+        getSession(sessionId);
+
+        // Delete child records first to avoid foreign key constraint violations
+        // Delete quiz results
+        quizResultRepository.deleteBySessionId(sessionId);
+
+        // Delete session answers
+        sessionAnswerRepository.deleteBySessionId(sessionId);
+
+        // Finally, delete the session itself
+        sessionRepository.deleteById(sessionId);
     }
 
     private void markSavedAnswer(QuestionDto questionDto, Long sessionId) {

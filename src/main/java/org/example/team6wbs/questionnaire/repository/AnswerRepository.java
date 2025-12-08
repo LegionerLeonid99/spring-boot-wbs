@@ -56,7 +56,14 @@ public class AnswerRepository {
 
     public AnswerRepository(JdbcTemplate jdbcTemplate) { this.jdbcTemplate = jdbcTemplate; }
 
-    public Answer save (Answer answer) {
+
+    public Answer save(Answer answer) {
+        // Check if answer already exists
+        Optional<Answer> existing = findByQuestionIdAndText(answer.getQuestionId(), answer.getText());
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+
         if (answer.getId() == null) {
             return insert(answer);
         } else {
@@ -132,8 +139,8 @@ public class AnswerRepository {
     // Used by the form controller
     public Optional<Answer> findByQuestionIdAndText(Long questionId, String text) {
         String sql = "SELECT * FROM answers WHERE question_id = ? AND text = ?";
-        List<Answer> answers = jdbcTemplate.query(sql, answerRowMapper, questionId, text);
-        return answers.isEmpty() ? Optional.empty() : Optional.of(answers.get(0));
+        List<Answer> results = jdbcTemplate.query(sql, answerRowMapper, questionId, text);
+        return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
     }
 
     public Optional<Answer> findById(Long id) {

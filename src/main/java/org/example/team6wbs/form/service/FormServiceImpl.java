@@ -3,15 +3,16 @@ package org.example.team6wbs.form.service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.team6wbs.form.dto.*;
+import org.example.team6wbs.form.model.FormAnswerOption;
 import org.example.team6wbs.form.model.Question;
 import org.example.team6wbs.form.model.FormAnswer;
 import org.example.team6wbs.form.model.FormResponse;
+import org.example.team6wbs.form.repository.FormAnswerOptionRepository;
 import org.example.team6wbs.form.repository.QuestionRepository;
 import org.example.team6wbs.form.repository.FormAnswerRepository;
 import org.example.team6wbs.form.repository.FormRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -27,17 +28,21 @@ public class FormServiceImpl implements FormService {
     private final FormAnswerRepository formAnswerRepository;
     private final QuestionRepository questionRepository;
     private final ObjectMapper objectMapper;
+    private final FormAnswerOptionRepository formAnswerOptionRepository;
 
     /**
      * Constructor for dependency injection of repositories.
      */
     public FormServiceImpl(FormRepository formRepository, FormAnswerRepository formAnswerRepository,
-                          QuestionRepository questionRepository, ObjectMapper objectMapper) {
+                           QuestionRepository questionRepository, ObjectMapper objectMapper,
+                           FormAnswerOptionRepository formAnswerOptionRepository) {
         this.formRepository = formRepository;
         this.formAnswerRepository = formAnswerRepository;
         this.questionRepository = questionRepository;
         this.objectMapper = objectMapper;
+        this.formAnswerOptionRepository = formAnswerOptionRepository;
     }
+
 
     /**
      * Creates or updates a draft form response for a given form and patient.
@@ -182,13 +187,21 @@ public class FormServiceImpl implements FormService {
         List<Question> questions = questionRepository.findByFormIdOrderByOrderIndexAsc(formId);
         return questions.stream()
                 .map(q -> {
-                    List<String> options = null;
-                    if (q.getOptions() != null && !q.getOptions().trim().isEmpty()) {
+                    List<OptionDto> options = null;
+                    // First try to get options from FormAnswerOption table (with weights)
+                    List<FormAnswerOption> answerOptions = formAnswerOptionRepository.findByQuestionId(q.getId());
+                    if (!answerOptions.isEmpty()) {
+                        options = answerOptions.stream()
+                                .map(opt -> new OptionDto(opt.getId(), opt.getOptionText(), opt.getWeight()))
+                                .toList();
+                    } else if (q.getOptions() != null && !q.getOptions().trim().isEmpty()) {
+                        // Fallback: parse JSON options (without weights)
                         try {
-                            // Parse JSON array string to List<String>
-                            options = objectMapper.readValue(q.getOptions(), new TypeReference<List<String>>() {});
+                            List<String> jsonOptions = objectMapper.readValue(q.getOptions(), new TypeReference<List<String>>() {});
+                            options = jsonOptions.stream()
+                                    .map(text -> new OptionDto(null, text, 0L))
+                                    .toList();
                         } catch (Exception e) {
-                            // Log error and continue with null options
                             System.err.println("Error parsing options for question " + q.getId() + ": " + e.getMessage());
                         }
                     }
@@ -229,4 +242,118 @@ public class FormServiceImpl implements FormService {
         formAnswerRepository.deleteByFormResponseId(formResponseId);
     }
 
+    /**
+     * Adds an option with weight to a question.
+     */
+    @Override
+    public void addOptionToQuestion(Long questionId, String optionText, Long weight) {
+        FormAnswerOption option = new FormAnswerOption();
+        option.setQuestionId(questionId);
+        option.setOptionText(optionText);
+        option.setWeight(weight);
+        formAnswerOptionRepository.save(option);
+    }
+
+    /**
+     * Deletes an answer option by its ID.
+     */
+    @Override
+    public void deleteOption(Long optionId) {
+        formAnswerOptionRepository.deleteById(optionId);
+    }
+
+    /**
+     * Updates the weight of an answer option.
+     */
+    @Override
+    public void updateOptionWeight(Long optionId, Long weight) {
+        FormAnswerOption option = formAnswerOptionRepository.findById(optionId)
+                .orElseThrow(() -> new RuntimeException("Option not found: " + optionId));
+        option.setWeight(weight);
+        formAnswerOptionRepository.save(option);
+    }
+
+    /**
+     * Updates multiple questions for a form.
+     */
+    @Override
+    public void updateQuestions(Long formId, List<QuestionDto> questions) {
+        for (QuestionDto dto : questions) {
+            Question existing = questionRepository.findById(dto.id())
+                    .orElseThrow(() -> new RuntimeException("Question not found: " + dto.id()));
+
+            String optionsJson = null;
+            if (dto.options() != null && !dto.options().isEmpty()) {
+                try {
+                    // Convert OptionDto list to JSON for Question.options field
+                    List<String> optionTexts = dto.options().stream()
+                            .map(OptionDto::text)
+                            .toList();
+                    optionsJson = objectMapper.writeValueAsString(optionTexts);
+
+                    // Also update/save options in FormAnswerOption table with weights
+                    for (OptionDto optionDto : dto.options()) {
+                        if (optionDto.id() != null) {
+                            // Update existing option
+                            FormAnswerOption option = formAnswerOptionRepository.findById(optionDto.id())
+                                    .orElse(null);
+                            if (option != null) {
+                                option.setOptionText(optionDto.text());
+                                option.setWeight(optionDto.weight());
+                                formAnswerOptionRepository.save(option);
+                            }
+                        } else {
+                            // Insert new option
+                            formAnswerOptionRepository.insertOption(dto.id(), optionDto.text(), optionDto.weight());
+                        }
+                    }
+                } catch (Exception e) {
+                    throw new RuntimeException("Error serializing options: " + e.getMessage());
+                }
+            }
+
+            Question updated = new Question(
+                    existing.getId(),
+                    existing.getFormId(),
+                    dto.text(),
+                    dto.orderIndex(),
+                    dto.required(),
+                    Question.QuestionType.valueOf(dto.type()),
+                    optionsJson
+            );
+            questionRepository.save(updated);
+        }
+    }
+
+    /**
+     * Deletes a question and its associated options.
+     */
+    @Override
+    public void deleteQuestion(Long questionId) {
+        // Delete associated options first
+        List<FormAnswerOption> options = formAnswerOptionRepository.findByQuestionId(questionId);
+        for (FormAnswerOption option : options) {
+            formAnswerOptionRepository.deleteById(option.getId());
+        }
+        // Then delete the question
+        questionRepository.deleteById(questionId);
+    }
+
+    /**
+     * Adds a new question to a form.
+     */
+    @Override
+    public void addQuestion(Long formId, String questionText) {
+        int orderIndex = questionRepository.findByFormIdOrderByOrderIndexAsc(formId).size();
+        Question question = new Question(
+                null,
+                formId,
+                questionText,
+                orderIndex,
+                false,
+                Question.QuestionType.TEXT,
+                null
+        );
+        questionRepository.save(question);
+    }
 }

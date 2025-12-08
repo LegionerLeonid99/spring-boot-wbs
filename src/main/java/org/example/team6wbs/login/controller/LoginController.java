@@ -55,6 +55,9 @@ public class LoginController {
         if (Role.ADMIN.name().equalsIgnoreCase(roleName)) {
             return "redirect:/adminDashboard";
         }
+        else if (Role.SENIOR_STAFF.name().equalsIgnoreCase(roleName)) {
+            return "redirect:/seniorStaffDashboard";
+        }
 
         return "redirect:/staffDashboard";
     }

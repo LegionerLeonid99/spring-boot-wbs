@@ -1,33 +1,36 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Statement</title>
-    <link rel="stylesheet" href="/statement.css">
+  <th:block th:insert="~{fragments/head :: commonHead('Statement')}"></th:block>
+  <link rel="stylesheet" href="/statement.css">
 </head>
 <body>
+<header th:replace="~{fragments/head :: navbar(currentPage='statement')}"></header>
 
-    <h1>Patient Record Review</h1>
+<main class="container py-4">
+  <div class="page-header" style="background: linear-gradient(135deg, #B11218 0%, #E1071F 50%, #B80010 100%); color: white; padding: 2rem; border-radius: 15px; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);">
+    <h1 class="mb-0"><i class="bi bi-file-medical me-2"></i>Patient Record Review</h1>
+    <p class="mb-0 mt-2" style="opacity: 0.9;" th:text="'Category: ' + ${selectedCategory}">Category: category</p>
+  </div>
 
-    <div class="category-header" th:text="'Category: ' + ${selectedCategory}">Category: category</div>
-
-    <!--Review the patients record for the following:-->
-    <!-- - Transfusion history-->
-    <!-- - BMT history-->
-    <!-- - Monoclonal Antibody therapies-->
-    <!-- - Pregnancies-->
+  <div class="content-card" style="background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-top: 5px solid #dc3545;">
     <p>Review the patients record for the following:</p>
     <ul class="statement-points">
-        <li>Transfusion history</li>
-        <li>BMT history</li>
-        <li>Monoclonal Antibody therapies</li>
-        <li>Pregnancies</li>
+      <li>Transfusion history</li>
+      <li>BMT history</li>
+      <li>Monoclonal Antibody therapies</li>
+      <li>Pregnancies</li>
     </ul>
 
-    <div class="continue-btn-container">
-        <a th:href="${urlPrefix != null ? (urlPrefix + '/question?category=' + selectedCategory + '&sessionId=' + sessionId) : ('/questionnaire/question?category=' + selectedCategory + '&sessionId=' + sessionId)}" class="continue-btn">
-            Continue
-        </a>
+    <div class="continue-btn-container mt-4">
+      <a th:href="${urlPrefix != null ? (urlPrefix + '/question?category=' + selectedCategory + '&sessionId=' + sessionId) : ('/questionnaire/question?category=' + selectedCategory + '&sessionId=' + sessionId)}"
+         class="btn" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); color: white; padding: 0.75rem 2rem; font-weight: 600; border: none;">
+        Continue
+      </a>
     </div>
+  </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

@@ -4,20 +4,17 @@
         xmlns:th="http://www.thymeleaf.org"
 >
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Analysis</title>
-
+    <th:block th:insert="~{fragments/head :: commonHead('Analytics')}"></th:block>
     <link rel="stylesheet" th:href="@{/css/panel.css}">
-    <link rel="stylesheet" th:href="@{/styles/bootstrap.min.css}">
 
     <link th:replace="~{fragments/intensity-map :: leaflet-css}"/>
     <script th:replace="~{fragments/intensity-map :: leaflet-js}"></script>
     <script th:replace="~{fragments/intensity-map :: leaflet-heat-js}"></script>
 </head>
 <body>
-    <div th:replace="~{fragments/head :: navbar(currentPage='analysis')}"></div>
+    <header th:replace="~{fragments/head :: navbar(currentPage='analysis')}"></header>
 
+    <main style="flex: 1 0 auto;">
     <section class="container panel">
 
         <div class="panel-header">
@@ -79,6 +76,7 @@
         <div th:replace="fragments/intensity-map :: intensityMap(${intensityPoints})"></div>
 
     </section>
+    </main>
 
     <div th:replace="~{fragments/footer :: footer}"></div>
 

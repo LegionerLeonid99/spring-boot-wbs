@@ -13,26 +13,16 @@ public class FormDto {
         this.name = name;
     }
 
+    // Overloaded constructor to include questions
     public FormDto(Long id, String name, List<QuestionDto> questions) {
         this.id = id;
         this.name = name;
         this.questions = questions;
     }
 
+    // Getters and setters
     public Long getId() {
         return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     public List<QuestionDto> getQuestions() {
