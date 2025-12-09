@@ -127,7 +127,7 @@
                     <!-- STAFF: show only dashboard link -->
                     <th:block th:if="${session.userRole == 'STAFF'}">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${currentPage == 'seniorStaffDashboard'} ? ' active'" th:href="@{/seniorStaffDashboard}">Dashboard</a>
+                            <a class="nav-link" th:classappend="${currentPage == 'seniorStaffDashboard'} ? ' active'" th:href="@{/staffDashboard}">Dashboard</a>
                         </li>
                         <!-- Show 'Logout' link when logged in (helps on reloads) -->
                         <li class="nav-item">
