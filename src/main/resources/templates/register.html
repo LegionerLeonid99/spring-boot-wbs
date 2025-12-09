@@ -33,6 +33,19 @@
             <div class="form-text">Select a role for the new account. Admins may assign Senior Staff.</div>
         </div>
 
+        <!-- Hospital assignment dropdown - Admin only -->
+        <div class="mb-3" th:if="${session.userRole == 'ADMIN'}">
+            <label for="hospitalId" class="form-label">Assign to Hospital:</label>
+            <select id="hospitalId" name="hospitalId" class="form-select">
+                <option value="">-- Select Hospital (Optional) --</option>
+                <option th:each="hospital : ${hospitals}"
+                        th:value="${hospital.id()}"
+                        th:text="${hospital.name()}">
+                </option>
+            </select>
+            <div class="form-text">Assign senior staff to a specific hospital.</div>
+        </div>
+
         <button type="submit" class="btn btn-primary">Create Account</button>
     </form>
   </div>
