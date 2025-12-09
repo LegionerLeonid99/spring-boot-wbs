@@ -27,12 +27,12 @@
     <div class ="dashboard-cards">
         <div th:replace="~{fragments/card-fragment :: card(
                         title='Create account',
-                        description='',
+                        description='Register a new user account',
                         link='/register')}">
         </div>
         <div th:replace="~{fragments/card-fragment :: card(
                         title='Edit accounts',
-                        description='',
+                        description='Edit existing user accounts',
                         link='/accounts')}">
         </div>
         <div th:replace="~{fragments/card-fragment :: card(
@@ -46,19 +46,19 @@
                         description='Information about educational cases',
                         link='/')}">
         </div>
-        <div th:replace="~{fragments/card-fragment :: card(
+<div th:replace="~{fragments/card-fragment :: card(
                         title='Hospitals',
-                        description='Information about guidelines',
-                        link='')}">
+                        description='Manage hospital information',
+                        link='/admin/hospitals')}">
         </div>
         <div th:replace="~{fragments/card-fragment :: card(
                         title='Sсenarios',
-                        description='',
+                        description='Creat and manage questionnaire scenarios',
                         link='/admin/scenarios')}">
         </div>
         <div th:replace="~{fragments/card-fragment :: card(
                         title='Questionnaire management',
-                        description='',
+                        description='Manage questionnaire questions',
                         link='/admin/questions')}">
         </div>
     </div>
