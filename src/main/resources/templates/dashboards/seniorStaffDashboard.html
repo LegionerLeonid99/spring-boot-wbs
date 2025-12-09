@@ -28,6 +28,12 @@
                             description='Information about educational cases',
                             link='/')}">
             </div>
+
+            <div th:replace="~{fragments/card-fragment :: card(
+                        title='Hospitals',
+                        description='Manage hospital information',
+                        link='/admin/hospitals')}">
+            </div>
         </div>
 
     </div>

@@ -114,8 +114,9 @@
                 <p class="mb-0 mt-2" style="opacity: 0.9;">Manage hospitals in the system</p>
             </div>
             <div>
-                <a href="/adminDashboard" class="btn btn-light me-2"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
-                <button type="button" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addHospitalModal">
+                <a th:if="${session.userRole == 'ADMIN'}" href="/adminDashboard" class="btn btn-light me-2"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+                <a th:if="${session.userRole == 'SENIOR_STAFF'}" href="/seniorStaffDashboard" class="btn btn-light me-2"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+                <button th:if="${session.userRole == 'ADMIN'}" type="button" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addHospitalModal">
                     <i class="bi bi-plus-lg me-1"></i> Add Hospital
                 </button>
             </div>
@@ -150,7 +151,7 @@
                         <th scope="col">Location</th>
                         <th scope="col">Contact Info</th>
                         <th scope="col">Status</th>
-                        <th scope="col" class="text-end">Actions</th>
+                        <th th:if="${session.userRole == 'ADMIN'}" scope="col" class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -165,7 +166,7 @@
                                 <span th:text="${hospital.statusLabel}"></span>
                             </span>
                         </td>
-                        <td class="text-end">
+                        <td th:if="${session.userRole == 'ADMIN'}" class="text-end">
                             <button class="btn btn-sm btn-edit me-1"
                                     data-bs-toggle="modal"
                                     data-bs-target="#editHospitalModal"
@@ -195,14 +196,17 @@
         <div th:if="${#lists.isEmpty(hospitals)}" class="empty-state">
             <i class="bi bi-hospital"></i>
             <h4>No Hospitals Found</h4>
-            <p>Get started by adding your first hospital.</p>
-            <button type="button" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addHospitalModal">
+            <p th:if="${session.userRole == 'ADMIN'}">Get started by adding your first hospital.</p>
+            <p th:if="${session.userRole != 'ADMIN'}">No hospitals have been added to the system yet.</p>
+            <button th:if="${session.userRole == 'ADMIN'}" type="button" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addHospitalModal">
                 <i class="bi bi-plus-lg me-1"></i> Add Hospital
             </button>
         </div>
     </div>
 </main>
 
+<!-- Admin-only Modals -->
+<th:block th:if="${session.userRole == 'ADMIN'}">
 <!-- Add Hospital Modal -->
 <div class="modal fade" id="addHospitalModal" tabindex="-1" aria-labelledby="addHospitalModalLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -294,10 +298,12 @@
         </div>
     </div>
 </div>
+</th:block>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<th:block th:if="${session.userRole == 'ADMIN'}">
 <script>
     // Populate Edit Modal with data from the clicked row
     document.getElementById('editHospitalModal').addEventListener('show.bs.modal', function (event) {
@@ -323,5 +329,6 @@
         document.getElementById('deactivateHospitalName').textContent = name;
     });
 </script>
+</th:block>
 </body>
 </html>

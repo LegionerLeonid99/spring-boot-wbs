@@ -1,5 +1,6 @@
 package org.example.team6wbs.hospitals.controller;
 
+import jakarta.servlet.http.HttpSession;
 import org.example.team6wbs.hospitals.dto.HospitalRequest;
 import org.example.team6wbs.hospitals.service.HospitalService;
 import org.springframework.stereotype.Controller;
@@ -26,13 +27,41 @@ public class HospitalViewController {
     }
 
     /**
+     * Checks if the current user has ADMIN role.
+     *
+     * @param session The HTTP session.
+     * @return true if user is admin, false otherwise.
+     */
+    private boolean isAdmin(HttpSession session) {
+        String userRole = (String) session.getAttribute("userRole");
+        return "ADMIN".equals(userRole);
+    }
+
+    /**
+     * Checks if the user is logged in.
+     *
+     * @param session The HTTP session.
+     * @return true if user is logged in, false otherwise.
+     */
+    private boolean isLoggedIn(HttpSession session) {
+        return session.getAttribute("loggedInUser") != null;
+    }
+
+    /**
      * Displays the hospital administration page with a list of all hospitals.
      *
+     * @param session The HTTP session.
      * @param model The model to pass data to the view.
      * @return The name of the Thymeleaf template to render.
      */
     @GetMapping
-    public String showHospitalAdminPage(Model model) {
+    public String showHospitalAdminPage(HttpSession session, Model model) {
+        if (!isLoggedIn(session)) {
+            return "redirect:/login";
+        }
+        if (!isAdmin(session)) {
+            return "redirect:/staffDashboard";
+        }
         model.addAttribute("hospitals", hospitalService.getAllHospitals());
         return "admin/hospitals/hospitalAdmin";
     }
@@ -40,6 +69,7 @@ public class HospitalViewController {
     /**
      * Adds a new hospital to the system.
      *
+     * @param session The HTTP session.
      * @param name The name of the hospital.
      * @param location The location of the hospital.
      * @param contactInfo The contact information of the hospital.
@@ -47,10 +77,17 @@ public class HospitalViewController {
      * @return Redirect to the hospital admin page.
      */
     @PostMapping("/add")
-    public String addHospital(@RequestParam String name,
+    public String addHospital(HttpSession session,
+                              @RequestParam String name,
                               @RequestParam String location,
                               @RequestParam String contactInfo,
                               RedirectAttributes redirectAttributes) {
+        if (!isLoggedIn(session)) {
+            return "redirect:/login";
+        }
+        if (!isAdmin(session)) {
+            return "redirect:/staffDashboard";
+        }
         try {
             hospitalService.createHospital(new HospitalRequest(name, location, contactInfo));
             redirectAttributes.addFlashAttribute("successMessage", "Hospital added successfully!");
@@ -63,6 +100,7 @@ public class HospitalViewController {
     /**
      * Updates an existing hospital.
      *
+     * @param session The HTTP session.
      * @param id The ID of the hospital to update.
      * @param name The new name of the hospital.
      * @param location The new location of the hospital.
@@ -71,11 +109,18 @@ public class HospitalViewController {
      * @return Redirect to the hospital admin page.
      */
     @PostMapping("/edit/{id}")
-    public String updateHospital(@PathVariable Long id,
+    public String updateHospital(HttpSession session,
+                                 @PathVariable Long id,
                                  @RequestParam String name,
                                  @RequestParam String location,
                                  @RequestParam String contactInfo,
                                  RedirectAttributes redirectAttributes) {
+        if (!isLoggedIn(session)) {
+            return "redirect:/login";
+        }
+        if (!isAdmin(session)) {
+            return "redirect:/staffDashboard";
+        }
         try {
             hospitalService.updateHospital(id, new HospitalRequest(name, location, contactInfo));
             redirectAttributes.addFlashAttribute("successMessage", "Hospital updated successfully!");
@@ -88,13 +133,21 @@ public class HospitalViewController {
     /**
      * Deactivates a hospital.
      *
+     * @param session The HTTP session.
      * @param id The ID of the hospital to deactivate.
      * @param redirectAttributes Attributes for flash messages.
      * @return Redirect to the hospital admin page.
      */
     @PostMapping("/deactivate/{id}")
-    public String deactivateHospital(@PathVariable Long id,
+    public String deactivateHospital(HttpSession session,
+                                     @PathVariable Long id,
                                      RedirectAttributes redirectAttributes) {
+        if (!isLoggedIn(session)) {
+            return "redirect:/login";
+        }
+        if (!isAdmin(session)) {
+            return "redirect:/staffDashboard";
+        }
         try {
             hospitalService.deactivateHospital(id);
             redirectAttributes.addFlashAttribute("successMessage", "Hospital deactivated successfully!");
