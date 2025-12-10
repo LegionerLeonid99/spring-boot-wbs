@@ -394,15 +394,13 @@ public class QuestionnaireController {
                         .append("<br/><br/>");
             }
 
-            //andzhelina added a method
+            // Persist results if not already saved (use repository check instead of raw SQL)
             try {
-                String checkSql = "SELECT COUNT(*) FROM questionnaire_sessions WHERE session_id = ?";
-                Integer count = jdbc.queryForObject(checkSql, Integer.class, sessionId);
-
-                if (count == 0) {
+                boolean exists = questionnaireSessionRepository.existsById(sessionId);
+                if (!exists) {
                     questionnaireSessionRepository.saveResults(
                             sessionId,
-                            sessionType.toString(),
+                            questionnaireSession.getType().toString(),
                             "PAT_CASE" + sessionId,
                             result.referralLevel().toString(),
                             result.guidance(),
@@ -410,14 +408,19 @@ public class QuestionnaireController {
                     );
                 }
             } catch (Exception e) {
-                questionnaireSessionRepository.saveResults(
-                        sessionId,
-                        sessionType.toString(),
-                        "PAT_CASE" + sessionId,
-                        result.referralLevel().toString(),
-                        result.guidance(),
-                        detailedSummary.toString()
-                );
+                // Fallback: attempt to save even if exists check failed
+                try {
+                    questionnaireSessionRepository.saveResults(
+                            sessionId,
+                            questionnaireSession.getType().toString(),
+                            "PAT_CASE" + sessionId,
+                            result.referralLevel().toString(),
+                            result.guidance(),
+                            detailedSummary.toString()
+                    );
+                } catch (Exception ex) {
+                    log.error("Failed to save results for session {}: {}", sessionId, ex.getMessage(), ex);
+                }
             }
 
             // Create results object with detailed information
@@ -440,14 +443,20 @@ public class QuestionnaireController {
         }
     }
 
+
     //andzhelina added get mapping
-
-
     @GetMapping("/patientCases")
     public String viewPatientCases(Model model) {
         List<Map<String, Object>> patientCases = questionnaireSessionRepository.findPatientCase();
         model.addAttribute("patientCases", patientCases);
         return "patientCases";
+    }
+
+    @GetMapping("/educationalCases")
+    public String viewEducationalCases(Model model) {
+        List<Map<String, Object>> educationalCases = questionnaireSessionRepository.findEducationalCase();
+        model.addAttribute("educationalCases", educationalCases);
+        return "educationalCases";
     }
 
 

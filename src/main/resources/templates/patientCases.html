@@ -10,6 +10,7 @@
 <body>
 <div th:replace="fragments/head :: navbar('patientCases')"></div>
 <div class="container">
+    <h1>Patient Cases</h1>
     <div th:if="${patientCases != null and patientCases.size() > 0}">
         <p>Found <strong th:text="${patientCases.size()}">0</strong> patient case(s)</p>
 
@@ -35,6 +36,9 @@
             </tr>
             </tbody>
         </table>
+    </div>
+    <div th:if="${patientCases == null or patientCases.size() == 0}">
+        <p>No patient cases found.</p>
     </div>
 </div>
 

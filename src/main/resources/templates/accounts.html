@@ -36,7 +36,7 @@
             <label for="role" class="form-label">Role</label>
             <select id="role" name="role" required class="form-select">
                 <option value="STAFF">Staff</option>
-                <option value="ADMIN">Admin</option>
+                <option value="SENIOR_STAFF" th:if="${session.userRole == 'ADMIN'}">Senior Staff</option>
             </select>
         </div>
 

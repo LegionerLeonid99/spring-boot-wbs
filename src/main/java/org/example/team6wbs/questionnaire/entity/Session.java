@@ -41,6 +41,10 @@ public class Session {
     @Column(name = "education_scenario_id")
     private Long educationScenarioId; // Scenario ID for educational sessions (if admin scenario selected)
 
+    public Object getType() {
+        return sessionType;
+    }
+
     public enum SessionType {
         PATIENT_CASE,
         EDUCATIONAL

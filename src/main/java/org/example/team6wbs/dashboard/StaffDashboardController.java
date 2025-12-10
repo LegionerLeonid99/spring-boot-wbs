@@ -73,12 +73,5 @@ public class StaffDashboardController {
 
         return "redirect:/staffDashboard";
     }
-
-    @GetMapping("/patientCases")
-    public String patientCases(){
-        return "patientCases";
-    }
-
-
 }
 

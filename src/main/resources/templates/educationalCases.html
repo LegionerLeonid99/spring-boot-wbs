@@ -37,6 +37,9 @@
       </tbody>
     </table>
   </div>
+  <div th:if="${educationalCases == null or educationalCases.size() == 0}">
+    <p>No educational cases found.</p>
+  </div>
 </div>
 
 
