@@ -1,8 +1,7 @@
 package org.example.team6wbs.dashboard;
 
 import jakarta.servlet.http.HttpSession;
-import org.example.team6wbs.analysis.RawLocation;
-import org.example.team6wbs.analysis.service.ResultService;
+import org.example.team6wbs.analytics.RawLocation;
 import org.example.team6wbs.analytics.service.ResultService;
 import org.example.team6wbs.utility.Pair;
 import org.springframework.stereotype.Controller;
@@ -29,10 +28,10 @@ public class AdminDashboardController {
                 return new ModelAndView("redirect:/login");
             }
 
-        List<Pair<RawLocation, Long>> intensityPoints = this.resultService.getIntensityPoints();
+//        List<Pair<RawLocation, Long>> intensityPoints = this.resultService.getIntensityPoints();
 
     
-        if (isAdmin) {
+        if (role.equals("ADMIN")) {
             List<Pair<org.example.team6wbs.analytics.RawLocation, Long>> intensityPoints = this.resultService.getIntensityPoints();
             List<Pair<org.example.team6wbs.analytics.RawLocation, Long>> referralIntensityPoints = this.resultService.getReferralIntensityPoints();
             if(intensityPoints != null && !intensityPoints.isEmpty()) {

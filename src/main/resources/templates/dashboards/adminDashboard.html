@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <div th:replace="~{fragments/head :: commonHead(staffDashboard)}"></div>
+
+    <link th:href= "@{/css/dashboards.css}" rel="stylesheet">
+    <link th:href= "@{/css/admin-dashboard.css}" rel="stylesheet">
+
+    <script th:inline="javascript">
+        window.frequencyByTime = /*[[${frequencyByTime}]]*/ [];
+        window.intensityPoints = /*[[${intensityPoints}]]*/ [];
+        window.referralIntensityPoints = /*[[${referralIntensityPoints}]]*/ [];
+    </script>
+    <script th:src="@{/js/admin-dashboard.js}"></script>
+
+    <link th:replace="~{fragments/intensity-map :: leaflet-css}"/>
+    <script th:replace="~{fragments/intensity-map :: leaflet-js}"></script>
+    <script th:replace="~{fragments/intensity-map :: leaflet-heat-js}"></script>
+    <style>
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%); min-height: 100vh; }
+        .dashboard-header { background: linear-gradient(135deg, #B11218 0%, #E1071F 50%, #B80010 100%); color: white; padding: 2rem; border-radius: 0 0 20px 20px; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3); }
+        .dashboard-header h1 { margin: 0; font-size: 2.5rem; font-weight: 700; }
+    </style>
+</head>
+<body>
+<header th:replace="~{fragments/head :: navbar('adminDashboard')}"></header>
+<main style="flex: 1 0 auto;">
+<div class="container">
+    <div class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <p class="mb-0" style="opacity: 0.9;">Manage system settings, accounts, and view analytics</p>
+    </div>
+    <div class ="dashboard-cards">
+        <div th:replace="~{fragments/card-fragment :: card(
+                        title='Create account',
+                        description='Register a new user account',
+                        link='/register')}">
+        </div>
+        <div th:replace="~{fragments/card-fragment :: card(
+                        title='Edit accounts',
+                        description='Edit existing user accounts',
+                        link='/accounts')}">
+        </div>
+        <div th:replace="~{fragments/card-fragment :: card(
+                    title='Patient cases',
+                    description='Information about patient cases',
+                    link='/patientCases')}">
+
+        </div>
+        <div th:replace="~{fragments/card-fragment :: card(
+                        title='Educational cases',
+                        description='Information about educational cases',
+                        link='/educationalCases')}">
+        </div>
+<div th:replace="~{fragments/card-fragment :: card(
+                        title='Hospitals',
+                        description='Manage hospital information',
+                        link='/admin/hospitals')}">
+        </div>
+        <div th:replace="~{fragments/card-fragment :: card(
+                        title='Sсenarios',
+                        description='Create and manage questionnaire scenarios',
+                        link='/admin/scenarios')}">
+        </div>
+        <div th:replace="~{fragments/card-fragment :: card(
+                        title='Questionnaire management',
+                        description='Manage questionnaire questions',
+                        link='/admin/questions')}">
+        </div>
+    </div>
+
+    <section class="analytics">
+        <div class="intensity-options">
+            <label class="intensity-type-switch">
+                <input id="intensity-type-toggle" type="checkbox">
+                <span class="intensity-type-slider"></span>
+                Show only complex cases
+            </label>
+        </div>
+
+        <div th:replace="~{fragments/intensity-map :: intensityMap}"></div>
+    </section>
+
+    <section class="analytics">
+        <canvas class="frequency-graph"></canvas>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script th:inline="javascript">
+            const data = [[${frequencyByTime}]];
+            const labels = data.map(d => d[0]);
+            const values = data.map(d => d[1]);
+
+            new Chart(document.getElementsByClassName('frequency-graph').item(0), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Frequency per Day',
+                        data: values,
+                        backgroundColor: 'steelblue'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: {title: {display: true, text: 'Day'}},
+                        y: {title: {display: true, text: 'Frequency'}}
+                    }
+                }
+            });
+        </script>
+    </section>
+
+</div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

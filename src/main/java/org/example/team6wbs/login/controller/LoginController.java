@@ -50,14 +50,14 @@ public class LoginController {
 
         String target;
         if (role == Role.ADMIN) {
-            target = "/admin/dashboard";
+            target = "/adminDashboard";
         } else if (role == Role.SENIOR_STAFF) {
             target = "/seniorStaffDashboard";
         } else {
             target = "/staffDashboard";
         }
 
-        return "redirect:/staffDashboard";
+        return "redirect:" + target;
     }
 
 
