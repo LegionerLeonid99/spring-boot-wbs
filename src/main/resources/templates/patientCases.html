@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
@@ -10,34 +9,39 @@
 <body>
 <div th:replace="fragments/head :: navbar('patientCases')"></div>
 <div class="container">
-    <h1>Patient Cases</h1>
+    <div class="headline">
+        <h1>Patient Cases</h1>
+    </div>
+
     <div th:if="${patientCases != null and patientCases.size() > 0}">
         <p>Found <strong th:text="${patientCases.size()}">0</strong> patient case(s)</p>
 
-        <table>
-            <thead>
-            <tr>
-                <th>Case ID</th>
-                <th>Session ID</th>
-                <th>Referral</th>
-                <th>Results</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="case : ${patientCases}">
-                <td th:text="${case.case_id}">CASE-123</td>
-                <td th:text="${case.session_id}">123</td>
-                <td th:text="${case.referral}">REFERRAL</td>
-                <td>
-                    <a class="view-btn" th:href="@{/questionnaire/viewResults?sessionId={id}(id=${case.session_id})}">
-                        View Results
-                    </a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                <tr>
+                    <th>Case ID</th>
+                    <th>Session ID</th>
+                    <th>Referral</th>
+                    <th>Results</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="case : ${patientCases}">
+                    <td th:text="${case.case_id}">CASE-123</td>
+                    <td th:text="${case.session_id}">123</td>
+                    <td th:text="${case.referral}">REFERRAL</td>
+                    <td>
+                        <a class="view-btn" th:href="@{/questionnaire/viewResults?sessionId={id}(id=${case.session_id})}">
+                            View Results
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
-    <div th:if="${patientCases == null or patientCases.size() == 0}">
+    <div th:if="${patientCases == null or patientCases.size() == 0}" class="empty-state">
         <p>No patient cases found.</p>
     </div>
 </div>

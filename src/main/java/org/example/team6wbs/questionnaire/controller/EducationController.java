@@ -16,7 +16,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.example.team6wbs.questionnaire.dto.ScenarioDto;
 import org.example.team6wbs.questionnaire.entity.QuizResult;
-import org.example.team6wbs.questionnaire.repository.QuizResultRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -45,7 +44,6 @@ public class EducationController {
     private final SeverityScoringService severityScoringService;
     private final ScenarioAdminService scenarioAdminService;
     private final QuestionnaireService questionnaireService;
-    private final QuizResultRepository quizResultRepository;
     private final ObjectMapper objectMapper;
     private final QuizPdfService quizPdfService;
     private final LoginRepository loginRepository;
@@ -55,7 +53,6 @@ public class EducationController {
                                SeverityScoringService severityScoringService,
                                ScenarioAdminService scenarioAdminService,
                                QuestionnaireService questionnaireService,
-                               QuizResultRepository quizResultRepository,
                                QuizPdfService quizPdfService,
                                LoginRepository loginRepository) {
         this.questionAdminService = questionAdminService;
@@ -63,7 +60,6 @@ public class EducationController {
         this.severityScoringService = severityScoringService;
         this.scenarioAdminService = scenarioAdminService;
         this.questionnaireService = questionnaireService;
-        this.quizResultRepository = quizResultRepository;
         this.objectMapper = new ObjectMapper();
         this.quizPdfService = quizPdfService;
         this.loginRepository = loginRepository;
@@ -528,7 +524,7 @@ public class EducationController {
             }
 
             // Check if quiz result already exists for this session
-            java.util.Optional<QuizResult> existingQuizResult = quizResultRepository.findBySessionId(sessionId);
+            java.util.Optional<QuizResult> existingQuizResult = questionnaireService.findQuizResultBySessionId(sessionId);
             if (existingQuizResult.isPresent()) {
                 QuizResult quizResult = existingQuizResult.get();
                 model.addAttribute("hasQuizResult", true);
@@ -561,6 +557,8 @@ public class EducationController {
             errorResponse.put("error", "Authentication required");
             return errorResponse;
         }
+
+        log.debug("quizFeedback called for sessionId={}", request.getSessionId());
 
         Map<String, Object> response = new HashMap<>();
         try {
@@ -666,42 +664,34 @@ public class EducationController {
             }
 
             // Save quiz result to database
+            boolean saveOk = true;
             try {
                 String questionAnswersJson = objectMapper.writeValueAsString(questionsData);
 
-                // Get the session entity
-                org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(request.getSessionId());
-
-                // Check if quiz result already exists for this session
-                java.util.Optional<QuizResult> existingResult = quizResultRepository.findBySessionId(request.getSessionId());
-
-                QuizResult quizResult;
-                if (existingResult.isPresent()) {
-                    // Update existing result
-                    quizResult = existingResult.get();
-                    quizResult.setUserResult(userResult);
-                    quizResult.setUserExplanation(userExplanation);
-                    quizResult.setCorrectResult(correctResult);
-                    quizResult.setFeedback(explanation);
-                    quizResult.setIsCorrect(isCorrect);
-                    quizResult.setQuestionAnswersJson(questionAnswersJson);
-                } else {
-                    // Create new result
-                    quizResult = new QuizResult(
-                            questionnaireSession,
-                            userResult,
-                            userExplanation,
-                            correctResult,
-                            explanation,
-                            isCorrect,
-                            questionAnswersJson
-                    );
-                }
-                quizResultRepository.save(quizResult);
+                log.debug("Attempting to save quiz result for session {}", request.getSessionId());
+                // Use transactional service method to save/update quiz result
+                questionnaireService.saveOrUpdateQuizResult(
+                        request.getSessionId(),
+                        userResult,
+                        userExplanation,
+                        correctResult,
+                        explanation,
+                        isCorrect,
+                        questionAnswersJson
+                );
+                log.debug("Finished saveOrUpdateQuizResult for session {}", request.getSessionId());
             } catch (Exception e) {
-                System.err.println("Error saving quiz result: " + e.getMessage());
-                e.printStackTrace();
-                // Continue even if saving fails - don't break the response
+                saveOk = false;
+                log.error("Error saving quiz result for session {}: {}", request.getSessionId(), e.getMessage(), e);
+                response.put("success", false);
+                response.put("error", "Failed to save quiz result: " + e.getMessage());
+                return response;
+            }
+
+            if (!saveOk) {
+                response.put("success", false);
+                response.put("error", "Failed to save quiz result");
+                return response;
             }
 
             response.put("success", true);
@@ -744,7 +734,7 @@ public class EducationController {
 
         try {
             // Get quiz result
-            java.util.Optional<QuizResult> quizResultOpt = quizResultRepository.findBySessionId(sessionId);
+            java.util.Optional<QuizResult> quizResultOpt = questionnaireService.findQuizResultBySessionId(sessionId);
             if (quizResultOpt.isEmpty()) {
                 return ResponseEntity.notFound().build();
             }

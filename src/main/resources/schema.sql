@@ -145,10 +145,11 @@ CREATE TABLE IF NOT EXISTS results (
 ) ENGINE = InnoDB;
 
 CREATE TABLE IF NOT EXISTS questionnaire_sessions(
-                                                     session_id BIGINT PRIMARY KEY,
-                                                     case_type VARCHAR(50) NOT NULL,
-                                                     case_id VARCHAR(255),
-                                                     referral VARCHAR(50),
-                                                     guidance TEXT,
-                                                     summary TEXT
-)
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    session_id BIGINT,
+    case_type VARCHAR(50) NOT NULL,
+    case_id VARCHAR(255),
+    referral VARCHAR(50),
+    guidance TEXT,
+    summary TEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

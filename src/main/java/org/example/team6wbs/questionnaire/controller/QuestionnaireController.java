@@ -10,6 +10,7 @@ import org.example.team6wbs.questionnaire.dto.QuestionSummaryDto;
 import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Session;
 import org.example.team6wbs.questionnaire.entity.SessionAnswer;
+import org.example.team6wbs.questionnaire.repository.QuestionnaireSessionRepository;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.example.team6wbs.questionnaire.service.PatientCasePdfService;
 import org.example.team6wbs.login.repository.LoginRepository;
@@ -41,16 +42,19 @@ public class QuestionnaireController {
     private final SeverityScoringService severityScoringService;
     private final PatientCasePdfService patientCasePdfService;
     private final LoginRepository loginRepository;
+    private final QuestionnaireSessionRepository questionnaireSessionRepository;
     private static final Logger log = LoggerFactory.getLogger(QuestionnaireController.class);
 
     public QuestionnaireController(QuestionnaireService questionnaireService,
                                    SeverityScoringService severityScoringService,
                                    PatientCasePdfService patientCasePdfService,
-                                   LoginRepository loginRepository) {
+                                   LoginRepository loginRepository,
+                                   QuestionnaireSessionRepository questionnaireSessionRepository) {
         this.questionnaireService = questionnaireService;
         this.severityScoringService = severityScoringService;
         this.patientCasePdfService = patientCasePdfService;
         this.loginRepository = loginRepository;
+        this.questionnaireSessionRepository = questionnaireSessionRepository;
     }
 
     @GetMapping("/start")
@@ -312,6 +316,20 @@ public class QuestionnaireController {
                     "SESSION-" + sessionId
             );
 
+            // Persist results (insert history row)
+            try {
+                questionnaireSessionRepository.saveResults(
+                        sessionId,
+                        questionnaireSession.getSessionType().toString(),
+                        "PAT_CASE" + sessionId,
+                        result.referralLevel().toString(),
+                        result.guidance(),
+                        detailedSummary.toString()
+                );
+            } catch (Exception e) {
+                log.error("Failed to save results for session {}: {}", sessionId, e.getMessage(), e);
+            }
+
             model.addAttribute("results", results);
             model.addAttribute("result", result);
             model.addAttribute("sessionId", sessionId);
@@ -401,6 +419,20 @@ public class QuestionnaireController {
                     detailedSummary.toString(),
                     "SESSION-" + sessionId
             );
+
+            // Persist results (insert or update)
+            try {
+                questionnaireSessionRepository.saveResults(
+                        sessionId,
+                        questionnaireSession.getSessionType().toString(),
+                        "PAT_CASE" + sessionId,
+                        result.referralLevel().toString(),
+                        result.guidance(),
+                        detailedSummary.toString()
+                );
+            } catch (Exception e) {
+                log.error("Failed to save results for session {}: {}", sessionId, e.getMessage(), e);
+            }
 
             model.addAttribute("results", results);
             model.addAttribute("result", result);

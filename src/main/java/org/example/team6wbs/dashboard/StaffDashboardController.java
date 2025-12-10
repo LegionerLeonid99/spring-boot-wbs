@@ -2,6 +2,7 @@ package org.example.team6wbs.dashboard;
 
 import jakarta.servlet.http.HttpSession;
 import org.example.team6wbs.login.entity.User;
+import org.example.team6wbs.questionnaire.repository.QuestionnaireSessionRepository;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,14 +13,20 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
+import java.util.Map;
+
 @Controller
 public class StaffDashboardController {
 
     private static final Logger log = LoggerFactory.getLogger(StaffDashboardController.class);
     private final QuestionnaireService questionnaireService;
+    private final QuestionnaireSessionRepository questionnaireSessionRepository;
 
-    public StaffDashboardController(QuestionnaireService questionnaireService) {
+    public StaffDashboardController(QuestionnaireService questionnaireService,
+                                    QuestionnaireSessionRepository questionnaireSessionRepository) {
         this.questionnaireService = questionnaireService;
+        this.questionnaireSessionRepository = questionnaireSessionRepository;
     }
 
     @GetMapping("/staffDashboard")
@@ -93,10 +100,20 @@ public class StaffDashboardController {
     }
 
     @GetMapping("/patientCases")
-    public String patientCases(){
+    public String patientCases(Model model){
+        List<Map<String, Object>> patientCases = questionnaireSessionRepository.findPatientCase();
+        model.addAttribute("patientCases", patientCases);
         return "patientCases";
+    }
+
+    @GetMapping("/educationalCases")
+    public String educationalCases(Model model){
+        List<Map<String, Object>> educationalCases = questionnaireSessionRepository.findEducationalCase();
+        model.addAttribute("educationalCases", educationalCases);
+        model.addAttribute("educationalCasesCount", educationalCases == null ? 0 : educationalCases.size());
+        log.debug("Loaded {} educational cases", educationalCases == null ? 0 : educationalCases.size());
+        return "educationalCases";
     }
 
 
 }
-
