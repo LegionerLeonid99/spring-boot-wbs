@@ -1,5 +1,6 @@
 package org.example.team6wbs.login.controller;
 
+import org.example.team6wbs.hospitals.repository.HospitalRepository;
 import org.example.team6wbs.login.entity.Role;
 import org.example.team6wbs.login.repository.LoginRepository;
 import org.example.team6wbs.login.service.LoginService;
@@ -25,6 +26,10 @@ public class LoginControllerTests {
 
     @MockitoBean
     private LoginService loginService;
+
+    @MockitoBean
+    private HospitalRepository hospitalRepository;
+
 
     @MockitoBean
     private LoginRepository loginRepository;
