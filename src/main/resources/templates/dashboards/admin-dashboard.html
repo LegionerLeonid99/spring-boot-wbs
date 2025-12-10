@@ -4,8 +4,16 @@
     <meta charset="UTF-8">
     <title>Admin Dashboard</title>
     <div th:replace="~{fragments/head :: commonHead(staffDashboard)}"></div>
+
     <link th:href= "@{/css/dashboards.css}" rel="stylesheet">
     <link th:href= "@{/css/admin-dashboard.css}" rel="stylesheet">
+
+    <script th:inline="javascript">
+        window.frequencyByTime = /*[[${frequencyByTime}]]*/ [];
+        window.intensityPoints = /*[[${intensityPoints}]]*/ [];
+        window.referralIntensityPoints = /*[[${referralIntensityPoints}]]*/ [];
+    </script>
+    <script th:src="@{/js/admin-dashboard.js}"></script>
 
     <link th:replace="~{fragments/intensity-map :: leaflet-css}"/>
     <script th:replace="~{fragments/intensity-map :: leaflet-js}"></script>
@@ -64,7 +72,15 @@
     </div>
 
     <section class="analytics">
-        <div th:replace="~{fragments/intensity-map :: intensityMap(${intensityPoints})}"></div>
+        <div class="intensity-options">
+            <label class="intensity-type-switch">
+                <input id="intensity-type-toggle" type="checkbox">
+                <span class="intensity-type-slider"></span>
+                Show only complex cases
+            </label>
+        </div>
+
+        <div th:replace="~{fragments/intensity-map :: intensityMap}"></div>
     </section>
 
     <section class="analytics">

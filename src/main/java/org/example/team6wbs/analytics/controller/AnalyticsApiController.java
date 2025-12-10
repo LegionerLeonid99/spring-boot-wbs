@@ -1,8 +1,10 @@
-package org.example.team6wbs.analysis.controller;
+package org.example.team6wbs.analytics.controller;
 
-import org.example.team6wbs.analysis.RawLocation;
-import org.example.team6wbs.analysis.service.AnalysisService;
-import org.example.team6wbs.analysis.service.ResultService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.example.team6wbs.analytics.RawLocation;
+import org.example.team6wbs.analytics.entity.Location;
+import org.example.team6wbs.analytics.service.AnalyticsService;
+import org.example.team6wbs.analytics.service.ResultService;
 import org.example.team6wbs.utility.Pair;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,14 +13,14 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/analysis")
-public class AnalysisApiController {
+@RequestMapping("/api/analytics")
+public class AnalyticsApiController {
 
-    private final AnalysisService analysisService;
+    private final AnalyticsService analyticsService;
     private final ResultService resultService;
 
-    public AnalysisApiController(AnalysisService analysisService, ResultService resultService) {
-        this.analysisService = analysisService;
+    public AnalyticsApiController(AnalyticsService analyticsService, ResultService resultService) {
+        this.analyticsService = analyticsService;
         this.resultService = resultService;
     }
 
@@ -35,6 +37,11 @@ public class AnalysisApiController {
     @GetMapping("/least-intense-point")
     public Pair<RawLocation, Long> getLeastIntensePoint() {
         return this.resultService.getLeastIntensePoint();
+    }
+
+    @GetMapping("/location")
+    public Location getLocation(HttpServletRequest request) {
+        return this.analyticsService.getLocation(request);
     }
 
 }

@@ -1,5 +1,8 @@
-package org.example.team6wbs.analysis;
+package org.example.team6wbs.analytics;
 
+import jakarta.persistence.MappedSuperclass;
+
+@MappedSuperclass
 public class RawLocation {
 
     private double latitude;

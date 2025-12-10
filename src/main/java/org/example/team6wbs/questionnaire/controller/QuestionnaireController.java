@@ -1,6 +1,11 @@
 package org.example.team6wbs.questionnaire.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.example.team6wbs.analytics.Complexity;
+import org.example.team6wbs.analytics.entity.Result;
+import org.example.team6wbs.analytics.service.AnalyticsService;
+import org.example.team6wbs.analytics.service.ResultService;
 import org.example.team6wbs.complexity.record.CaseSeverityThresholds;
 import org.example.team6wbs.complexity.record.ReferralDecisionResult;
 import org.example.team6wbs.complexity.record.ReferralLevel;
@@ -43,18 +48,24 @@ public class QuestionnaireController {
     private final PatientCasePdfService patientCasePdfService;
     private final LoginRepository loginRepository;
     private final QuestionnaireSessionRepository questionnaireSessionRepository;
+    private final ResultService resultService;
+    private final AnalyticsService analyticsService;
     private static final Logger log = LoggerFactory.getLogger(QuestionnaireController.class);
 
     public QuestionnaireController(QuestionnaireService questionnaireService,
                                    SeverityScoringService severityScoringService,
                                    PatientCasePdfService patientCasePdfService,
                                    LoginRepository loginRepository,
-                                   QuestionnaireSessionRepository questionnaireSessionRepository) {
+                                   QuestionnaireSessionRepository questionnaireSessionRepository,
+                                   ResultService resultService,
+                                   AnalyticsService analyticsService) {
         this.questionnaireService = questionnaireService;
         this.severityScoringService = severityScoringService;
         this.patientCasePdfService = patientCasePdfService;
         this.loginRepository = loginRepository;
         this.questionnaireSessionRepository = questionnaireSessionRepository;
+        this.resultService = resultService;
+        this.analyticsService = analyticsService;
     }
 
     @GetMapping("/start")
@@ -239,7 +250,9 @@ public class QuestionnaireController {
     }
 
     @GetMapping("/complete")
-    public String completeQuestionnaire(HttpSession session, @RequestParam("sessionId") Long sessionId,
+    public String completeQuestionnaire(HttpServletRequest request,
+                                        HttpSession session,
+                                        @RequestParam("sessionId") Long sessionId,
                                         Model model) {
         // Require login to access questionnaire
         if (session.getAttribute("loggedInUser") == null) {
@@ -333,6 +346,14 @@ public class QuestionnaireController {
             model.addAttribute("results", results);
             model.addAttribute("result", result);
             model.addAttribute("sessionId", sessionId);
+
+            // Analytics
+            Result analyticResult = new Result(
+                    1L,
+                    (result.referralLevel() == ReferralLevel.REFERRAL || result.referralLevel() == ReferralLevel.URGENT_REFERRAL ? Complexity.COMPLEX : Complexity.NON_COMPLEX),
+                    this.analyticsService.getLocation(request)
+            );
+            this.resultService.save(analyticResult);
 
             return "viewResults";
         } catch (Exception e) {
