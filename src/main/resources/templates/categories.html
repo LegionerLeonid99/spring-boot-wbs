@@ -3,7 +3,9 @@
 <head>
   <th:block th:insert="~{fragments/head :: commonHead('Categories')}"></th:block>
   <link rel="stylesheet" href="/categories.css">
+
 </head>
+
 <body>
 <header th:replace="~{fragments/head :: navbar(currentPage='categories')}"></header>
 
@@ -16,18 +18,23 @@
     <a th:href="${urlPrefix != null ? (urlPrefix + '/statement?category=Antibody Identification&sessionId=' + sessionId) : ('/statement?category=Antibody Identification&sessionId=' + sessionId)}" class="category-btn">
       Antibody Identification
     </a>
+
     <a th:href="${urlPrefix != null ? (urlPrefix + '/statement?category=ABO&sessionId=' + sessionId) : ('/statement?category=ABO&sessionId=' + sessionId)}" class="category-btn">
       ABO
     </a>
+
     <a th:href="${urlPrefix != null ? (urlPrefix + '/statement?category=Rh&sessionId=' + sessionId) : ('/statement?category=Rh&sessionId=' + sessionId)}" class="category-btn">
       Rh
     </a>
+
     <a th:href="${urlPrefix != null ? (urlPrefix + '/statement?category=Crossmatch&sessionId=' + sessionId) : ('/statement?category=Crossmatch&sessionId=' + sessionId)}" class="category-btn">
       Crossmatch
     </a>
+
     <a th:href="${urlPrefix != null ? (urlPrefix + '/statement?category=Autoantibody Identification&sessionId=' + sessionId) : ('/statement?category=Autoantibody Identification&sessionId=' + sessionId)}" class="category-btn">
       Autoantibody Identification
     </a>
+
   </div>
 </main>
 

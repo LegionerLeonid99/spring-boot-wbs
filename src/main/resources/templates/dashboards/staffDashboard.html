@@ -111,7 +111,6 @@
 <body>
     <header th:replace="~{fragments/head :: navbar(currentPage='staffDashboard')}"></header>
 
-    <main style="flex: 1 0 auto;">
     <div class="dashboard-header">
         <div class="container">
             <h1><i class="bi bi-heart-pulse-fill"></i> Staff Dashboard</h1>
@@ -155,7 +154,7 @@
 
             <div class="dashboard-card">
                 <a th:href="@{/questionnaire/start}" class="card-link">
-                    <i class="bi bi-book-medical card-icon"></i>
+                    <i class="bi bi-book card-icon"></i>
                     <div class="card-title">Educational Cases</div>
                     <div class="card-description">
                         Explore educational resources and training cases to enhance your transfusion medicine knowledge.
@@ -203,9 +202,9 @@
                                 <tr th:each="userSession : ${userSessions}">
                                     <td th:text="'SESSION-' + ${userSession.id}">SESSION-1</td>
                                     <td>
-                                                    <span th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'PATIENT_CASE'}"
+                                                    <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE}"
                                                           class="badge bg-primary">Patient Case</span>
-                                        <span th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL'}"
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL}"
                                               class="badge bg-info">Educational</span>
                                     </td>
                                     <td>
@@ -218,71 +217,93 @@
                                     <td th:text="${#temporals.format(userSession.createdAt, 'yyyy-MM-dd HH:mm')}">2024-01-01 12:00</td>
                                     <td>
                                         <!-- For educational quiz mode - show In Progress if no quiz result exists, Completed if result exists -->
-                                        <span th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode == 'quiz' and (sessionHasQuizResult == null or !sessionHasQuizResult.get(userSession.id))}"
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and (sessionHasQuizResult == null or !sessionHasQuizResult.get(userSession.id))}"
                                               class="badge bg-warning">In Progress</span>
-                                        <span th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode == 'quiz' and sessionHasQuizResult != null and sessionHasQuizResult.get(userSession.id)}"
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and sessionHasQuizResult != null and sessionHasQuizResult.get(userSession.id)}"
                                               class="badge bg-success">Completed</span>
-                                        <!-- For educational sessions with mode generate or null - always show Completed -->
-                                        <span th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and (userSession.educationMode == 'generate' or userSession.educationMode == null)}"
+                                        <!-- For educational sessions with mode generate - always show Completed -->
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'generate'}"
                                               class="badge bg-success">Completed</span>
+                                        <!-- For educational sessions with mode null - show In Progress -->
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == null}"
+                                              class="badge bg-warning">In Progress</span>
                                         <!-- For other educational modes (like test) - show based on isCompleted -->
-                                        <span th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and userSession.isCompleted}"
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and userSession.isCompleted}"
                                               class="badge bg-success">Completed</span>
-                                        <span th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and !userSession.isCompleted}"
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and !userSession.isCompleted}"
                                               class="badge bg-warning">In Progress</span>
                                         <!-- For patient case sessions -->
-                                        <span th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'PATIENT_CASE' and userSession.isCompleted}"
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE and userSession.isCompleted}"
                                               class="badge bg-success">Completed</span>
-                                        <span th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'PATIENT_CASE' and !userSession.isCompleted}"
+                                        <span th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE and !userSession.isCompleted}"
                                               class="badge bg-warning">In Progress</span>
                                     </td>
                                     <td>
                                         <!-- For educational generate mode, always show View action -->
-                                        <a th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode == 'generate' and userSession.educationScenarioId != null}"
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'generate' and userSession.educationScenarioId != null}"
                                            th:href="@{/questionnaire/education/generate(sessionId=${userSession.id}, category=${userSession.educationCategory != null ? userSession.educationCategory : 'ABO'}, scenarioId=${userSession.educationScenarioId})}"
                                            class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-eye"></i> View
                                         </a>
-                                        <a th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode == 'generate' and userSession.educationScenarioId == null}"
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'generate' and userSession.educationScenarioId == null}"
                                            th:href="@{/questionnaire/education/generate(sessionId=${userSession.id}, category=${userSession.educationCategory != null ? userSession.educationCategory : 'ABO'})}"
                                            class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-eye"></i> View
                                         </a>
-                                        <!-- For educational quiz mode, only show View action if quiz result exists -->
-                                        <a th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode == 'quiz' and userSession.educationScenarioId != null and sessionHasQuizResult != null and sessionHasQuizResult.get(userSession.id)}"
+                                        <!-- For educational quiz mode: Continue for in-progress, View Result for completed -->
+                                        <!-- Continue button for in-progress quiz (no quiz result exists) -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and (sessionHasQuizResult == null or !sessionHasQuizResult.get(userSession.id)) and userSession.currentProgressUrl != null}"
+                                           th:href="${userSession.currentProgressUrl}"
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-play-circle"></i> Continue
+                                        </a>
+                                        <!-- Fallback Continue button if currentProgressUrl is not set - redirect to categories page -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and (sessionHasQuizResult == null or !sessionHasQuizResult.get(userSession.id)) and userSession.currentProgressUrl == null}"
+                                           th:href="@{/questionnaire/education/categories(sessionId=${userSession.id}, mode='quiz')}"
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-play-circle"></i> Continue
+                                        </a>
+                                        <!-- View Result button for completed quiz (quiz result exists) -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and sessionHasQuizResult != null and sessionHasQuizResult.get(userSession.id) and userSession.educationScenarioId != null}"
                                            th:href="@{/questionnaire/education/quiz(sessionId=${userSession.id}, category=${userSession.educationCategory != null ? userSession.educationCategory : 'ABO'}, scenarioId=${userSession.educationScenarioId})}"
                                            class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-eye"></i> View
+                                            <i class="bi bi-eye"></i> View Result
                                         </a>
-                                        <a th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode == 'quiz' and userSession.educationScenarioId == null and sessionHasQuizResult != null and sessionHasQuizResult.get(userSession.id)}"
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == 'quiz' and sessionHasQuizResult != null and sessionHasQuizResult.get(userSession.id) and userSession.educationScenarioId == null}"
                                            th:href="@{/questionnaire/education/quiz(sessionId=${userSession.id}, category=${userSession.educationCategory != null ? userSession.educationCategory : 'ABO'})}"
                                            class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-eye"></i> View
+                                            <i class="bi bi-eye"></i> View Result
                                         </a>
-                                        <!-- For educational sessions with no mode (null), always show View action -->
-                                        <a th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode == null}"
-                                           th:href="@{/questionnaire/education/categories(sessionId=${userSession.id})}"
-                                           class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-eye"></i> View
+                                        <!-- For educational sessions with no mode (null), show Continue action -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == null and userSession.currentProgressUrl != null}"
+                                           th:href="${userSession.currentProgressUrl}"
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-play-circle"></i> Continue
+                                        </a>
+                                        <!-- Fallback Continue button if currentProgressUrl is not set - redirect to options page -->
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode == null and userSession.currentProgressUrl == null}"
+                                           th:href="@{/questionnaire/education/options(sessionId=${userSession.id})}"
+                                           class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-play-circle"></i> Continue
                                         </a>
                                         <!-- For educational test mode or other modes -->
-                                        <a th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and userSession.isCompleted}"
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and userSession.isCompleted}"
                                            th:href="@{/questionnaire/viewResults(sessionId=${userSession.id})}"
                                            class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-eye"></i> View Results
                                         </a>
-                                        <a th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'EDUCATIONAL' and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and !userSession.isCompleted}"
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).EDUCATIONAL and userSession.educationMode != null and userSession.educationMode != 'quiz' and userSession.educationMode != 'generate' and !userSession.isCompleted}"
                                            th:href="@{/questionnaire/resume(sessionId=${userSession.id})}"
                                            class="btn btn-sm btn-outline-success">
                                             <i class="bi bi-play-circle"></i> Resume
                                         </a>
                                         <!-- For patient case sessions -->
-                                        <a th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'PATIENT_CASE' and userSession.isCompleted}"
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE and userSession.isCompleted}"
                                            th:href="@{/questionnaire/viewResults(sessionId=${userSession.id})}"
                                            class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-eye"></i> View Results
                                         </a>
-                                        <a th:if="${userSession.sessionType != null and userSession.sessionType.name() == 'PATIENT_CASE' and !userSession.isCompleted}"
+                                        <a th:if="${userSession.sessionType == T(org.example.team6wbs.questionnaire.entity.Session.SessionType).PATIENT_CASE and !userSession.isCompleted}"
                                            th:href="@{/questionnaire/resume(sessionId=${userSession.id})}"
                                            class="btn btn-sm btn-outline-success">
                                             <i class="bi bi-play-circle"></i> Resume
@@ -304,7 +325,6 @@
             </div>
         </div>
     </div>
-    </main>
 
     <footer th:replace="~{fragments/footer :: footer}"></footer>
 

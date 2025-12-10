@@ -26,10 +26,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Controller
 @RequestMapping("/questionnaire/education")
 public class EducationController {
+
+    private static final Logger log = LoggerFactory.getLogger(EducationController.class);
 
     private final QuestionAdminService questionAdminService;
     private final AiService aiService;
@@ -61,6 +65,30 @@ public class EducationController {
             return "redirect:/login";
         }
 
+        log.debug("=== Options Endpoint ===");
+        log.debug("SessionId: {}", sessionId);
+
+        // Store the current progress URL for resuming (when mode is null, user hasn't selected a mode yet)
+        try {
+            org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
+            String previousUrl = questionnaireSession.getCurrentProgressUrl();
+            log.debug("Previous progress URL: {}", previousUrl);
+
+            // Only set options URL if no more specific URL is already set (e.g., don't overwrite categories/scenarios/quiz URLs)
+            if (previousUrl == null || (!previousUrl.contains("/categories") && !previousUrl.contains("/scenarios") && !previousUrl.contains("/quiz"))) {
+                String progressUrl = "/questionnaire/education/options?sessionId=" + sessionId;
+                questionnaireSession.setCurrentProgressUrl(progressUrl);
+                questionnaireService.updateSession(questionnaireSession);
+                log.info("Saved options progress URL for session {}: {} (overwrote: {})", sessionId, progressUrl, previousUrl);
+            } else {
+                log.debug("Skipping options URL update - more specific URL already exists: {}", previousUrl);
+            }
+        } catch (Exception e) {
+            log.error("Error saving options progress URL for sessionId: {}", sessionId, e);
+        }
+
+        log.debug("=== End Options Endpoint ===");
+
         model.addAttribute("sessionId", sessionId);
         return "questionnaire/education/options";
     }
@@ -74,12 +102,35 @@ public class EducationController {
             return "redirect:/login";
         }
 
+        log.debug("=== Categories Endpoint ===");
+        log.debug("SessionId: {}, Mode: {}", sessionId, mode);
+
         // Store the education mode in the session entity
         if (mode != null && (mode.equals("generate") || mode.equals("quiz") || mode.equals("test"))) {
             org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
             questionnaireSession.setEducationMode(mode);
+
+            // Store the current progress URL for resuming (for quiz mode)
+            // Only update if no more specific URL is already set (e.g., don't overwrite scenarios/quiz URLs)
+            if (mode.equals("quiz")) {
+                String currentUrl = questionnaireSession.getCurrentProgressUrl();
+                log.debug("Current progress URL before update: {}", currentUrl);
+
+                // Only set categories URL if we don't already have a scenarios or quiz URL
+                if (currentUrl == null || (!currentUrl.contains("/scenarios") && !currentUrl.contains("/quiz"))) {
+                    String progressUrl = "/questionnaire/education/categories?sessionId=" + sessionId + "&mode=" + mode;
+                    questionnaireSession.setCurrentProgressUrl(progressUrl);
+                    log.info("Saved categories progress URL for session {}: {}", sessionId, progressUrl);
+                } else {
+                    log.debug("Skipping categories URL update - more specific URL already exists: {}", currentUrl);
+                }
+            }
+
             questionnaireService.updateSession(questionnaireSession);
+            log.debug("Session updated. Final progress URL: {}", questionnaireSession.getCurrentProgressUrl());
         }
+
+        log.debug("=== End Categories Endpoint ===");
 
         model.addAttribute("sessionId", sessionId);
         model.addAttribute("categories", QuestionCategory.values());
@@ -97,14 +148,53 @@ public class EducationController {
             return "redirect:/login";
         }
 
+        log.debug("=== Scenarios Endpoint ===");
+        log.debug("SessionId: {}, Category: {}, Mode: {}", sessionId, category, mode);
+
         try {
+            // Store category and current progress URL for resuming (for quiz mode)
+            // ALWAYS save the scenarios URL when mode is quiz (overwrite any previous URL)
+            String modeTrimmed = mode != null ? mode.trim() : null;
+            boolean isQuizMode = "quiz".equals(modeTrimmed);
+
+            log.debug("Mode check - Original: '{}', Trimmed: '{}', IsQuizMode: {}", mode, modeTrimmed, isQuizMode);
+
+            if (isQuizMode) {
+                org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
+                String previousUrl = questionnaireSession.getCurrentProgressUrl();
+                log.debug("Previous progress URL: {}", previousUrl);
+
+                questionnaireSession.setEducationCategory(category);
+                String progressUrl = "/questionnaire/education/scenarios?sessionId=" + sessionId + "&category=" + category + "&mode=" + modeTrimmed;
+                questionnaireSession.setCurrentProgressUrl(progressUrl);
+
+                // Force update - make sure it's persisted
+                questionnaireService.updateSession(questionnaireSession);
+
+                // Verify it was saved
+                org.example.team6wbs.questionnaire.entity.Session verifySession = questionnaireService.getSession(sessionId);
+                String savedUrl = verifySession.getCurrentProgressUrl();
+
+                log.info("Saved scenarios progress URL for session {}: {} (overwrote: {})", sessionId, progressUrl, previousUrl);
+                log.info("Verification - Saved URL in DB: {}", savedUrl);
+
+                if (!progressUrl.equals(savedUrl)) {
+                    log.error("ERROR: URL was not saved correctly! Expected: {}, Got: {}", progressUrl, savedUrl);
+                }
+            } else {
+                log.debug("Mode is not 'quiz' (mode: '{}'), skipping progress URL update", modeTrimmed);
+            }
+
             List<ScenarioDto> scenarios = scenarioAdminService.getPublishedScenariosByCategory(category);
             model.addAttribute("sessionId", sessionId);
             model.addAttribute("category", category);
             model.addAttribute("mode", mode);
             model.addAttribute("scenarios", scenarios);
+
+            log.debug("=== End Scenarios Endpoint ===");
             return "questionnaire/education/scenarios";
         } catch (Exception e) {
+            log.error("Error in scenarios endpoint for sessionId: {}, category: {}, mode: {}", sessionId, category, mode, e);
             model.addAttribute("error", "Error loading scenarios: " + e.getMessage());
             model.addAttribute("sessionId", sessionId);
             return "questionnaire/education/categories";
@@ -300,13 +390,30 @@ public class EducationController {
         }
 
         try {
+            log.debug("=== Quiz Endpoint ===");
+            log.debug("SessionId: {}, Category: {}, ScenarioId: {}", sessionId, category, scenarioId);
+
             // Store category and scenarioId in the session entity
             org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
+            String previousUrl = questionnaireSession.getCurrentProgressUrl();
+            log.debug("Previous progress URL: {}", previousUrl);
+
             questionnaireSession.setEducationCategory(category);
             if (scenarioId != null) {
                 questionnaireSession.setEducationScenarioId(scenarioId);
             }
+
+            // Store the current progress URL for resuming the quiz
+            // ALWAYS save the quiz URL (overwrite any previous URL)
+            String progressUrl = "/questionnaire/education/quiz?sessionId=" + sessionId + "&category=" + category;
+            if (scenarioId != null) {
+                progressUrl += "&scenarioId=" + scenarioId;
+            }
+            questionnaireSession.setCurrentProgressUrl(progressUrl);
             questionnaireService.updateSession(questionnaireSession);
+
+            log.info("Saved quiz progress URL for session {}: {} (overwrote: {})", sessionId, progressUrl, previousUrl);
+            log.debug("Session updated. Final progress URL: {}", questionnaireSession.getCurrentProgressUrl());
 
             model.addAttribute("sessionId", sessionId);
             model.addAttribute("category", category);
@@ -423,8 +530,10 @@ public class EducationController {
                 model.addAttribute("hasQuizResult", false);
             }
 
+            log.debug("=== End Quiz Endpoint ===");
             return "questionnaire/education/quiz";
         } catch (Exception e) {
+            log.error("Error in quiz endpoint for sessionId: {}, category: {}, scenarioId: {}", sessionId, category, scenarioId, e);
             model.addAttribute("error", "Error generating quiz: " + e.getMessage());
             model.addAttribute("sessionId", sessionId);
             return "questionnaire/education/categories";

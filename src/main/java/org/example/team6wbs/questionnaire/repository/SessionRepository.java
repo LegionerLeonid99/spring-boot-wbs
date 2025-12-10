@@ -63,6 +63,11 @@ public class SessionRepository {
             session.setEducationScenarioId(educationScenarioId);
         }
 
+        String currentProgressUrl = rs.getString("current_progress_url");
+        if (!rs.wasNull() && currentProgressUrl != null) {
+            session.setCurrentProgressUrl(currentProgressUrl);
+        }
+
         return session;
     };
 
@@ -79,7 +84,7 @@ public class SessionRepository {
     }
 
     private Session insert(Session session) {
-        String sql = "INSERT INTO sessions (session_type, user_id, created_at, updated_at, is_completed, initial_weight, education_mode, education_category, education_scenario_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO sessions (session_type, user_id, created_at, updated_at, is_completed, initial_weight, education_mode, education_category, education_scenario_id, current_progress_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
 
         LocalDateTime now = LocalDateTime.now();
@@ -117,6 +122,11 @@ public class SessionRepository {
             } else {
                 ps.setNull(9, java.sql.Types.BIGINT);
             }
+            if (session.getCurrentProgressUrl() != null) {
+                ps.setString(10, session.getCurrentProgressUrl());
+            } else {
+                ps.setNull(10, java.sql.Types.VARCHAR);
+            }
             return ps;
         }, keyHolder);
 
@@ -125,7 +135,7 @@ public class SessionRepository {
     }
 
     private Session update(Session session) {
-        String sql = "UPDATE sessions SET session_type = ?, updated_at = ?, is_completed = ?, initial_weight = ?, education_mode = ?, education_category = ?, education_scenario_id = ? WHERE id = ?";
+        String sql = "UPDATE sessions SET session_type = ?, updated_at = ?, is_completed = ?, initial_weight = ?, education_mode = ?, education_category = ?, education_scenario_id = ?, current_progress_url = ? WHERE id = ?";
         LocalDateTime now = LocalDateTime.now();
         session.setUpdatedAt(now);
 
@@ -154,25 +164,30 @@ public class SessionRepository {
             } else {
                 ps.setNull(7, java.sql.Types.BIGINT);
             }
-            ps.setLong(8, session.getId());
+            if (session.getCurrentProgressUrl() != null) {
+                ps.setString(8, session.getCurrentProgressUrl());
+            } else {
+                ps.setNull(8, java.sql.Types.VARCHAR);
+            }
+            ps.setLong(9, session.getId());
             return ps;
         });
         return session;
     }
 
     public Optional<Session> findById(long id) {
-        String sql = "SELECT id, session_type, user_id, created_at, updated_at, is_completed, initial_weight, education_mode, education_category, education_scenario_id FROM sessions WHERE id = ?";
+        String sql = "SELECT id, session_type, user_id, created_at, updated_at, is_completed, initial_weight, education_mode, education_category, education_scenario_id, current_progress_url FROM sessions WHERE id = ?";
         List<Session> sessions = jdbcTemplate.query(sql, sessionRowMapper, id);
         return sessions.isEmpty() ? Optional.empty() : Optional.of(sessions.get(0));
     }
 
     public List<Session> findAll() {
-        String sql = "SELECT id, session_type, user_id, created_at, updated_at, is_completed, initial_weight, education_mode, education_category, education_scenario_id FROM sessions";
+        String sql = "SELECT id, session_type, user_id, created_at, updated_at, is_completed, initial_weight, education_mode, education_category, education_scenario_id, current_progress_url FROM sessions";
         return jdbcTemplate.query(sql, sessionRowMapper);
     }
 
     public List<Session> findByUserId(Long userId) {
-        String sql = "SELECT id, session_type, user_id, created_at, updated_at, is_completed, initial_weight, education_mode, education_category, education_scenario_id FROM sessions WHERE user_id = ? ORDER BY created_at DESC";
+        String sql = "SELECT id, session_type, user_id, created_at, updated_at, is_completed, initial_weight, education_mode, education_category, education_scenario_id, current_progress_url FROM sessions WHERE user_id = ? ORDER BY created_at DESC";
         return jdbcTemplate.query(sql, sessionRowMapper, userId);
     }
 
