@@ -6,6 +6,7 @@ public class QuizFeedbackRequest {
     private Long sessionId;
     private String category;
     private String scenario;
+    private Long scenarioId; // For admin scenarios
     private List<QuestionAnswerData> questions;
     private String userResult;
     private String userExplanation;
@@ -59,6 +60,14 @@ public class QuizFeedbackRequest {
 
     public void setUserExplanation(String userExplanation) {
         this.userExplanation = userExplanation;
+    }
+
+    public Long getScenarioId() {
+        return scenarioId;
+    }
+
+    public void setScenarioId(Long scenarioId) {
+        this.scenarioId = scenarioId;
     }
 
     public static class QuestionAnswerData {

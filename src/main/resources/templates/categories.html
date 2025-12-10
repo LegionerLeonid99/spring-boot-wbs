@@ -1,15 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>Categories</title>
+  <th:block th:insert="~{fragments/head :: commonHead('Categories')}"></th:block>
   <link rel="stylesheet" href="/categories.css">
 
 </head>
 
 <body>
+<header th:replace="~{fragments/head :: navbar(currentPage='categories')}"></header>
 
-  <h1>Select Category</h1>
+<main class="container py-4">
+  <div class="page-header" style="background: linear-gradient(135deg, #B11218 0%, #E1071F 50%, #B80010 100%); color: white; padding: 2rem; border-radius: 15px; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);">
+    <h1 class="mb-0"><i class="bi bi-collection me-2"></i>Select Category</h1>
+  </div>
 
   <div class="categories-container">
     <a th:href="${urlPrefix != null ? (urlPrefix + '/statement?category=Antibody Identification&sessionId=' + sessionId) : ('/statement?category=Antibody Identification&sessionId=' + sessionId)}" class="category-btn">
@@ -33,5 +36,8 @@
     </a>
 
   </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
 </body>
 </html>

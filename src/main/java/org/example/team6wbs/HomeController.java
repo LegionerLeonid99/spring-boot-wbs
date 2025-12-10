@@ -10,4 +10,9 @@ public class HomeController {
     public String homepage() {
         return "homepage";
     }
+
+    @GetMapping("/homepage")
+    public String homepageAlias() {
+        return "homepage";
+    }
 }

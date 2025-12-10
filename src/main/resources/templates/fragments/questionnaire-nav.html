@@ -20,7 +20,7 @@
         <div class="side-nav-body">
             <ul class="side-nav-list">
                 <li>
-                    <a th:href="@{/homepage}" class="side-nav-link" onclick="closeSideNav()">
+                    <a th:href="@{/staffDashboard}" class="side-nav-link" onclick="closeSideNav()">
                         <i class="bi bi-house"></i> Home
                     </a>
                 </li>
@@ -34,11 +34,11 @@
                         <i class="bi bi-file-text"></i> Patient Form
                     </a>
                 </li>
-<!--                <li>-->
-<!--                    <a th:href="@{/admin/questions}" class="side-nav-link" onclick="closeSideNav()">-->
-<!--                        <i class="bi bi-gear"></i> Questionnaire Setup-->
-<!--                    </a>-->
-<!--                </li>-->
+                <!--                <li>-->
+                <!--                    <a th:href="@{/admin/questions}" class="side-nav-link" onclick="closeSideNav()">-->
+                <!--                        <i class="bi bi-gear"></i> Questionnaire Setup-->
+                <!--                    </a>-->
+                <!--                </li>-->
                 <li class="side-nav-divider"></li>
                 <li>
                     <a th:href="@{/categories}" class="side-nav-link" onclick="closeSideNav()">
@@ -77,7 +77,7 @@
             left: -300px;
             width: 300px;
             height: 100%;
-            background-color: #00539F;
+            background-color: #B11218;
             z-index: 1050;
             transition: left 0.3s ease;
             box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
@@ -129,8 +129,8 @@
         }
 
         .side-nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-            border-left-color: white;
+            background-color: rgba(255, 255, 255, 0.15);
+            border-left-color: #E1071F;
             color: white;
         }
 

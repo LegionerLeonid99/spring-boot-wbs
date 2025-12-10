@@ -1,6 +1,7 @@
 package org.example.team6wbs.questionnaire.entity;
 
 import jakarta.persistence.*;
+import org.example.team6wbs.login.entity.User;
 import java.time.LocalDateTime;
 
 @Entity
@@ -15,6 +16,10 @@ public class Session {
     @Column(name = "session_type", nullable = false, length = 50)
     private SessionType sessionType;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -26,6 +31,18 @@ public class Session {
 
     @Column(name = "initial_weight")
     private Long initialWeight;
+
+    @Column(name = "education_mode", length = 20)
+    private String educationMode; // 'generate', 'quiz', or 'test' - only for EDUCATIONAL sessions
+
+    @Column(name = "education_category", length = 50)
+    private String educationCategory; // Category for educational sessions (ABO, Rh, etc.)
+
+    @Column(name = "education_scenario_id")
+    private Long educationScenarioId; // Scenario ID for educational sessions (if admin scenario selected)
+
+    @Column(name = "current_progress_url", length = 500)
+    private String currentProgressUrl; // URL to continue/resume the session (e.g., quiz page URL)
 
     public enum SessionType {
         PATIENT_CASE,
@@ -72,4 +89,24 @@ public class Session {
     public Long getInitialWeight() { return initialWeight; }
 
     public void setInitialWeight(Long initialWeight) { this.initialWeight = initialWeight; }
+
+    public User getUser() { return user; }
+
+    public void setUser(User user) { this.user = user; }
+
+    public String getEducationMode() { return educationMode; }
+
+    public void setEducationMode(String educationMode) { this.educationMode = educationMode; }
+
+    public String getEducationCategory() { return educationCategory; }
+
+    public void setEducationCategory(String educationCategory) { this.educationCategory = educationCategory; }
+
+    public Long getEducationScenarioId() { return educationScenarioId; }
+
+    public void setEducationScenarioId(Long educationScenarioId) { this.educationScenarioId = educationScenarioId; }
+
+    public String getCurrentProgressUrl() { return currentProgressUrl; }
+
+    public void setCurrentProgressUrl(String currentProgressUrl) { this.currentProgressUrl = currentProgressUrl; }
 }

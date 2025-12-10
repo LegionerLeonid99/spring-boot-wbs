@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: commonHead('Accounts')}"></head>
+<link rel="stylesheet" href="/register.css">
+<body>
+
+<header th:replace="~{fragments/head :: navbar(currentPage='accounts')}"></header>
+
+<main class="container py-4" style="flex: 1 0 auto;">
+  <div class="formcontainer">
+    <form action="/accounts/edit" method="post">
+        <h2>Edit An Account</h2>
+
+        <div class="mb-3">
+            <label for="userSelect" class="form-label">Select User</label><br>
+            <select id="userSelect" name="id" required class="form-select">
+                <option value="">-- Choose User --</option>
+                <option th:each="user : ${logins}"
+                        th:value="${user.id}"
+                        th:text="${user.username}">
+                </option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="username" class="form-label">New Username</label><br>
+            <input id="username" type="text" name="username" required class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">New Password</label><br>
+            <input id="password" type="password" name="password" required class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label for="role" class="form-label">Role</label>
+            <select id="role" name="role" required class="form-select">
+                <option value="STAFF">Staff</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+</body>
+</html>

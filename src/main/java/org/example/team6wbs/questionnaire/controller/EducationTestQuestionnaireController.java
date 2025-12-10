@@ -1,5 +1,6 @@
 package org.example.team6wbs.questionnaire.controller;
 
+import jakarta.servlet.http.HttpSession;
 import org.example.team6wbs.complexity.record.CaseSeverityThresholds;
 import org.example.team6wbs.complexity.record.ReferralDecisionResult;
 import org.example.team6wbs.complexity.record.ReferralLevel;
@@ -12,6 +13,8 @@ import org.example.team6wbs.questionnaire.repository.QuestionnaireSessionReposit
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.example.team6wbs.questionnaire.service.QuestionnaireSessionService;
 import org.example.team6wbs.viewQuestionnaireResults.QuestionnaireResults;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -44,14 +47,19 @@ public class EducationTestQuestionnaireController {
     }
 
     @GetMapping("/question")
-    public String showQuestion(@RequestParam("sessionId") Long sessionId,
+    public String showQuestion(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                @RequestParam(value = "category", required = false) String category,
                                Model model,
                                RedirectAttributes redirectAttributes) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         try {
             // Get session to retrieve initial weight
-            Session session = questionnaireService.getSession(sessionId);
-            Long initialWeight = session.getInitialWeight();
+            Session questionnaireSession = questionnaireService.getSession(sessionId);
+            Long initialWeight = questionnaireSession.getInitialWeight();
 
             QuestionDto question;
 
@@ -83,8 +91,13 @@ public class EducationTestQuestionnaireController {
     }
 
     @PostMapping("/previous")
-    public String goToPreviousQuestion(@RequestParam("sessionId") Long sessionId,
+    public String goToPreviousQuestion(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                        RedirectAttributes redirectAttributes) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         try{
             //Get the previous question with its saved answer BEFORE removing anything
             QuestionDto previousQuestion = questionnaireService.getPreviousQuestionForSession(sessionId);
@@ -110,11 +123,16 @@ public class EducationTestQuestionnaireController {
     }
 
     @PostMapping("/answer")
-    public String submitAnswer(@RequestParam("sessionId") Long sessionId,
+    public String submitAnswer(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                @RequestParam(value = "answerId", required = false) Long answerId,
                                @RequestParam("questionId") Long questionId,
                                @RequestParam(value = "category", required = false) String category,
                                RedirectAttributes redirectAttributes) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         if (answerId == null) {
             redirectAttributes.addFlashAttribute("error", "Please select an answer before proceeding.");
             redirectAttributes.addAttribute("sessionId", sessionId);
@@ -147,12 +165,17 @@ public class EducationTestQuestionnaireController {
     }
 
     @GetMapping("/viewResults")
-    public String viewResults(@RequestParam("sessionId") Long sessionId,
+    public String viewResults(HttpSession session, @RequestParam("sessionId") Long sessionId,
                               Model model) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+
         try {
             // Get session to retrieve initial weight
-            Session session = questionnaireService.getSession(sessionId);
-            Long initialWeight = session.getInitialWeight();
+            Session questionnaireSession = questionnaireService.getSession(sessionId);
+            Long initialWeight = questionnaireSession.getInitialWeight();
 
             List<SessionAnswer> sessionAnswers = questionnaireService.getSessionAnswers(sessionId);
 
@@ -198,34 +221,6 @@ public class EducationTestQuestionnaireController {
             // Build detailed summary with question texts and answer texts
             StringBuilder detailedSummary = new StringBuilder();
 
-            try {
-                String checkSql = "SELECT COUNT(*) FROM questionnaire_sessions WHERE session_id = ?";
-                Integer count = jdbc.queryForObject(checkSql, Integer.class, sessionId);
-
-                if (count == 0) {
-                    repository.saveResults(
-                            sessionId,
-                            "EDUCATIONAL",
-                            "EDU_CASE" + sessionId,
-                            result.referralLevel().toString(),
-                            result.guidance(),
-                            detailedSummary.toString()
-                    );
-                }
-            }
-            catch (Exception e) {
-                repository.saveResults(
-                        sessionId,
-                        "EDUCATIONAL",
-                        "EDU_CASE" + sessionId,
-                        result.referralLevel().toString(),
-                        result.guidance(),
-                        detailedSummary.toString()
-                );
-            }
-
-
-
             for (SessionAnswer sa : sessionAnswers) {
                 // Load full question and answer details for display
                 QuestionDto questionDto = questionnaireService.getQuestionById(sa.getQuestion().getId());
@@ -238,6 +233,21 @@ public class EducationTestQuestionnaireController {
                         .append(answer.getText())
                         .append("<br/><br/>");
             }
+
+            // Persist results (insert or update)
+            try {
+                repository.saveOrUpdateResults(
+                        sessionId,
+                        "EDUCATIONAL",
+                        "EDU_CASE" + sessionId,
+                        result.referralLevel().toString(),
+                        result.guidance(),
+                        detailedSummary.toString()
+                );
+            } catch (Exception e) {
+                log.error("Failed to save or update educational results for session {}: {}", sessionId, e.getMessage(), e);
+            }
+
 
             // Create results object with detailed information
             QuestionnaireResults results = new QuestionnaireResults(
@@ -259,4 +269,3 @@ public class EducationTestQuestionnaireController {
         }
     }
 }
-

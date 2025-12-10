@@ -13,8 +13,22 @@ public class Question {
     private QuestionType type; // Type of question (e.g., TEXT, MULTIPLE_CHOICE)
     private String options; // JSON string of options for MULTIPLE_CHOICE, CHECKBOX, RADIO_BUTTON
 
+    public Question(Long id, Long formId, String text, int orderIndex, boolean required, QuestionType type, String options) {
+        this.id = id;
+        this.formId = formId;
+        this.text = text;
+        this.orderIndex = orderIndex;
+        this.required = required;
+        this.type = type;
+        this.options = options;
+    }
+
+    public Long getFormId() {
+        return formId;
+    }
+
     public enum QuestionType {
-        TEXT, MULTIPLE_CHOICE, CHECKBOX, RADIO_BUTTON
+        TEXT, TEXTAREA, MULTIPLE_CHOICE, CHECKBOX, RADIO_BUTTON, RADIO, SELECT
     }
 
     // Getters
@@ -42,3 +56,4 @@ public class Question {
         return options;
     }
 }
+

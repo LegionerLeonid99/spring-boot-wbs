@@ -3,11 +3,25 @@
 <head>
     <th:block th:insert="~{fragments/head :: commonHead('Answer Form')}"></th:block>
     <link rel="stylesheet" th:href="@{/css/form.css}"/>
+    <style>
+        .form-container { max-width: 800px; margin: 0 auto; padding: 2rem; }
+        button[value="submit"] { background: linear-gradient(135deg, #dc3545 0%, #c82333 100%) !important; border: none; color: white; padding: 0.75rem 1.5rem; font-weight: 600; border-radius: 6px; }
+        button[value="submit"]:hover { background: linear-gradient(135deg, #c82333 0%, #a71d2a 100%) !important; }
+        button[value="draft"] { background: #6c757d !important; border: none; color: white; padding: 0.75rem 1.5rem; font-weight: 600; border-radius: 6px; margin-right: 0.5rem; }
+        button[value="draft"]:hover { background: #5a6268 !important; }
+    </style>
 </head>
 <body>
-<div th:replace="~{fragments/head :: navbar(currentPage='form')}"></div>
+<header th:replace="~{fragments/head :: navbar(currentPage='form')}"></header>
 
-<div class="form-container">
+<main style="flex: 1 0 auto;">
+  <div class="form-container">
+    <!-- Page Header -->
+    <div class="page-header" style="background: linear-gradient(135deg, #B11218 0%, #E1071F 50%, #B80010 100%); color: white; padding: 2rem; border-radius: 15px; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);">
+      <h1 class="mb-0"><i class="bi bi-clipboard-check me-2"></i>Patient Intake Form</h1>
+      <p class="mb-0 mt-2" style="opacity: 0.9;">Please answer all required questions</p>
+    </div>
+
     <!-- Error/Success Message Display -->
     <section th:if="${errorMessage}" class="alert alert-error" role="alert">
         <strong>Error:</strong> <span th:text="${errorMessage}">Error message</span>
@@ -27,10 +41,13 @@
         <div th:each="question, questionStat : ${form.questions}">
             <div th:replace="~{fragments/input-fragment :: inputField(${question}, ${formResponseRequest.answers[__${questionStat.index}__]}, ${questionStat.index})}"></div>
         </div>
-        <button type="submit" name="action" value="draft">Save Draft</button>
-        <button type="submit" name="action" value="submit">Submit</button>
+        <div class="mt-4">
+          <button type="submit" name="action" value="draft">Save Draft</button>
+          <button type="submit" name="action" value="submit">Submit</button>
+        </div>
     </form>
-</div>
+  </div>
+</main>
 <!-- Auto-save Script (in case of backend failure) -->
 <script>
     // Auto-save form data to localStorage to prevent data loss
@@ -141,6 +158,7 @@
 
     })();
 </script>
+</main>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 

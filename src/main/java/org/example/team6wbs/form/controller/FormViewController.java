@@ -30,18 +30,33 @@ import org.example.team6wbs.form.model.FormResponse;
 
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * Controller for handling form-related views and actions.
+ */
 @Controller
 public class FormViewController {
 
     private final FormService service;
     private final FormAnswerOptionRepository formAnswerOptionRepository;
 
-    // Constructor injection for required services
+    /**
+     * Constructor for injecting required services.
+     *
+     * @param service The form service for handling business logic.
+     * @param formAnswerOptionRepository Repository for form answer options.
+     */
     public FormViewController(FormService service, FormAnswerOptionRepository formAnswerOptionRepository) {
         this.service = service;
         this.formAnswerOptionRepository = formAnswerOptionRepository;
     }
 
+    /**
+     * Displays a form based on the given form ID.
+     *
+     * @param formId The ID of the form to display.
+     * @param model The model to pass data to the view.
+     * @return The name of the view to render.
+     */
     @GetMapping("/forms/{formId}")
     public String showForm(@PathVariable Long formId, Model model) {
         FormDto form = service.getForm(formId);
@@ -64,6 +79,14 @@ public class FormViewController {
         return "form/form-view";
     }
 
+    /**
+     * Displays a form for editing a draft response.
+     *
+     * @param formId The ID of the form to edit.
+     * @param draftId The ID of the draft response to edit.
+     * @param model The model to pass data to the view.
+     * @return The name of the view to render.
+     */
     @GetMapping("/forms/{formId}/edit")
     public String editDraft(@PathVariable Long formId,
                             @RequestParam("draftId") Long draftId,
@@ -187,7 +210,7 @@ public class FormViewController {
         if ("draft".equals(action)) {
             try {
                 String editingDraftIdParam = httpRequest.getParameter("editingDraftId");
-                Long usedDraftId = null;
+                Long usedDraftId;
 
                 // Check if an existing draft is being edited
                 if (editingDraftIdParam != null && !editingDraftIdParam.isEmpty()) {
@@ -264,7 +287,7 @@ public class FormViewController {
             redirectAttrs.addFlashAttribute("messageType", "success");
             // Pass initial computed weight (e.g., from form fields like blood type) to confirmation so it can be forwarded to the questionnaire
             redirectAttrs.addFlashAttribute("initialWeight", totalWeight.get());
-             return "redirect:/confirmation";
+            return "redirect:/confirmation";
         } catch (Exception e) {
             // Handle errors during submission
             FormDto form = service.getForm(formId);
@@ -277,13 +300,36 @@ public class FormViewController {
         }
     }
 
+    /**
+     * Redirects to the default form view.
+     *
+     * @return The redirect URL.
+     */
     @GetMapping("/forms")
     public String home() {
         return "redirect:/forms/{id}";
     }
 
+    /**
+     * Displays the confirmation page.
+     *
+     * @return The name of the confirmation view.
+     */
     @GetMapping("/confirmation")
     public String confirmation() {
         return "form/confirmation";
+    }
+
+    /**
+     * Displays the disclaimer page.
+     *
+     * @param initialWeight The initial weight to pass to the disclaimer.
+     * @param model The model to pass data to the view.
+     * @return The name of the disclaimer view.
+     */
+    @GetMapping("/disclaimer")
+    public String showDisclaimer(@RequestParam(required = false) Long initialWeight, Model model) {
+        model.addAttribute("initialWeight", initialWeight);
+        return "disclaimer";
     }
 }

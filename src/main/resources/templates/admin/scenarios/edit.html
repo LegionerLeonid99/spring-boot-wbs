@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{fragments/head :: commonHead('Edit Scenario - WBS')}"></th:block>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+            min-height: 100vh;
+        }
+        .admin-header {
+            background: linear-gradient(135deg, #B11218 0%, #E1071F 50%, #B80010 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        .admin-header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .admin-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid #e0e0e0;
+            margin-bottom: 2rem;
+        }
+        .admin-card .card-header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border-radius: 10px 10px 0 0;
+            padding: 1rem 1.5rem;
+            margin: -2rem -2rem 1.5rem -2rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #c82333 0%, #B11218 100%);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+            transform: translateY(-2px);
+        }
+        .question-block {
+            border: 2px solid #dee2e6;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: #f8f9fa;
+        }
+        .answer-feedback-block {
+            border: 1px solid #ced4da;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            background: white;
+        }
+        .remove-btn {
+            float: right;
+        }
+    </style>
+</head>
+<body>
+    <header th:replace="~{fragments/head :: navbar(currentPage='admin')}"></header>
+
+    <main style="flex: 1 0 auto;">
+    <div class="admin-header">
+        <div class="container">
+            <h1><i class="bi bi-pencil"></i> Edit Scenario</h1>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-10 offset-md-1">
+                <div class="d-flex justify-content-end mb-4">
+                    <a href="/admin/scenarios" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to List
+                    </a>
+                </div>
+
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle"></i> <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <form th:action="@{/admin/scenarios/{id}/edit(id=${scenario.id})}" method="post" id="scenarioForm" th:object="${scenario}">
+                    <input type="hidden" th:field="*{id}"/>
+
+                    <!-- Basic Scenario Information -->
+                    <div class="admin-card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-info-circle"></i> Basic Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Scenario Title <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="title" name="title"
+                                       th:value="${scenario.title}" required maxlength="500">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                                <select class="form-select" id="category" name="category" required onchange="filterQuestionsByCategory()">
+                                    <option value="">-- Select Category --</option>
+                                    <option th:each="cat : ${categories}"
+                                            th:value="${cat.name()}"
+                                            th:selected="${scenario.category == cat.name()}"
+                                            th:text="${cat.displayName}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="scenarioText" class="form-label">Scenario Text <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="scenarioText" name="scenarioText" rows="6" required
+                                          th:text="${scenario.scenarioText}"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="complexityResult" class="form-label">Complexity Result <span class="text-danger">*</span></label>
+                                <select class="form-select" id="complexityResult" name="complexityResult" required>
+                                    <option value="">-- Select Result --</option>
+                                    <option value="COMPLEX" th:selected="${scenario.complexityResult == 'COMPLEX'}">COMPLEX</option>
+                                    <option value="NON-COMPLEX" th:selected="${scenario.complexityResult == 'NON-COMPLEX'}">NON-COMPLEX</option>
+                                </select>
+                                <div class="form-text">The correct complexity assessment for this scenario</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="overallFeedback" class="form-label">Overall Feedback <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="overallFeedback" name="overallFeedback" rows="6" required
+                                          th:text="${scenario.overallFeedback}"></textarea>
+                                <div class="form-text">Explain why the result is COMPLEX or NON-COMPLEX. This feedback will be shown to staff.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="isPublished" name="isPublished" value="true"
+                                           th:checked="${scenario.isPublished}">
+                                    <label class="form-check-label" for="isPublished">
+                                        Published
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questions and Answers Section -->
+                    <div class="admin-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="bi bi-question-circle"></i> Questions & Answers</h5>
+                            <button type="button" class="btn btn-sm btn-primary" onclick="addQuestionBlock()">
+                                <i class="bi bi-plus-circle"></i> Add Question
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="questionsContainer">
+                                <!-- Load existing questions -->
+                                <div th:each="scenarioQuestion, iterStat : ${scenario.questions}"
+                                     th:id="'questionBlock' + ${iterStat.index + 1}"
+                                     class="question-block">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h6 class="mb-0">Question <span th:text="${iterStat.index + 1}"></span></h6>
+                                        <button type="button" class="btn btn-sm btn-danger remove-btn"
+                                                th:onclick="'removeQuestionBlock(' + ${iterStat.index + 1} + ')'">
+                                            <i class="bi bi-trash"></i> Remove
+                                        </button>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Select Question</label>
+                                        <select class="form-select question-select" name="questionIds" required
+                                                th:onchange="'loadQuestionAnswers(this, ' + ${iterStat.index + 1} + ')'">
+                                            <option value="">-- Select Question --</option>
+                                            <option th:each="q : ${allQuestions}"
+                                                    th:value="${q.id}"
+                                                    th:selected="${scenarioQuestion.questionId == q.id}"
+                                                    th:text="${q.text}">
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div th:id="'answersContainer' + ${iterStat.index + 1}">
+                                        <!-- Answers will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="/admin/scenarios" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Update Scenario
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const allQuestions = /*[[${allQuestions}]]*/ [];
+        const existingScenario = /*[[${scenario}]]*/ {};
+        // Initialize counter to be higher than existing questions to avoid ID conflicts
+        const existingQuestionCount = /*[[${scenario.questions != null ? scenario.questions.size() : 0}]]*/ 0;
+        let questionCounter = existingQuestionCount;
+
+        // Get filtered questions based on selected category
+        function getFilteredQuestions() {
+            const categorySelect = document.getElementById('category');
+            const selectedCategory = categorySelect ? categorySelect.value : '';
+
+            if (!selectedCategory) {
+                return []; // Return empty array if no category selected
+            }
+
+            // Filter questions by category (category field in QuestionDto matches enum name)
+            return allQuestions.filter(q => q.category === selectedCategory);
+        }
+
+        // Filter questions by category and update all question dropdowns
+        function filterQuestionsByCategory() {
+            const filteredQuestions = getFilteredQuestions();
+            const categorySelect = document.getElementById('category');
+            const selectedCategory = categorySelect ? categorySelect.value : '';
+
+            // Update all existing question select dropdowns
+            const questionSelects = document.querySelectorAll('.question-select');
+            questionSelects.forEach(select => {
+                const currentValue = select.value;
+                // Find the parent question block to get the block ID
+                const questionBlock = select.closest('.question-block');
+                const blockId = questionBlock ? questionBlock.id.replace('questionBlock', '') : null;
+
+                // Clear the select
+                select.innerHTML = '<option value="">-- Select Question --</option>';
+
+                // Add filtered questions
+                filteredQuestions.forEach(q => {
+                    const option = document.createElement('option');
+                    option.value = q.id;
+                    option.textContent = q.text;
+                    // Preserve selection if it matches
+                    if (currentValue && q.id == currentValue) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+
+                // If current selection doesn't match category, clear it and answers
+                if (currentValue && !filteredQuestions.some(q => q.id == currentValue)) {
+                    select.value = '';
+                    if (blockId) {
+                        const answersContainer = document.getElementById('answersContainer' + blockId);
+                        if (answersContainer) {
+                            answersContainer.innerHTML = '';
+                        }
+                    }
+                } else if (currentValue) {
+                    // Restore selection if it's still valid
+                    select.value = currentValue;
+                }
+            });
+
+            // Show warning if no questions available for selected category
+            const warningDiv = document.getElementById('categoryWarning');
+            if (selectedCategory && filteredQuestions.length === 0) {
+                if (!warningDiv) {
+                    const questionsCard = document.querySelector('.card.mb-4:has(#questionsContainer)');
+                    if (questionsCard) {
+                        const cardBody = questionsCard.querySelector('.card-body');
+                        const warning = document.createElement('div');
+                        warning.id = 'categoryWarning';
+                        warning.className = 'alert alert-warning';
+                        warning.innerHTML = '<i class="bi bi-exclamation-triangle"></i> No questions available for the selected category. Please create questions for this category first.';
+                        cardBody.insertBefore(warning, cardBody.firstChild);
+                    }
+                }
+            } else {
+                if (warningDiv) {
+                    warningDiv.remove();
+                }
+            }
+        }
+
+        // Load existing answers when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const questionBlocks = document.querySelectorAll('.question-block');
+            questionBlocks.forEach((block) => {
+                const select = block.querySelector('select.question-select');
+                if (select && select.value) {
+                    // Use the block's ID number instead of index
+                    const blockId = block.id.replace('questionBlock', '');
+                    loadQuestionAnswers(select, parseInt(blockId));
+                }
+            });
+            // Filter questions on page load based on selected category
+            filterQuestionsByCategory();
+        });
+
+        function addQuestionBlock() {
+            const filteredQuestions = getFilteredQuestions();
+            const categorySelect = document.getElementById('category');
+            const selectedCategory = categorySelect ? categorySelect.value : '';
+
+            if (!selectedCategory) {
+                alert('Please select a category first.');
+                return;
+            }
+
+            if (filteredQuestions.length === 0) {
+                alert('No questions available for the selected category. Please create questions for this category first.');
+                return;
+            }
+
+            questionCounter++;
+            const container = document.getElementById('questionsContainer');
+            const questionBlock = document.createElement('div');
+            questionBlock.className = 'question-block';
+            questionBlock.id = 'questionBlock' + questionCounter;
+
+            // Get the actual display number (count existing blocks + 1)
+            const existingBlocks = container.querySelectorAll('.question-block');
+            const displayNumber = existingBlocks.length + 1;
+
+            let questionSelect = '<select class="form-select question-select" name="questionIds" required onchange="loadQuestionAnswers(this, ' + questionCounter + ')">';
+            questionSelect += '<option value="">-- Select Question --</option>';
+            filteredQuestions.forEach(q => {
+                questionSelect += '<option value="' + q.id + '">' + q.text + '</option>';
+            });
+            questionSelect += '</select>';
+
+            questionBlock.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Question ${displayNumber}</h6>
+                            <button type="button" class="btn btn-sm btn-danger remove-btn" onclick="removeQuestionBlock(${questionCounter})">
+                                <i class="bi bi-trash"></i> Remove
+                            </button>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Select Question</label>
+                            ${questionSelect}
+                        </div>
+                        <div id="answersContainer${questionCounter}">
+                            <!-- Answers will be loaded here when question is selected -->
+                        </div>
+                    `;
+
+            container.appendChild(questionBlock);
+        }
+
+        function loadQuestionAnswers(selectElement, blockId) {
+            const questionId = selectElement.value;
+            if (!questionId) {
+                document.getElementById('answersContainer' + blockId).innerHTML = '';
+                return;
+            }
+
+            const question = allQuestions.find(q => q.id == questionId);
+            if (!question || !question.answers || question.answers.length === 0) {
+                document.getElementById('answersContainer' + blockId).innerHTML =
+                    '<div class="alert alert-warning">This question has no answers yet.</div>';
+                return;
+            }
+
+            // Find existing answer for this question
+            const existingAnswer = existingScenario.answers ?
+                existingScenario.answers.find(a => a.questionId == questionId) : null;
+
+            let answersHtml = '<div class="answer-feedback-block">';
+            answersHtml += '<label class="form-label"><strong>Select Correct Answer</strong></label>';
+            // Name encodes the questionId as the map key so Spring can bind to Map<String, Long> answerIds
+            // Also store questionId in a data attribute for easier access on submit
+            answersHtml += '<select class="form-select mb-3 answer-select" ' +
+                'name="answerIds[' + questionId + ']" ' +
+                'data-question-id="' + questionId + '" required>';
+            answersHtml += '<option value="">-- Select Answer --</option>';
+            question.answers.forEach(answer => {
+                const selected = existingAnswer && existingAnswer.answerId == answer.id ? 'selected' : '';
+                // Value is just the answerId – Spring will bind it as the map value
+                answersHtml += '<option value="' + answer.id + '" ' + selected + '>' + answer.text + '</option>';
+            });
+            answersHtml += '</select>';
+            answersHtml += '</div>';
+
+            document.getElementById('answersContainer' + blockId).innerHTML = answersHtml;
+        }
+
+        function removeQuestionBlock(blockId) {
+            const block = document.getElementById('questionBlock' + blockId);
+            if (block) {
+                block.remove();
+                updateQuestionNumbers();
+            }
+        }
+
+        // Ensure correct data is sent on submit and help with debugging if needed
+        document.getElementById('scenarioForm').addEventListener('submit', function (e) {
+            const form = e.target;
+
+            // Remove any previous helper hidden inputs
+            form.querySelectorAll('input[type="hidden"][data-generated="answerIds"]').forEach(i => i.remove());
+
+            const answerSelects = form.querySelectorAll('select.answer-select');
+            answerSelects.forEach(select => {
+                const questionId = select.getAttribute('data-question-id');
+                const answerId = select.value;
+
+                if (questionId && answerId) {
+                    const hidden = document.createElement('input');
+                    hidden.type = 'hidden';
+                    hidden.name = 'answerIds[' + questionId + ']';
+                    hidden.value = answerId;
+                    hidden.setAttribute('data-generated', 'answerIds');
+                    form.appendChild(hidden);
+                }
+            });
+
+            // Simple console log to verify what will be posted
+            try {
+                const fd = new FormData(form);
+                console.log('--- Scenario form will submit in 15 seconds ---');
+                for (const [key, value] of fd.entries()) {
+                    console.log(key + ' = ' + value);
+                }
+            } catch (err) {
+                console.warn('Could not log form data', err);
+            }
+
+            // Let the browser submit the form normally (no artificial delay)
+        });
+
+        // Update question numbers when blocks are removed
+        function updateQuestionNumbers() {
+            const container = document.getElementById('questionsContainer');
+            const blocks = container.querySelectorAll('.question-block');
+            blocks.forEach((block, index) => {
+                const header = block.querySelector('h6');
+                if (header) {
+                    header.textContent = 'Question ' + (index + 1);
+                }
+            });
+        }
+        /*]]>*/
+    </script>
+</body>
+</html>
+
