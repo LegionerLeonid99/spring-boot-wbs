@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -15,6 +16,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
+@TestPropertySource(properties = {
+        "spring.sql.init.mode=always",
+        "spring.jpa.hibernate.ddl-auto=create-drop"  // This drops and recreates tables
+})
 @AutoConfigureMockMvc
 public class PatientAndEducationalTests {
     @Autowired
@@ -43,15 +48,29 @@ public class PatientAndEducationalTests {
     public void casesIsDisplayed() throws Exception {
         jdbc.execute("DELETE FROM questionnaire_sessions");
         jdbc.update("INSERT INTO questionnaire_sessions (session_id, case_type, case_id, referral, guidance, summary) " +
-                "VALUES ('999', 'PATIENT_TEST', 'TEST_999', 'TEST', 'TEST', 'TEST' )");
-        MvcResult result = mvc
+                "VALUES (999, 'PATIENT_TEST', 'TEST_999', 'TEST', 'TEST', 'TEST' )");
+        jdbc.update("INSERT INTO questionnaire_sessions (session_id, case_type, case_id, referral, guidance, summary) " +
+                "VALUES (666, 'EDUCATIONAL_TEST', 'TEST_666', 'TEST', 'TEST', 'TEST' )");
+
+        MvcResult patResult = mvc
                 .perform(get("/patientCases"))
                 .andDo(print())
                 .andExpect(status().isOk())
                 .andReturn();
 
-        String content = result.getResponse().getContentAsString();
-        assertTrue(content.contains("PATIENT_TEST"));
+        String patContent = patResult.getResponse().getContentAsString();
+        assertTrue(patContent.contains("PATIENT_TEST"));
+
+        MvcResult eduResult = mvc
+                .perform(get("/educationalCases"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String eduContent = eduResult.getResponse().getContentAsString();
+        assertTrue(eduContent.contains("EDUCATIONAL_TEST"));
+
+
 
 
     }
