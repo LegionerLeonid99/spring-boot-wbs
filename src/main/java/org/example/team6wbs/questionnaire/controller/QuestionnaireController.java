@@ -397,12 +397,12 @@ public class QuestionnaireController {
     //andzhelina added get mapping
 
 
-    @GetMapping("/patientCases")
-    public String viewPatientCases(Model model) {
-        List<Map<String, Object>> patientCases = questionnaireSessionRepository.findPatientCase();
-        model.addAttribute("patientCases", patientCases);
-        return "patientCases";
-    }
+//    @GetMapping("/patientCases")
+//    public String viewPatientCases(Model model) {
+//        List<Map<String, Object>> patientCases = questionnaireSessionRepository.findPatientCase();
+//        model.addAttribute("patientCases", patientCases);
+//        return "patientCases";
+//    }
 
 
     @GetMapping("/resume")

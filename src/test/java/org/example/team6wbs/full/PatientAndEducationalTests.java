@@ -6,20 +6,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
-@TestPropertySource(properties = {
-        "spring.sql.init.mode=always",
-        "spring.jpa.hibernate.ddl-auto=create-drop"  // This drops and recreates tables
-})
 @AutoConfigureMockMvc
 public class PatientAndEducationalTests {
     @Autowired
@@ -60,6 +56,7 @@ public class PatientAndEducationalTests {
 
         String patContent = patResult.getResponse().getContentAsString();
         assertTrue(patContent.contains("PATIENT_TEST"));
+        assertFalse(patContent.contains("EDUCATIONAL_TEST"));
 
         MvcResult eduResult = mvc
                 .perform(get("/educationalCases"))
@@ -69,9 +66,7 @@ public class PatientAndEducationalTests {
 
         String eduContent = eduResult.getResponse().getContentAsString();
         assertTrue(eduContent.contains("EDUCATIONAL_TEST"));
-
-
-
+        assertFalse(patContent.contains("PATIENT_TEST"));
 
     }
 
