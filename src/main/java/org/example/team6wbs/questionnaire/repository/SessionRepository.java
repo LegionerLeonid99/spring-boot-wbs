@@ -191,6 +191,11 @@ public class SessionRepository {
         return jdbcTemplate.query(sql, sessionRowMapper, userId);
     }
 
+    public List<Session> findBySessionType(Session.SessionType sessionType) {
+        String sql = "SELECT id, session_type, user_id, created_at, updated_at, is_completed, initial_weight, education_mode, education_category, education_scenario_id, current_progress_url FROM sessions WHERE session_type = ? ORDER BY created_at DESC";
+        return jdbcTemplate.query(sql, sessionRowMapper, sessionType.name());
+    }
+
     public void deleteById(long id) {
         String sql = "DELETE FROM sessions WHERE id = ?";
         jdbcTemplate.update(sql, id);

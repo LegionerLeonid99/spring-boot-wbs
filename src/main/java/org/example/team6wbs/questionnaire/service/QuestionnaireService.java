@@ -169,6 +169,10 @@ public class QuestionnaireService {
         return sessionRepository.findByUserId(user.getId());
     }
 
+    public List<Session> getAllEducationalSessions() {
+        return sessionRepository.findBySessionType(Session.SessionType.EDUCATIONAL);
+    }
+
     public Session getSession(Long sessionId) {
         return sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session not found: " + sessionId));

@@ -13,7 +13,10 @@ import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Question;
 import org.example.team6wbs.questionnaire.entity.Session;
 import org.example.team6wbs.questionnaire.entity.SessionAnswer;
+import org.example.team6wbs.questionnaire.repository.QuestionnaireSessionRepository;
+import org.example.team6wbs.questionnaire.service.PatientCasePdfService;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
+import org.example.team6wbs.login.repository.LoginRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +46,15 @@ class QuestionnaireControllerTest {
 
     @MockitoBean
     private SeverityScoringService severityScoringService;
+
+    @MockitoBean
+    private PatientCasePdfService patientCasePdfService;
+
+    @MockitoBean
+    private LoginRepository loginRepository;
+
+    @MockitoBean
+    private QuestionnaireSessionRepository questionnaireSessionRepository;
 
     private User testUser;
     private Session testSession;
@@ -132,6 +144,8 @@ class QuestionnaireControllerTest {
                         .sessionAttr("loggedInUser", testUser))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/categories?sessionId=*"));
+
+        verify(questionnaireService).createSession(eq(Session.SessionType.PATIENT_CASE), any(User.class));
     }
 
     @Test
@@ -146,7 +160,10 @@ class QuestionnaireControllerTest {
                         .param("sessionType", "patient_case")
                         .param("initialWeight", initialWeight.toString())
                         .sessionAttr("loggedInUser", testUser))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/categories?sessionId=*"));
+
+        verify(questionnaireService).createSession(eq(Session.SessionType.PATIENT_CASE), eq(initialWeight), any(User.class));
     }
 
     @Test
@@ -469,6 +486,56 @@ class QuestionnaireControllerTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/questionnaire/question?sessionId=*"));
 
+        verify(questionnaireService).getSessionAnswers(sessionId);
+        verify(questionnaireService).getSession(sessionId);
+        verify(questionnaireService).getQuestionById(questionId);
+        verify(questionnaireService).getSessionAnswerForQuestion(sessionId, questionId);
+        verify(questionnaireService).updateSession(any(Session.class));
+        // Since there's only one answer, removeAnswerForQuestion should not be called
+        verify(questionnaireService, never()).removeAnswerForQuestion(anyLong(), anyLong());
+    }
+
+    @Test
+    void editAnswerFromSummary_Get_WithMultipleAnswers_ShouldRemoveSubsequentAnswers() throws Exception {
+        // Given
+        Long sessionId = 1L;
+        Long questionId = 1L;
+        Long subsequentQuestionId = 2L;
+
+        Question subsequentQuestion = new Question();
+        subsequentQuestion.setId(subsequentQuestionId);
+        subsequentQuestion.setText("Subsequent Question?");
+
+        Answer subsequentAnswer = new Answer();
+        subsequentAnswer.setId(2L);
+        subsequentAnswer.setText("Subsequent Answer");
+        subsequentAnswer.setQuestion(subsequentQuestion);
+
+        SessionAnswer subsequentSessionAnswer = new SessionAnswer(testSession, subsequentQuestion, subsequentAnswer);
+        subsequentSessionAnswer.setId(2L);
+        subsequentSessionAnswer.setAnsweredAt(LocalDateTime.now().plusMinutes(1));
+
+        List<SessionAnswer> allAnswers = List.of(testSessionAnswer, subsequentSessionAnswer);
+
+        given(questionnaireService.getSessionAnswers(sessionId)).willReturn(allAnswers);
+        given(questionnaireService.getSession(sessionId)).willReturn(testSession);
+        given(questionnaireService.getQuestionById(questionId)).willReturn(testQuestionDto);
+        given(questionnaireService.getSessionAnswerForQuestion(sessionId, questionId))
+                .willReturn(Optional.of(testSessionAnswer));
+
+        // When & Then
+        mockMvc.perform(get("/questionnaire/summary/edit")
+                        .param("sessionId", sessionId.toString())
+                        .param("questionId", questionId.toString())
+                        .sessionAttr("loggedInUser", testUser))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/questionnaire/question?sessionId=*"));
+
+        verify(questionnaireService).getSessionAnswers(sessionId);
+        verify(questionnaireService).getSession(sessionId);
+        verify(questionnaireService).getQuestionById(questionId);
+        verify(questionnaireService).getSessionAnswerForQuestion(sessionId, questionId);
+        verify(questionnaireService).removeAnswerForQuestion(sessionId, subsequentQuestionId);
         verify(questionnaireService).updateSession(any(Session.class));
     }
 
