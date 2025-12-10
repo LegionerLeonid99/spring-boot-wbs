@@ -1,7 +1,7 @@
 package org.example.team6wbs.dashboard;
 
-import org.example.team6wbs.analysis.RawLocation;
-import org.example.team6wbs.analysis.service.ResultService;
+import org.example.team6wbs.analytics.RawLocation;
+import org.example.team6wbs.analytics.service.ResultService;
 import org.example.team6wbs.utility.Pair;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,14 +18,17 @@ public class AdminDashboardController {
         this.resultService = resultService;
     }
 
-    @GetMapping("/adminDashboard")
+    @GetMapping("/admin/dashboard")
     public ModelAndView adminDashboard(){
-        ModelAndView modelAndView = new ModelAndView("dashboards/adminDashboard");
+        ModelAndView modelAndView = new ModelAndView("dashboards/admin-dashboard");
 
         List<Pair<RawLocation, Long>> intensityPoints = this.resultService.getIntensityPoints();
-
+        List<Pair<RawLocation, Long>> referralIntensityPoints = this.resultService.getReferralIntensityPoints();
         if(intensityPoints != null && !intensityPoints.isEmpty()) {
             modelAndView.addObject("intensityPoints", intensityPoints);
+        }
+        if(referralIntensityPoints != null && !referralIntensityPoints.isEmpty()) {
+            modelAndView.addObject("referralIntensityPoints", referralIntensityPoints);
         }
 
         modelAndView.addObject("frequencyByTime", this.resultService.getFrequencyByTime());

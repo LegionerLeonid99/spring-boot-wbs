@@ -53,7 +53,7 @@ public class LoginController {
 
         // Decide redirect based on actual user role
         if (Role.ADMIN.name().equalsIgnoreCase(roleName)) {
-            return "redirect:/adminDashboard";
+            return "redirect:/admin/dashboard";
         }
 
         return "redirect:/staffDashboard";

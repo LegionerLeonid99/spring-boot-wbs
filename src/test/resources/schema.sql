@@ -129,17 +129,17 @@ INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
 
 
 CREATE TABLE IF NOT EXISTS locations (
-                                         id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                                         latitude DOUBLE,
-                                         longitude DOUBLE,
-                                         description TEXT
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    latitude DOUBLE,
+    longitude DOUBLE,
+    description TEXT
 ) ENGINE = InnoDB;
 
 CREATE TABLE IF NOT EXISTS results (
-                                       id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                                       author_id BIGINT,
-                                       complexity ENUM('Complex', 'Non-complex'),
-                                       location_id BIGINT,
-                                       time TIMESTAMP,
-                                       FOREIGN KEY (location_id) REFERENCES locations(id)
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    author_id BIGINT,
+    complexity ENUM('Complex', 'Non-complex'),
+    location_id BIGINT,
+    time TIMESTAMP,
+    FOREIGN KEY (location_id) REFERENCES locations(id)
 ) ENGINE = InnoDB;
