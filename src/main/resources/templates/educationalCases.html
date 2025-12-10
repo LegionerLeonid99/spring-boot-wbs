@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>educational cases</title>
+  <div th:replace="~{fragments/head :: commonHead(educationalCases)}"></div>
+  <link rel="stylesheet" th:href="@{/css/cases.css}">
+</head>
+<body>
+<div th:replace="fragments/head :: navbar('educationalCases')"></div>
+<div class="container">
+  <h1>Educational Cases</h1>
+  <div th:if="${educationalCases != null and educationalCases.size() > 0}">
+    <p>Found <strong th:text="${educationalCases.size()}">0</strong> educational case(s)</p>
+
+    <table>
+      <thead>
+      <tr>
+        <th>Case ID</th>
+        <th>Session ID</th>
+        <th>Referral</th>
+        <th>Results</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="case : ${educationalCases}">
+        <td th:text="${case.case_id}">CASE-123</td>
+        <td th:text="${case.session_id}">123</td>
+        <td th:text="${case.referral}">REFERRAL</td>
+        <td>
+          <a class="view-btn" th:href="@{/education-test/viewResults?sessionId={id}(id=${case.session_id})}">
+            View Results
+          </a>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+
+</html>
