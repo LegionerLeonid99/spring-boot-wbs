@@ -2,6 +2,8 @@ package org.example.team6wbs.dashboard;
 
 import jakarta.servlet.http.HttpSession;
 import org.example.team6wbs.login.entity.User;
+import org.example.team6wbs.login.repository.LoginRepository;
+import org.example.team6wbs.questionnaire.entity.Session;
 import org.example.team6wbs.questionnaire.repository.QuestionnaireSessionRepository;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.springframework.stereotype.Controller;
@@ -13,6 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,11 +25,14 @@ public class StaffDashboardController {
     private static final Logger log = LoggerFactory.getLogger(StaffDashboardController.class);
     private final QuestionnaireService questionnaireService;
     private final QuestionnaireSessionRepository questionnaireSessionRepository;
+    private final LoginRepository loginRepository;
 
     public StaffDashboardController(QuestionnaireService questionnaireService,
-                                    QuestionnaireSessionRepository questionnaireSessionRepository) {
+                                    QuestionnaireSessionRepository questionnaireSessionRepository,
+                                    LoginRepository loginRepository) {
         this.questionnaireService = questionnaireService;
         this.questionnaireSessionRepository = questionnaireSessionRepository;
+        this.loginRepository = loginRepository;
     }
 
     @GetMapping("/staffDashboard")
@@ -108,10 +114,33 @@ public class StaffDashboardController {
 
     @GetMapping("/educationalCases")
     public String educationalCases(Model model){
-        List<Map<String, Object>> educationalCases = questionnaireSessionRepository.findEducationalCase();
-        model.addAttribute("educationalCases", educationalCases);
-        model.addAttribute("educationalCasesCount", educationalCases == null ? 0 : educationalCases.size());
-        log.debug("Loaded {} educational cases", educationalCases == null ? 0 : educationalCases.size());
+        // Get all educational sessions
+        List<Session> educationalSessions = questionnaireService.getAllEducationalSessions();
+
+        // Load user information for each session
+        for (Session session : educationalSessions) {
+            if (session.getUser() != null && session.getUser().getId() != null) {
+                User user = loginRepository.findById(session.getUser().getId()).orElse(null);
+                if (user != null) {
+                    session.getUser().setUsername(user.getUsername());
+                }
+            }
+        }
+
+        // Create a map of session IDs to whether they have quiz results
+        Map<Long, Boolean> sessionHasQuizResult = new HashMap<>();
+        for (Session session : educationalSessions) {
+            if (session.getSessionType() == Session.SessionType.EDUCATIONAL
+                    && "quiz".equals(session.getEducationMode())) {
+                boolean hasResult = questionnaireService.hasQuizResult(session.getId());
+                sessionHasQuizResult.put(session.getId(), hasResult);
+            }
+        }
+
+        log.debug("Loaded {} educational cases", educationalSessions.size());
+
+        model.addAttribute("educationalSessions", educationalSessions);
+        model.addAttribute("sessionHasQuizResult", sessionHasQuizResult);
         return "educationalCases";
     }
 
