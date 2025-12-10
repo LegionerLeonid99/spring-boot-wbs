@@ -42,21 +42,6 @@ public class StaffDashboardController {
         return "educationalCases";
     }
 
-    @GetMapping("/patientCases/{caseId}")
-    public String viewPatientCase(@PathVariable String caseId, Model model) {
-        try {
-            String sql = "SELECT * FROM questionnaire_sessions WHERE case_id = ?";
-            Map<String, Object> session = jdbc.queryForMap(sql, caseId);
-
-            model.addAttribute("session", session);
-            //return "patientCases";  FIX THIS
-            return "patientCases";
-
-        } catch (Exception e) {
-            model.addAttribute("error", "No case found: " + caseId);
-            return "error";
-        }
-    }
 
 }
 
