@@ -9,6 +9,11 @@ import org.example.team6wbs.questionnaire.service.AiService;
 import org.example.team6wbs.questionnaire.service.QuestionAdminService;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.example.team6wbs.questionnaire.service.ScenarioAdminService;
+import org.example.team6wbs.questionnaire.service.QuizPdfService;
+import org.example.team6wbs.login.repository.LoginRepository;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.example.team6wbs.questionnaire.dto.ScenarioDto;
 import org.example.team6wbs.questionnaire.entity.QuizResult;
 import org.example.team6wbs.questionnaire.repository.QuizResultRepository;
@@ -42,13 +47,17 @@ public class EducationController {
     private final QuestionnaireService questionnaireService;
     private final QuizResultRepository quizResultRepository;
     private final ObjectMapper objectMapper;
+    private final QuizPdfService quizPdfService;
+    private final LoginRepository loginRepository;
 
     public EducationController(QuestionAdminService questionAdminService,
                                AiService aiService,
                                SeverityScoringService severityScoringService,
                                ScenarioAdminService scenarioAdminService,
                                QuestionnaireService questionnaireService,
-                               QuizResultRepository quizResultRepository) {
+                               QuizResultRepository quizResultRepository,
+                               QuizPdfService quizPdfService,
+                               LoginRepository loginRepository) {
         this.questionAdminService = questionAdminService;
         this.aiService = aiService;
         this.severityScoringService = severityScoringService;
@@ -56,6 +65,8 @@ public class EducationController {
         this.questionnaireService = questionnaireService;
         this.quizResultRepository = quizResultRepository;
         this.objectMapper = new ObjectMapper();
+        this.quizPdfService = quizPdfService;
+        this.loginRepository = loginRepository;
     }
 
     @GetMapping("/options")
@@ -722,6 +733,50 @@ public class EducationController {
         //Test mode works exactly like patient case questionnaire but with different URLs
         redirectAttributes.addAttribute("sessionId", sessionId);
         return "redirect:/education-test/categories?sessionId=" + sessionId;
+    }
+
+    @GetMapping("/quiz/download-pdf")
+    public ResponseEntity<byte[]> downloadQuizPdf(HttpSession session, @RequestParam("sessionId") Long sessionId) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        try {
+            // Get quiz result
+            java.util.Optional<QuizResult> quizResultOpt = quizResultRepository.findBySessionId(sessionId);
+            if (quizResultOpt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            QuizResult quizResult = quizResultOpt.get();
+            org.example.team6wbs.questionnaire.entity.Session questionnaireSession = quizResult.getSession();
+
+            // Ensure user is loaded (since it's lazy-loaded)
+            if (questionnaireSession.getUser() != null && questionnaireSession.getUser().getId() != null) {
+                org.example.team6wbs.login.entity.User user = loginRepository.findById(
+                        questionnaireSession.getUser().getId()).orElse(null);
+                if (user != null) {
+                    questionnaireSession.setUser(user);
+                }
+            }
+
+            // Generate PDF
+            byte[] pdfBytes = quizPdfService.generateQuizResultPdf(quizResult, questionnaireSession);
+
+            // Set response headers
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_PDF);
+            headers.setContentDispositionFormData("attachment", "quiz-result-" + sessionId + ".pdf");
+            headers.setContentLength(pdfBytes.length);
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(pdfBytes);
+        } catch (Exception e) {
+            log.error("Error generating PDF for sessionId: {}", sessionId, e);
+            return ResponseEntity.status(500).build();
+        }
     }
 
     private String getStatementForCategory(String category) {
