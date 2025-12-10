@@ -10,12 +10,13 @@ import org.example.team6wbs.questionnaire.dto.QuestionSummaryDto;
 import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Session;
 import org.example.team6wbs.questionnaire.entity.SessionAnswer;
-import org.example.team6wbs.questionnaire.entity.SessionAnswer;
-import org.example.team6wbs.questionnaire.repository.QuestionnaireSessionRepository;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
+import org.example.team6wbs.questionnaire.service.PatientCasePdfService;
+import org.example.team6wbs.login.repository.LoginRepository;
 import org.example.team6wbs.viewQuestionnaireResults.QuestionnaireResults;
-import org.example.team6wbs.viewQuestionnaireResults.QuestionnaireResults;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -38,20 +39,18 @@ public class QuestionnaireController {
 
     private final QuestionnaireService questionnaireService;
     private final SeverityScoringService severityScoringService;
+    private final PatientCasePdfService patientCasePdfService;
+    private final LoginRepository loginRepository;
     private static final Logger log = LoggerFactory.getLogger(QuestionnaireController.class);
-    private final QuestionnaireSessionRepository questionnaireSessionRepository;
-    private final JdbcTemplate jdbc;
 
-
-    //andzhelina added
     public QuestionnaireController(QuestionnaireService questionnaireService,
                                    SeverityScoringService severityScoringService,
-                                   QuestionnaireSessionRepository questionnaireSessionRepository, JdbcTemplate jdbc) {
+                                   PatientCasePdfService patientCasePdfService,
+                                   LoginRepository loginRepository) {
         this.questionnaireService = questionnaireService;
         this.severityScoringService = severityScoringService;
-        this.questionnaireSessionRepository = questionnaireSessionRepository;
-        this.jdbc = jdbc;
-
+        this.patientCasePdfService = patientCasePdfService;
+        this.loginRepository = loginRepository;
     }
 
     @GetMapping("/start")
@@ -414,241 +413,10 @@ public class QuestionnaireController {
             return "questionnaire/error";
         }
     }
-    public String completeQuestionnaire(HttpSession session, @RequestParam("sessionId") Long sessionId,
-                                        Model model) {
-        // Require login to access questionnaire
-        if (session.getAttribute("loggedInUser") == null) {
-            return "redirect:/login";
-        }
-
-        try {
-            // Get session to retrieve initial weight
-            Session questionnaireSession = questionnaireService.getSession(sessionId);
-            Long initialWeight = questionnaireSession.getInitialWeight();
-
-            List<SessionAnswer> sessionAnswers = questionnaireService.getSessionAnswers(sessionId);
-
-            if (sessionAnswers.isEmpty()) {
-                model.addAttribute("error", "No answers found for this session. Please complete the questionnaire first.");
-                return "questionnaire/error";
-            }
-
-            // Build map of questionId -> answerId for scoring
-            Map<Long, Long> selectedAnswers = sessionAnswers.stream()
-                    .collect(Collectors.toMap(
-                            sa -> sa.getQuestion().getId(),
-                            sa -> sa.getAnswer().getId()
-                    ));
-
-            // Calculate complexity score using SeverityScoringService
-            ReferralDecisionResult result = severityScoringService.evaluate(selectedAnswers);
-
-            int providedInitial = initialWeight == null ? 0 : initialWeight.intValue();
-
-            if (providedInitial != 0) {
-                CaseSeverityThresholds thresholds = severityScoringService.getThresholds();
-                int combinedWeight = result.totalWeight() + providedInitial;
-                ReferralLevel level;
-                String guidance;
-
-                if (combinedWeight >= thresholds.urgentReferral()) {
-                    level = ReferralLevel.URGENT_REFERRAL;
-                    guidance = "Urgent referral is strongly recommended.";
-                } else if (combinedWeight >= thresholds.referral()) {
-                    level = ReferralLevel.REFERRAL;
-                    guidance = "Referral recommended when convenient.";
-                } else {
-                    level = ReferralLevel.MONITOR;
-                    guidance = "Continue monitoring within current care pathway.";
-                }
-
-                // Replace result with combined-weight result for display
-                result = new ReferralDecisionResult(combinedWeight, level, guidance);
-                model.addAttribute("initialWeight", providedInitial);
-            }
-
-            // Build detailed summary with question texts and answer texts
-            StringBuilder detailedSummary = new StringBuilder();
-
-            for (SessionAnswer sa : sessionAnswers) {
-                // Load full question and answer details for display
-                QuestionDto questionDto = questionnaireService.getQuestionById(sa.getQuestion().getId());
-                Answer answer = questionnaireService.getAnswerById(sa.getAnswer().getId());
-
-                // Detailed summary (with texts)
-                detailedSummary.append("<strong>Question ").append(sa.getQuestion().getId())
-                        .append(":</strong> ").append(questionDto.getText())
-                        .append("<br/><strong>Answer:</strong> ")
-                        .append(answer.getText())
-                        .append("<br/><br/>");
-            }
-
-            // Create results object with detailed information
-            QuestionnaireResults results = new QuestionnaireResults(
-                    result.referralLevel().toString(),
-                    "You answered " + sessionAnswers.size() + " question(s). " + result.guidance(),
-                    detailedSummary.toString(),
-                    "SESSION-" + sessionId
-            );
-
-            model.addAttribute("results", results);
-            model.addAttribute("result", result);
-            model.addAttribute("sessionId", sessionId);
-
-            return "viewResults";
-        } catch (Exception e) {
-            log.error("Error calculating results for session {}", sessionId, e);
-            model.addAttribute("error", "Error calculating results: " + e.getMessage());
-            return "questionnaire/error";
-        }
-    }
-
-    @GetMapping("/viewResults")
-    public String viewResults(HttpSession session, @RequestParam("sessionId") Long sessionId,
-                              Model model) {
-        // Require login to access questionnaire
-        if (session.getAttribute("loggedInUser") == null) {
-            return "redirect:/login";
-        }
-
-        try {
-            // Get session to retrieve initial weight
-            Session questionnaireSession = questionnaireService.getSession(sessionId);
-            Long initialWeight = questionnaireSession.getInitialWeight();
-
-            List<SessionAnswer> sessionAnswers = questionnaireService.getSessionAnswers(sessionId);
-
-            if (sessionAnswers.isEmpty()) {
-                model.addAttribute("error", "No answers found for this session. Please complete the questionnaire first.");
-                return "questionnaire/error";
-            }
-
-            // Build map of questionId -> answerId for scoring
-            Map<Long, Long> selectedAnswers = sessionAnswers.stream()
-                    .collect(Collectors.toMap(
-                            sa -> sa.getQuestion().getId(),
-                            sa -> sa.getAnswer().getId()
-                    ));
-
-            // Calculate complexity score using SeverityScoringService
-            ReferralDecisionResult result = severityScoringService.evaluate(selectedAnswers);
-
-            int providedInitial = initialWeight == null ? 0 : initialWeight.intValue();
-
-            if (providedInitial != 0) {
-                CaseSeverityThresholds thresholds = severityScoringService.getThresholds();
-                int combinedWeight = result.totalWeight() + providedInitial;
-                ReferralLevel level;
-                String guidance;
-
-                if (combinedWeight >= thresholds.urgentReferral()) {
-                    level = ReferralLevel.URGENT_REFERRAL;
-                    guidance = "Urgent referral is strongly recommended.";
-                } else if (combinedWeight >= thresholds.referral()) {
-                    level = ReferralLevel.REFERRAL;
-                    guidance = "Referral recommended when convenient.";
-                } else {
-                    level = ReferralLevel.MONITOR;
-                    guidance = "Continue monitoring within current care pathway.";
-                }
-
-                // Replace result with combined-weight result for display
-                result = new ReferralDecisionResult(combinedWeight, level, guidance);
-                model.addAttribute("initialWeight", providedInitial);
-            }
-
-            // Build detailed summary with question texts and answer texts
-            StringBuilder detailedSummary = new StringBuilder();
-
-            for (SessionAnswer sa : sessionAnswers) {
-                // Load full question and answer details for display
-                QuestionDto questionDto = questionnaireService.getQuestionById(sa.getQuestion().getId());
-                Answer answer = questionnaireService.getAnswerById(sa.getAnswer().getId());
-
-                // Detailed summary (with texts)
-                detailedSummary.append("<strong>Question ").append(sa.getQuestion().getId())
-                        .append(":</strong> ").append(questionDto.getText())
-                        .append("<br/><strong>Answer:</strong> ")
-                        .append(answer.getText())
-                        .append("<br/><br/>");
-            }
-
-            // Persist results if not already saved (use repository check instead of raw SQL)
-            try {
-                boolean exists = questionnaireSessionRepository.existsById(sessionId);
-                if (!exists) {
-                    questionnaireSessionRepository.saveResults(
-                            sessionId,
-                            questionnaireSession.getType().toString(),
-                            "PAT_CASE" + sessionId,
-                            result.referralLevel().toString(),
-                            result.guidance(),
-                            detailedSummary.toString()
-                    );
-                }
-            } catch (Exception e) {
-                // Fallback: attempt to save even if exists check failed
-                try {
-                    questionnaireSessionRepository.saveResults(
-                            sessionId,
-                            questionnaireSession.getType().toString(),
-                            "PAT_CASE" + sessionId,
-                            result.referralLevel().toString(),
-                            result.guidance(),
-                            detailedSummary.toString()
-                    );
-                } catch (Exception ex) {
-                    log.error("Failed to save results for session {}: {}", sessionId, ex.getMessage(), ex);
-                }
-            }
-
-            // Create results object with detailed information
-            QuestionnaireResults results = new QuestionnaireResults(
-                    result.referralLevel().toString(),
-                    "You answered " + sessionAnswers.size() + " question(s). " + result.guidance(),
-                    detailedSummary.toString(),
-                    "SESSION-" + sessionId
-            );
-
-            model.addAttribute("results", results);
-            model.addAttribute("result", result);
-            model.addAttribute("sessionId", sessionId);
-
-            return "viewResults";
-        } catch (Exception e) {
-            log.error("Error calculating results for session {}", sessionId, e);
-            model.addAttribute("error", "Error calculating results: " + e.getMessage());
-            return "questionnaire/error";
-        }
-    }
-
-
-    //andzhelina added get mapping
-    @GetMapping("/patientCases")
-    public String viewPatientCases(Model model) {
-        List<Map<String, Object>> patientCases = questionnaireSessionRepository.findPatientCase();
-        model.addAttribute("patientCases", patientCases);
-        return "patientCases";
-    }
-
-    @GetMapping("/educationalCases")
-    public String viewEducationalCases(Model model) {
-        List<Map<String, Object>> educationalCases = questionnaireSessionRepository.findEducationalCase();
-        model.addAttribute("educationalCases", educationalCases);
-        return "educationalCases";
-    }
-
 
     @GetMapping("/resume")
     public String resumeQuestionnaire(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                       RedirectAttributes redirectAttributes) {
-        // Require login to access questionnaire
-        if (session.getAttribute("loggedInUser") == null) {
-            return "redirect:/login";
-        }
-
-        redirectAttributes.addAttribute("sessionId", sessionId);
-        return "redirect:/questionnaire/question";
         // Require login to access questionnaire
         if (session.getAttribute("loggedInUser") == null) {
             return "redirect:/login";
@@ -751,82 +519,6 @@ public class QuestionnaireController {
         }
     }
 
-    @GetMapping("/summary")
-    public String showSummary(HttpSession session, @RequestParam("sessionId") Long sessionId,
-                              Model model) {
-        // Require login to access questionnaire
-        if (session.getAttribute("loggedInUser") == null) {
-            return "redirect:/login";
-        }
-
-        try {
-            List<QuestionSummaryDto> summaries = questionnaireService.getQuestionSummary(sessionId);
-
-            if (summaries.isEmpty()) {
-                model.addAttribute("error", "No answers found for this session. Please complete the questionnaire first.");
-                return "questionnaire/error";
-            }
-
-            model.addAttribute("summaries", summaries);
-            model.addAttribute("sessionId", sessionId);
-            return "questionnaire/summary";
-        } catch (Exception e) {
-            log.error("Error loading summary for session {}", sessionId, e);
-            model.addAttribute("error", "Error loading summary: " + e.getMessage());
-            return "questionnaire/error";
-        }
-    }
-
-    @GetMapping("/summary/edit")
-    public String editAnswerFromSummary(HttpSession session, @RequestParam("sessionId") Long sessionId,
-                                        @RequestParam("questionId") Long questionId,
-                                        @RequestParam(value = "category", required = false) String category,
-                                        RedirectAttributes redirectAttributes) {
-        // Require login to access questionnaire
-        if (session.getAttribute("loggedInUser") == null) {
-            return "redirect:/login";
-        }
-
-        try {
-            // Get all answers sorted by answered_at
-            List<SessionAnswer> allAnswers = questionnaireService.getSessionAnswers(sessionId);
-            List<SessionAnswer> sortedAnswers = allAnswers.stream()
-                    .sorted((sa1, sa2) -> sa1.getAnsweredAt().compareTo(sa2.getAnsweredAt()))
-                    .collect(Collectors.toList());
-
-            // Find the position of this question and remove all answers after it
-            boolean found = false;
-            for (SessionAnswer sa : sortedAnswers) {
-                if (sa.getQuestion().getId().equals(questionId)) {
-                    found = true;
-                    // Continue to find and remove subsequent answers
-                    int index = sortedAnswers.indexOf(sa);
-                    for (int i = index + 1; i < sortedAnswers.size(); i++) {
-                        questionnaireService.removeAnswerForQuestion(sessionId, sortedAnswers.get(i).getQuestion().getId());
-                    }
-                    break;
-                }
-            }
-
-            if (!found) {
-                redirectAttributes.addFlashAttribute("error", "Question not found in session.");
-                redirectAttributes.addAttribute("sessionId", sessionId);
-                return "redirect:/questionnaire/summary";
-            }
-
-            // Mark session as not completed since we're editing
-            Session questionnaireSession = questionnaireService.getSession(sessionId);
-            questionnaireSession.setIsCompleted(false);
-            questionnaireService.updateSession(questionnaireSession);
-
-            // Get the question DTO to show it with its saved answer
-            QuestionDto questionDto = questionnaireService.getQuestionById(questionId);
-            // Mark the saved answer if it exists
-            Optional<SessionAnswer> existingAnswer = questionnaireService.getSessionAnswerForQuestion(sessionId, questionId);
-            if (existingAnswer.isPresent()) {
-                questionDto.setSelectedAnswerId(existingAnswer.get().getAnswer().getId());
-            }
-
     @PostMapping("/summary/confirm")
     public String confirmAndContinue(HttpSession session, @RequestParam("sessionId") Long sessionId,
                                      RedirectAttributes redirectAttributes) {
@@ -848,6 +540,109 @@ public class QuestionnaireController {
             redirectAttributes.addFlashAttribute("error", "Error confirming: " + e.getMessage());
             redirectAttributes.addAttribute("sessionId", sessionId);
             return "redirect:/questionnaire/summary";
+        }
+    }
+
+    @GetMapping("/viewResults/download-pdf")
+    public ResponseEntity<byte[]> downloadPatientCasePdf(HttpSession session, @RequestParam("sessionId") Long sessionId) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        try {
+            // Get session to retrieve initial weight
+            Session questionnaireSession = questionnaireService.getSession(sessionId);
+            Long initialWeight = questionnaireSession.getInitialWeight();
+
+            List<SessionAnswer> sessionAnswers = questionnaireService.getSessionAnswers(sessionId);
+
+            if (sessionAnswers.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            // Build map of questionId -> answerId for scoring
+            Map<Long, Long> selectedAnswers = sessionAnswers.stream()
+                    .collect(Collectors.toMap(
+                            sa -> sa.getQuestion().getId(),
+                            sa -> sa.getAnswer().getId()
+                    ));
+
+            // Calculate complexity score using SeverityScoringService
+            ReferralDecisionResult result = severityScoringService.evaluate(selectedAnswers);
+
+            int providedInitial = initialWeight == null ? 0 : initialWeight.intValue();
+
+            if (providedInitial != 0) {
+                CaseSeverityThresholds thresholds = severityScoringService.getThresholds();
+                int combinedWeight = result.totalWeight() + providedInitial;
+                ReferralLevel level;
+                String guidance;
+
+                if (combinedWeight >= thresholds.urgentReferral()) {
+                    level = ReferralLevel.URGENT_REFERRAL;
+                    guidance = "Urgent referral is strongly recommended.";
+                } else if (combinedWeight >= thresholds.referral()) {
+                    level = ReferralLevel.REFERRAL;
+                    guidance = "Referral recommended when convenient.";
+                } else {
+                    level = ReferralLevel.MONITOR;
+                    guidance = "Continue monitoring within current care pathway.";
+                }
+
+                // Replace result with combined-weight result for display
+                result = new ReferralDecisionResult(combinedWeight, level, guidance);
+            }
+
+            // Build detailed summary with question texts and answer texts
+            StringBuilder detailedSummary = new StringBuilder();
+
+            for (SessionAnswer sa : sessionAnswers) {
+                // Load full question and answer details for display
+                QuestionDto questionDto = questionnaireService.getQuestionById(sa.getQuestion().getId());
+                Answer answer = questionnaireService.getAnswerById(sa.getAnswer().getId());
+
+                // Detailed summary (with texts)
+                detailedSummary.append("<strong>Question ").append(sa.getQuestion().getId())
+                        .append(":</strong> ").append(questionDto.getText())
+                        .append("<br/><strong>Answer:</strong> ")
+                        .append(answer.getText())
+                        .append("<br/><br/>");
+            }
+
+            // Create results object with detailed information
+            QuestionnaireResults results = new QuestionnaireResults(
+                    result.referralLevel().toString(),
+                    "You answered " + sessionAnswers.size() + " question(s). " + result.guidance(),
+                    detailedSummary.toString(),
+                    "SESSION-" + sessionId
+            );
+
+            // Ensure user is loaded (since it's lazy-loaded)
+            if (questionnaireSession.getUser() != null && questionnaireSession.getUser().getId() != null) {
+                org.example.team6wbs.login.entity.User user = loginRepository.findById(
+                        questionnaireSession.getUser().getId()).orElse(null);
+                if (user != null) {
+                    questionnaireSession.setUser(user);
+                }
+            }
+
+            // Generate PDF
+            byte[] pdfBytes = patientCasePdfService.generatePatientCasePdf(
+                    results, result, questionnaireSession, initialWeight, sessionAnswers);
+
+            // Set response headers
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_PDF);
+            headers.setContentDispositionFormData("attachment", "patient-case-result-" + sessionId + ".pdf");
+            headers.setContentLength(pdfBytes.length);
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(pdfBytes);
+        } catch (Exception e) {
+            log.error("Error generating PDF for sessionId: {}", sessionId, e);
+            return ResponseEntity.status(500).build();
         }
     }
 }
