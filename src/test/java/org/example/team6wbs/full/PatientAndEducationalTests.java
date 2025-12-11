@@ -18,10 +18,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 public class PatientAndEducationalTests {
+
     @Autowired
     private MockMvc mvc;
+
     @Autowired
     private QuestionnaireSessionRepository sessionRepo;
+
     @Autowired
     private JdbcTemplate jdbc;
 
