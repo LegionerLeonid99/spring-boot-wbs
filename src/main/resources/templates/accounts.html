@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: commonHead('Accounts')}"></head>
 <link rel="stylesheet" href="/register.css">
 <body>
 
 <header th:replace="~{fragments/head :: navbar(currentPage='accounts')}"></header>
 
-<div class="formcontainer">
+<main class="container py-4" style="flex: 1 0 auto;">
+  <div class="formcontainer">
     <form action="/accounts/edit" method="post">
         <h2>Edit An Account</h2>
 
@@ -35,14 +36,15 @@
             <label for="role" class="form-label">Role</label>
             <select id="role" name="role" required class="form-select">
                 <option value="STAFF">Staff</option>
-                <option value="ADMIN">Admin</option>
             </select>
         </div>
 
         <button type="submit" class="btn btn-primary">Save Changes</button>
     </form>
+  </div>
+</main>
 
-</div>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 
 </body>
 </html>

@@ -12,30 +12,75 @@ body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
-/* Blurred background */
+/* Red blood-themed background with web image */
 .background-image {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url('/mainpagebg.jpg');
+    /* background-image: url('https://images.pexels.com/photos/9718149/pexels-photo-9718149.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&fit=crop'); */
+    background-image: url('./mainpagebg.jpg');
     background-size: cover;
     background-position: center;
-    filter: blur(8px);
-    transform: scale(1.1);
+    background-repeat: no-repeat;
     z-index: 0;
+    overflow: hidden;
 }
 
-/* Background overlay */
+/* Red overlay to enhance blood theme */
+.background-image::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(176, 16, 51, 0.208) 0%, rgba(139, 8, 38, 0.4) 100%);
+    z-index: 1;
+}
+
+/* Abstract blood cell patterns overlay */
+.background-image::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background:
+            radial-gradient(circle at 20% 30%, rgba(220, 20, 60, 0.2) 0%, transparent 25%),
+            radial-gradient(circle at 80% 70%, rgba(178, 34, 34, 0.15) 0%, transparent 30%),
+            radial-gradient(circle at 50% 50%, rgba(139, 0, 0, 0.15) 0%, transparent 35%);
+    z-index: 2;
+    animation: bloodCellFloat 30s ease-in-out infinite;
+}
+
+@keyframes bloodCellFloat {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: translate(2%, -1%) scale(1.05);
+        opacity: 0.9;
+    }
+}
+
+/* Texture overlay with blood theme */
 .background-overlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.3);
-    z-index: 1;
+    background-image: url('/texture.png');
+    background-size: 200px 200px;
+    background-repeat: repeat;
+    opacity: 0.12;
+    mix-blend-mode: overlay;
+    z-index: 3;
+    pointer-events: none;
 }
 
 /* UI Icons */
@@ -72,7 +117,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #0d6efd;
+    color: #d10017;
     font-size: 1.2rem;
 }
 
@@ -84,7 +129,7 @@ body {
     transform: translateX(-50%);
     width: 200px;
     height: 4px;
-    background-color: #333;
+    background-color: #1A171B;
     z-index: 1000;
 }
 
@@ -120,7 +165,7 @@ body {
 .question-number {
     font-size: 2.5rem;
     font-weight: 700;
-    color: #00539F;
+    color: #d10017;
     margin-bottom: 1rem;
     line-height: 1.2;
 }
@@ -141,7 +186,7 @@ body {
 }
 
 .eye-icon {
-    color: #00539F;
+    color: #d10017;
     font-size: 1.5rem;
     cursor: pointer;
     flex-shrink: 0;
@@ -172,8 +217,8 @@ body {
 
 /* Suggestion box */
 .suggestion-box {
-    background-color: #e3f2fd;
-    border: 2px solid #00539F;
+    background-color: #ffe5e7;
+    border: 2px solid #d10017;
     border-radius: 8px;
     padding: 1rem;
     margin-bottom: 2rem;
@@ -202,7 +247,7 @@ body {
 
 .answer-label {
     display: block;
-    background-color: #00539F;
+    background-color: #d10017;
     color: white;
     padding: 1.2rem 1.5rem;
     border-radius: 8px;
@@ -214,15 +259,15 @@ body {
 }
 
 .answer-label:hover {
-    background-color: #283593;
+    background-color: #B80010;
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(26, 35, 126, 0.4);
+    box-shadow: 0 4px 12px rgba(184, 0, 16, 0.4);
 }
 
 .answer-option input[type="radio"]:checked + .answer-label {
-    background-color: #3949ab;
-    border-color: #7986cb;
-    box-shadow: 0 0 0 3px rgba(121, 134, 203, 0.3);
+    background-color: #B11218;
+    border-color: #d10017;
+    box-shadow: 0 0 0 3px rgba(225, 7, 31, 0.3);
 }
 
 .answer-label i {
@@ -245,7 +290,7 @@ body {
 
 .btn-previous,
 .btn-submit {
-    background-color: #00539F;
+    background-color: #d10017;
     color: white;
     border: none;
     padding: 0.75rem 1.5rem;
@@ -261,9 +306,9 @@ body {
 
 .btn-previous:hover,
 .btn-submit:hover {
-    background-color: #283593;
+    background-color: #B80010;
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(26, 35, 126, 0.4);
+    box-shadow: 0 4px 12px rgba(184, 0, 16, 0.4);
 }
 
 .btn-cancel {
@@ -312,6 +357,30 @@ body {
 
 .btn-submit:active {
     transform: translateY(0);
+}
+
+/* Bootstrap button overrides for questionnaire theme */
+.main-content .btn-primary {
+    background-color: #d10017;
+    border-color: #d10017;
+    color: white;
+}
+
+.main-content .btn-primary:hover {
+    background-color: #B80010;
+    border-color: #B80010;
+    color: white;
+}
+
+.main-content .btn-outline-primary {
+    color: #d10017;
+    border-color: #d10017;
+}
+
+.main-content .btn-outline-primary:hover {
+    background-color: #d10017;
+    border-color: #d10017;
+    color: white;
 }
 
 /* Responsive design */

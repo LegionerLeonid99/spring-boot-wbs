@@ -53,7 +53,20 @@ public class QuestionsRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    public Optional<Question> findByTextAndCategory(String text, String category) {
+        String sql = "SELECT * FROM questions WHERE text = ? AND (category = ? OR (category IS NULL AND ? IS NULL))";
+        List<Question> results = jdbcTemplate.query(sql, questionRowMapper, text, category, category);
+        return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
+    }
+
     public Question save(Question question) {
+        // Check if question already exists
+        Optional<Question> existing = findByTextAndCategory(question.getText(), question.getCategory());
+        if (existing.isPresent()) {
+            // Return existing question instead of inserting duplicate
+            return existing.get();
+        }
+
         if (question.getId() == null) {
             return insert(question);
         } else {

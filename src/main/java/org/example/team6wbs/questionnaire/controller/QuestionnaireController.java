@@ -1,6 +1,11 @@
 package org.example.team6wbs.questionnaire.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import org.example.team6wbs.analytics.Complexity;
+import org.example.team6wbs.analytics.entity.Result;
+import org.example.team6wbs.analytics.service.AnalyticsService;
+import org.example.team6wbs.analytics.service.ResultService;
 import org.example.team6wbs.complexity.record.CaseSeverityThresholds;
 import org.example.team6wbs.complexity.record.ReferralDecisionResult;
 import org.example.team6wbs.complexity.record.ReferralLevel;
@@ -10,8 +15,14 @@ import org.example.team6wbs.questionnaire.dto.QuestionSummaryDto;
 import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Session;
 import org.example.team6wbs.questionnaire.entity.SessionAnswer;
+import org.example.team6wbs.questionnaire.repository.QuestionnaireSessionRepository;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
+import org.example.team6wbs.questionnaire.service.PatientCasePdfService;
+import org.example.team6wbs.login.repository.LoginRepository;
 import org.example.team6wbs.viewQuestionnaireResults.QuestionnaireResults;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -34,12 +45,27 @@ public class QuestionnaireController {
 
     private final QuestionnaireService questionnaireService;
     private final SeverityScoringService severityScoringService;
+    private final PatientCasePdfService patientCasePdfService;
+    private final LoginRepository loginRepository;
+    private final QuestionnaireSessionRepository questionnaireSessionRepository;
+    private final ResultService resultService;
+    private final AnalyticsService analyticsService;
     private static final Logger log = LoggerFactory.getLogger(QuestionnaireController.class);
 
     public QuestionnaireController(QuestionnaireService questionnaireService,
-                                   SeverityScoringService severityScoringService) {
+                                   SeverityScoringService severityScoringService,
+                                   PatientCasePdfService patientCasePdfService,
+                                   LoginRepository loginRepository,
+                                   QuestionnaireSessionRepository questionnaireSessionRepository,
+                                   ResultService resultService,
+                                   AnalyticsService analyticsService) {
         this.questionnaireService = questionnaireService;
         this.severityScoringService = severityScoringService;
+        this.patientCasePdfService = patientCasePdfService;
+        this.loginRepository = loginRepository;
+        this.questionnaireSessionRepository = questionnaireSessionRepository;
+        this.resultService = resultService;
+        this.analyticsService = analyticsService;
     }
 
     @GetMapping("/start")
@@ -224,7 +250,9 @@ public class QuestionnaireController {
     }
 
     @GetMapping("/complete")
-    public String completeQuestionnaire(HttpSession session, @RequestParam("sessionId") Long sessionId,
+    public String completeQuestionnaire(HttpServletRequest request,
+                                        HttpSession session,
+                                        @RequestParam("sessionId") Long sessionId,
                                         Model model) {
         // Require login to access questionnaire
         if (session.getAttribute("loggedInUser") == null) {
@@ -301,9 +329,31 @@ public class QuestionnaireController {
                     "SESSION-" + sessionId
             );
 
+            // Persist results (insert history row)
+            try {
+                questionnaireSessionRepository.saveResults(
+                        sessionId,
+                        questionnaireSession.getSessionType().toString(),
+                        "PAT_CASE" + sessionId,
+                        result.referralLevel().toString(),
+                        result.guidance(),
+                        detailedSummary.toString()
+                );
+            } catch (Exception e) {
+                log.error("Failed to save results for session {}: {}", sessionId, e.getMessage(), e);
+            }
+
             model.addAttribute("results", results);
             model.addAttribute("result", result);
             model.addAttribute("sessionId", sessionId);
+
+            // Analytics
+            Result analyticResult = new Result(
+                    1L,
+                    (result.referralLevel() == ReferralLevel.REFERRAL || result.referralLevel() == ReferralLevel.URGENT_REFERRAL ? Complexity.COMPLEX : Complexity.NON_COMPLEX),
+                    this.analyticsService.getLocation(request)
+            );
+            this.resultService.save(analyticResult);
 
             return "viewResults";
         } catch (Exception e) {
@@ -390,6 +440,20 @@ public class QuestionnaireController {
                     detailedSummary.toString(),
                     "SESSION-" + sessionId
             );
+
+            // Persist results (insert or update)
+            try {
+                questionnaireSessionRepository.saveResults(
+                        sessionId,
+                        questionnaireSession.getSessionType().toString(),
+                        "PAT_CASE" + sessionId,
+                        result.referralLevel().toString(),
+                        result.guidance(),
+                        detailedSummary.toString()
+                );
+            } catch (Exception e) {
+                log.error("Failed to save results for session {}: {}", sessionId, e.getMessage(), e);
+            }
 
             model.addAttribute("results", results);
             model.addAttribute("result", result);
@@ -529,6 +593,109 @@ public class QuestionnaireController {
             redirectAttributes.addFlashAttribute("error", "Error confirming: " + e.getMessage());
             redirectAttributes.addAttribute("sessionId", sessionId);
             return "redirect:/questionnaire/summary";
+        }
+    }
+
+    @GetMapping("/viewResults/download-pdf")
+    public ResponseEntity<byte[]> downloadPatientCasePdf(HttpSession session, @RequestParam("sessionId") Long sessionId) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        try {
+            // Get session to retrieve initial weight
+            Session questionnaireSession = questionnaireService.getSession(sessionId);
+            Long initialWeight = questionnaireSession.getInitialWeight();
+
+            List<SessionAnswer> sessionAnswers = questionnaireService.getSessionAnswers(sessionId);
+
+            if (sessionAnswers.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            // Build map of questionId -> answerId for scoring
+            Map<Long, Long> selectedAnswers = sessionAnswers.stream()
+                    .collect(Collectors.toMap(
+                            sa -> sa.getQuestion().getId(),
+                            sa -> sa.getAnswer().getId()
+                    ));
+
+            // Calculate complexity score using SeverityScoringService
+            ReferralDecisionResult result = severityScoringService.evaluate(selectedAnswers);
+
+            int providedInitial = initialWeight == null ? 0 : initialWeight.intValue();
+
+            if (providedInitial != 0) {
+                CaseSeverityThresholds thresholds = severityScoringService.getThresholds();
+                int combinedWeight = result.totalWeight() + providedInitial;
+                ReferralLevel level;
+                String guidance;
+
+                if (combinedWeight >= thresholds.urgentReferral()) {
+                    level = ReferralLevel.URGENT_REFERRAL;
+                    guidance = "Urgent referral is strongly recommended.";
+                } else if (combinedWeight >= thresholds.referral()) {
+                    level = ReferralLevel.REFERRAL;
+                    guidance = "Referral recommended when convenient.";
+                } else {
+                    level = ReferralLevel.MONITOR;
+                    guidance = "Continue monitoring within current care pathway.";
+                }
+
+                // Replace result with combined-weight result for display
+                result = new ReferralDecisionResult(combinedWeight, level, guidance);
+            }
+
+            // Build detailed summary with question texts and answer texts
+            StringBuilder detailedSummary = new StringBuilder();
+
+            for (SessionAnswer sa : sessionAnswers) {
+                // Load full question and answer details for display
+                QuestionDto questionDto = questionnaireService.getQuestionById(sa.getQuestion().getId());
+                Answer answer = questionnaireService.getAnswerById(sa.getAnswer().getId());
+
+                // Detailed summary (with texts)
+                detailedSummary.append("<strong>Question ").append(sa.getQuestion().getId())
+                        .append(":</strong> ").append(questionDto.getText())
+                        .append("<br/><strong>Answer:</strong> ")
+                        .append(answer.getText())
+                        .append("<br/><br/>");
+            }
+
+            // Create results object with detailed information
+            QuestionnaireResults results = new QuestionnaireResults(
+                    result.referralLevel().toString(),
+                    "You answered " + sessionAnswers.size() + " question(s). " + result.guidance(),
+                    detailedSummary.toString(),
+                    "SESSION-" + sessionId
+            );
+
+            // Ensure user is loaded (since it's lazy-loaded)
+            if (questionnaireSession.getUser() != null && questionnaireSession.getUser().getId() != null) {
+                org.example.team6wbs.login.entity.User user = loginRepository.findById(
+                        questionnaireSession.getUser().getId()).orElse(null);
+                if (user != null) {
+                    questionnaireSession.setUser(user);
+                }
+            }
+
+            // Generate PDF
+            byte[] pdfBytes = patientCasePdfService.generatePatientCasePdf(
+                    results, result, questionnaireSession, initialWeight, sessionAnswers);
+
+            // Set response headers
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_PDF);
+            headers.setContentDispositionFormData("attachment", "patient-case-result-" + sessionId + ".pdf");
+            headers.setContentLength(pdfBytes.length);
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(pdfBytes);
+        } catch (Exception e) {
+            log.error("Error generating PDF for sessionId: {}", sessionId, e);
+            return ResponseEntity.status(500).build();
         }
     }
 }

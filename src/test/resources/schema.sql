@@ -4,6 +4,10 @@ DROP TABLE IF EXISTS form_answer;
 DROP TABLE IF EXISTS form_response;
 DROP TABLE IF EXISTS form_questions;
 
+-- Analytics schema cleanup
+DROP TABLE IF EXISTS results;
+DROP TABLE IF EXISTS locations;
+
 -- Table for form questions
 CREATE TABLE form_questions (
                                 id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -129,17 +133,17 @@ INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
 
 
 CREATE TABLE IF NOT EXISTS locations (
-                                         id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                                         latitude DOUBLE,
-                                         longitude DOUBLE,
-                                         description TEXT
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    latitude DOUBLE,
+    longitude DOUBLE,
+    description TEXT
 ) ENGINE = InnoDB;
 
 CREATE TABLE IF NOT EXISTS results (
-                                       id BIGINT PRIMARY KEY AUTO_INCREMENT,
-                                       author_id BIGINT,
-                                       complexity ENUM('Complex', 'Non-complex'),
-                                       location_id BIGINT,
-                                       time TIMESTAMP,
-                                       FOREIGN KEY (location_id) REFERENCES locations(id)
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    author_id BIGINT,
+    complexity ENUM('Complex', 'Non-complex'),
+    location_id BIGINT,
+    time TIMESTAMP,
+    FOREIGN KEY (location_id) REFERENCES locations(id)
 ) ENGINE = InnoDB;

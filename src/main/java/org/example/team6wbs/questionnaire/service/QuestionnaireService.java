@@ -4,6 +4,7 @@ import org.example.team6wbs.questionnaire.repository.AnswerRepository;
 import org.example.team6wbs.questionnaire.repository.QuestionsRepository;
 import org.example.team6wbs.questionnaire.repository.SessionAnswerRepository;
 import org.example.team6wbs.questionnaire.repository.SessionRepository;
+import org.example.team6wbs.questionnaire.repository.QuizResultRepository;
 import org.example.team6wbs.questionnaire.dto.AnswerDto;
 import org.example.team6wbs.questionnaire.dto.QuestionDto;
 import org.example.team6wbs.questionnaire.dto.QuestionSummaryDto;
@@ -11,31 +12,44 @@ import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Question;
 import org.example.team6wbs.questionnaire.entity.Session;
 import org.example.team6wbs.questionnaire.entity.SessionAnswer;
+import org.example.team6wbs.questionnaire.entity.QuizResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 @Service
 @Transactional
 public class QuestionnaireService {
 
+    private static final Logger log = LoggerFactory.getLogger(QuestionnaireService.class);
+
     private final QuestionsRepository questionsRepository;
     private final AnswerRepository answerRepository;
     private final SessionRepository sessionRepository;
     private final SessionAnswerRepository sessionAnswerRepository;
+    private final QuizResultRepository quizResultRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public QuestionnaireService(
             QuestionsRepository questionsRepository,
             AnswerRepository answerRepository,
             SessionRepository sessionRepository,
-            SessionAnswerRepository sessionAnswerRepository) {
+            SessionAnswerRepository sessionAnswerRepository,
+            QuizResultRepository quizResultRepository) {
         this.questionsRepository = questionsRepository;
         this.answerRepository = answerRepository;
         this.sessionRepository = sessionRepository;
         this.sessionAnswerRepository = sessionAnswerRepository;
+        this.quizResultRepository = quizResultRepository;
     }
 
     public QuestionDto getFirstQuestion() {
@@ -155,6 +169,10 @@ public class QuestionnaireService {
         return sessionRepository.findByUserId(user.getId());
     }
 
+    public List<Session> getAllEducationalSessions() {
+        return sessionRepository.findBySessionType(Session.SessionType.EDUCATIONAL);
+    }
+
     public Session getSession(Long sessionId) {
         return sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new RuntimeException("Session not found: " + sessionId));
@@ -255,6 +273,54 @@ public class QuestionnaireService {
         return summaries;
     }
 
+    // New helper to save or update QuizResult within transactional boundary
+    public void saveOrUpdateQuizResult(Long sessionId,
+                                       String userResult,
+                                       String userExplanation,
+                                       String correctResult,
+                                       String feedback,
+                                       boolean isCorrect,
+                                       String questionAnswersJson) {
+        log.debug("saveOrUpdateQuizResult called for sessionId={}, userResult={}, isCorrect={}", sessionId, userResult, isCorrect);
+        // Ensure session exists
+        Session session = getSession(sessionId);
+
+        java.util.Optional<QuizResult> existing = quizResultRepository.findBySessionId(sessionId);
+        QuizResult saved;
+        if (existing.isPresent()) {
+            QuizResult qr = existing.get();
+            qr.setUserResult(userResult);
+            qr.setUserExplanation(userExplanation);
+            qr.setCorrectResult(correctResult);
+            qr.setFeedback(feedback);
+            qr.setIsCorrect(isCorrect);
+            qr.setQuestionAnswersJson(questionAnswersJson);
+            saved = quizResultRepository.save(qr);
+            log.info("Updated existing QuizResult id={} for session={}", saved.getId(), sessionId);
+        } else {
+            QuizResult qr = new QuizResult(session, userResult, userExplanation, correctResult, feedback, isCorrect, questionAnswersJson);
+            saved = quizResultRepository.save(qr);
+            log.info("Inserted new QuizResult id={} for session={}", saved.getId(), sessionId);
+        }
+
+        // Force flush to ensure SQL is executed now and verify
+        try {
+            entityManager.flush();
+            java.util.Optional<QuizResult> verify = quizResultRepository.findBySessionId(sessionId);
+            if (verify.isPresent()) {
+                log.info("Post-flush verification: QuizResult exists id={} for session={}", verify.get().getId(), sessionId);
+            } else {
+                log.warn("Post-flush verification: QuizResult NOT found for session={}", sessionId);
+            }
+        } catch (Exception e) {
+            log.error("Error during flush/verification for session {}: {}", sessionId, e.getMessage(), e);
+        }
+    }
+
+    public java.util.Optional<QuizResult> findQuizResultBySessionId(Long sessionId) {
+        return quizResultRepository.findBySessionId(sessionId);
+    }
+
     public void removeAnswerForQuestion(Long sessionId, Long questionId) {
         Optional<SessionAnswer> sessionAnswer = sessionAnswerRepository.findBySessionAndQuestion(sessionId, questionId);
         if (sessionAnswer.isPresent()) {
@@ -268,6 +334,25 @@ public class QuestionnaireService {
 
     public Session updateSession(Session session) {
         return sessionRepository.save(session);
+    }
+
+    public boolean hasQuizResult(Long sessionId) {
+        return quizResultRepository.existsBySessionId(sessionId);
+    }
+
+    public void deleteSession(Long sessionId) {
+        // Verify session exists (will throw exception if not found)
+        getSession(sessionId);
+
+        // Delete child records first to avoid foreign key constraint violations
+        // Delete quiz results
+        quizResultRepository.deleteBySessionId(sessionId);
+
+        // Delete session answers
+        sessionAnswerRepository.deleteBySessionId(sessionId);
+
+        // Finally, delete the session itself
+        sessionRepository.deleteById(sessionId);
     }
 
     private void markSavedAnswer(QuestionDto questionDto, Long sessionId) {

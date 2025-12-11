@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: commonHead('Register')}"></head>
 <!-- page-specific stylesheet after head replacement -->
 <link rel="stylesheet" href="/register.css">
@@ -8,7 +8,8 @@
 <!-- include navbar fragment and mark current page for active links -->
 <header th:replace="~{fragments/head :: navbar(currentPage='register')}"></header>
 
-<div class="formcontainer">
+<main class="container py-4" style="flex: 1 0 auto;">
+  <div class="formcontainer">
     <form action="/register" method="post">
         <h2>Create An Account</h2>
 
@@ -32,11 +33,25 @@
             <div class="form-text">Select a role for the new account. Admins may assign Senior Staff.</div>
         </div>
 
+        <!-- Hospital assignment dropdown - Admin only -->
+        <div class="mb-3" th:if="${session.userRole == 'ADMIN'}">
+            <label for="hospitalId" class="form-label">Assign to Hospital:</label>
+            <select id="hospitalId" name="hospitalId" class="form-select">
+                <option value="">-- Select Hospital (Optional) --</option>
+                <option th:each="hospital : ${hospitals}"
+                        th:value="${hospital.id()}"
+                        th:text="${hospital.name()}">
+                </option>
+            </select>
+            <div class="form-text">Assign senior staff to a specific hospital.</div>
+        </div>
+
         <button type="submit" class="btn btn-primary">Create Account</button>
     </form>
+  </div>
+</main>
 
-</div>
-
+<footer th:replace="~{fragments/footer :: footer}"></footer>
 
 </body>
 </html>
