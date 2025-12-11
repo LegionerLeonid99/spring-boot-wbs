@@ -1,6 +1,8 @@
 package org.example.team6wbs.dashboard;
 
+import jakarta.servlet.http.HttpSession;
 import org.example.team6wbs.analytics.service.ResultService;
+import org.example.team6wbs.login.entity.Role;
 import org.example.team6wbs.utility.Pair;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,7 +20,7 @@ public class AdminDashboardController {
     }
 
     @GetMapping("/admin/dashboard")
-    public ModelAndView adminDashboard(){
+    public ModelAndView adminDashboard(HttpSession session){
         ModelAndView modelAndView = new ModelAndView("dashboards/admin-dashboard");
 
         // Get user role from session

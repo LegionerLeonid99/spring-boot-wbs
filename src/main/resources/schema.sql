@@ -4,6 +4,10 @@ DROP TABLE IF EXISTS form_answer;
 DROP TABLE IF EXISTS form_response;
 DROP TABLE IF EXISTS form_questions;
 
+-- Analytics schema cleanup
+DROP TABLE IF EXISTS results;
+DROP TABLE IF EXISTS results;
+
 -- Table for form questions
 CREATE TABLE form_questions (
                                 id BIGINT PRIMARY KEY AUTO_INCREMENT,
