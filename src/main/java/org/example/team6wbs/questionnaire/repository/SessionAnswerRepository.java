@@ -151,4 +151,9 @@ public class SessionAnswerRepository {
         String sql = "DELETE FROM session_answers WHERE question_id = ?";
         jdbcTemplate.update(sql, questionId);
     }
+
+    public void deleteBySessionId(long sessionId) {
+        String sql = "DELETE FROM session_answers WHERE session_id = ?";
+        jdbcTemplate.update(sql, sessionId);
+    }
 }

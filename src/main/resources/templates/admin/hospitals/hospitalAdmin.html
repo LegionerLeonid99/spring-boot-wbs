@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{fragments/head :: commonHead('Hospital Management - Admin')}"></th:block>
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, #B11218 0%, #E1071F 50%, #B80010 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        .hospital-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-bottom: 1rem;
+        }
+        .hospital-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        }
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .btn-add {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            border: none;
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+        .btn-add:hover {
+            transform: translateY(-2px);
+            color: white;
+        }
+        .btn-edit {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            border: none;
+            color: white;
+        }
+        .btn-edit:hover {
+            color: white;
+        }
+        .btn-deactivate {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            color: white;
+        }
+        .btn-deactivate:hover {
+            color: white;
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #B11218 0%, #E1071F 50%, #B80010 100%);
+            color: white;
+            border-radius: 0.5rem 0.5rem 0 0;
+        }
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        .search-box {
+            border-radius: 25px;
+            padding: 0.6rem 1.2rem;
+            border: 2px solid #e0e0e0;
+            transition: border-color 0.2s ease;
+        }
+        .search-box:focus {
+            border-color: #B11218;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(177, 18, 24, 0.1);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #dee2e6;
+        }
+    </style>
+</head>
+<body>
+<header th:replace="~{fragments/head :: navbar(currentPage='admin')}"></header>
+
+<main class="container py-4" style="flex: 1 0 auto;">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="mb-0"><i class="bi bi-hospital me-2"></i>Hospital Management</h1>
+                <p class="mb-0 mt-2" style="opacity: 0.9;">Manage hospitals in the system</p>
+            </div>
+            <div>
+                <a th:if="${session.userRole == 'ADMIN'}" href="/adminDashboard" class="btn btn-light me-2"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+                <a th:if="${session.userRole == 'SENIOR_STAFF'}" href="/seniorStaffDashboard" class="btn btn-light me-2"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+                <button th:if="${session.userRole == 'ADMIN'}" type="button" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addHospitalModal">
+                    <i class="bi bi-plus-lg me-1"></i> Add Hospital
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Hospital Count -->
+    <div class="d-flex justify-content-end mb-3">
+        <span class="text-muted" th:text="${#lists.size(hospitals)} + ' hospital(s) found'"></span>
+    </div>
+
+    <!-- Hospitals Table -->
+    <div class="table-container">
+        <div class="table-responsive" th:if="${not #lists.isEmpty(hospitals)}">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Location</th>
+                        <th scope="col">Contact Info</th>
+                        <th scope="col">Status</th>
+                        <th th:if="${session.userRole == 'ADMIN'}" scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="hospital, iterStat : ${hospitals}">
+                        <td th:text="${iterStat.index + 1}"></td>
+                        <td><strong th:text="${hospital.name}"></strong></td>
+                        <td><i class="bi bi-geo-alt text-muted me-1"></i><span th:text="${hospital.location}"></span></td>
+                        <td><i class="bi bi-telephone text-muted me-1"></i><span th:text="${hospital.contactInfo}"></span></td>
+                        <td>
+                            <span th:class="${hospital.isActive} ? 'status-badge status-active' : 'status-badge status-inactive'">
+                                <i th:class="${hospital.isActive} ? 'bi bi-check-circle me-1' : 'bi bi-x-circle me-1'"></i>
+                                <span th:text="${hospital.statusLabel}"></span>
+                            </span>
+                        </td>
+                        <td th:if="${session.userRole == 'ADMIN'}" class="text-end">
+                            <button class="btn btn-sm btn-edit me-1"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#editHospitalModal"
+                                    th:data-id="${hospital.id}"
+                                    th:data-name="${hospital.name}"
+                                    th:data-location="${hospital.location}"
+                                    th:data-contactinfo="${hospital.contactInfo}"
+                                    title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button th:if="${hospital.isActive}"
+                                    class="btn btn-sm btn-deactivate"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#confirmDeactivateModal"
+                                    th:data-id="${hospital.id}"
+                                    th:data-name="${hospital.name}"
+                                    title="Deactivate">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(hospitals)}" class="empty-state">
+            <i class="bi bi-hospital"></i>
+            <h4>No Hospitals Found</h4>
+            <p th:if="${session.userRole == 'ADMIN'}">Get started by adding your first hospital.</p>
+            <p th:if="${session.userRole != 'ADMIN'}">No hospitals have been added to the system yet.</p>
+            <button th:if="${session.userRole == 'ADMIN'}" type="button" class="btn btn-add" data-bs-toggle="modal" data-bs-target="#addHospitalModal">
+                <i class="bi bi-plus-lg me-1"></i> Add Hospital
+            </button>
+        </div>
+    </div>
+</main>
+
+<!-- Admin-only Modals -->
+<th:block th:if="${session.userRole == 'ADMIN'}">
+<!-- Add Hospital Modal -->
+<div class="modal fade" id="addHospitalModal" tabindex="-1" aria-labelledby="addHospitalModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addHospitalModalLabel"><i class="bi bi-plus-circle me-2"></i>Add New Hospital</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/admin/hospitals/add}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="addName" class="form-label">Hospital Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="addName" name="name" required placeholder="Enter hospital name">
+                    </div>
+                    <div class="mb-3">
+                        <label for="addLocation" class="form-label">Location <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="addLocation" name="location" required placeholder="Enter location">
+                    </div>
+                    <div class="mb-3">
+                        <label for="addContactInfo" class="form-label">Contact Information <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="addContactInfo" name="contactInfo" rows="3" required placeholder="Enter contact details (phone, email, etc.)"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-add">
+                        <i class="bi bi-check-lg me-1"></i> Save Hospital
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Hospital Modal -->
+<div class="modal fade" id="editHospitalModal" tabindex="-1" aria-labelledby="editHospitalModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editHospitalModalLabel"><i class="bi bi-pencil me-2"></i>Edit Hospital</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editHospitalForm" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="editName" class="form-label">Hospital Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="editName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editLocation" class="form-label">Location <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="editLocation" name="location" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editContactInfo" class="form-label">Contact Information <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="editContactInfo" name="contactInfo" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-edit">
+                        <i class="bi bi-check-lg me-1"></i> Update Hospital
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Deactivate Modal -->
+<div class="modal fade" id="confirmDeactivateModal" tabindex="-1" aria-labelledby="confirmDeactivateModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="confirmDeactivateModalLabel"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Deactivation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="deactivateHospitalForm" method="post">
+                <div class="modal-body">
+                    <p>Are you sure you want to deactivate <strong id="deactivateHospitalName"></strong>?</p>
+                    <p class="text-muted mb-0">This action can be reversed by an administrator.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-1"></i> Deactivate
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</th:block>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<th:block th:if="${session.userRole == 'ADMIN'}">
+<script>
+    // Populate Edit Modal with data from the clicked row
+    document.getElementById('editHospitalModal').addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        const name = button.getAttribute('data-name');
+        const location = button.getAttribute('data-location');
+        const contactInfo = button.getAttribute('data-contactinfo');
+
+        document.getElementById('editHospitalForm').action = '/admin/hospitals/edit/' + id;
+        document.getElementById('editName').value = name;
+        document.getElementById('editLocation').value = location;
+        document.getElementById('editContactInfo').value = contactInfo;
+    });
+
+    // Populate Deactivate Modal with data from the clicked row
+    document.getElementById('confirmDeactivateModal').addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        const name = button.getAttribute('data-name');
+
+        document.getElementById('deactivateHospitalForm').action = '/admin/hospitals/deactivate/' + id;
+        document.getElementById('deactivateHospitalName').textContent = name;
+    });
+</script>
+</th:block>
+</body>
+</html>

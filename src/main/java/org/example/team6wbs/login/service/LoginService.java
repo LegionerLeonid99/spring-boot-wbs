@@ -1,5 +1,6 @@
 package org.example.team6wbs.login.service;
 
+import org.example.team6wbs.hospitals.repository.HospitalRepository;
 import org.example.team6wbs.login.entity.Role;
 import org.example.team6wbs.login.entity.User;
 import org.example.team6wbs.login.repository.LoginRepository;
@@ -7,10 +8,12 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class LoginService {
-    public final LoginRepository loginRepository ;
+    public final LoginRepository loginRepository;
+    private final HospitalRepository hospitalRepository;
 
-    public LoginService(LoginRepository loginRepository) {
+    public LoginService(LoginRepository loginRepository, HospitalRepository hospitalRepository) {
         this.loginRepository = loginRepository;
+        this.hospitalRepository = hospitalRepository;
     }
 
     public boolean login(String username, String password) {
@@ -35,7 +38,7 @@ public class LoginService {
         return user != null && user.getRole() == Role.ADMIN;
     }
 
-    public void registerUser(String username, String password, String role) {
+    public void registerUser(String username, String password, String role, Long hospitalId) {
         User user = new User();
         user.setUsername(username);
         user.setPassword(password);
@@ -49,6 +52,12 @@ public class LoginService {
         } else {
             user.setRole(Role.STAFF);
         }
+
+        // Assign hospital if provided
+        if (hospitalId != null) {
+            hospitalRepository.findById(hospitalId).ifPresent(user::setHospital);
+        }
+
         loginRepository.save(user);
     }
 

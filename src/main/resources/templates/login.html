@@ -7,7 +7,8 @@
 <!-- include navbar with named parameter to satisfy fragment signature -->
 <header th:replace="~{fragments/head :: navbar(currentPage='login')}"></header>
 
-<div class="formcontainer">
+<main class="container py-4" style="flex: 1 0 auto;">
+  <div class="formcontainer">
     <!-- Show login form only if user is NOT logged in -->
     <div th:if="${session.loggedInUser == null}">
         <form action="/login" method="post">
@@ -27,7 +28,8 @@
         <p>Welcome, <span th:text="${session.loggedInUser.username}">User</span>!</p>
         <a href="/login/logout" class="btn btn-danger">Logout</a>
     </div>
-</div>
+  </div>
+</main>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 

@@ -1,16 +1,29 @@
 <!-- File: src/main/resources/templates/fragments/head.html -->
-<head th:fragment="commonHead(title)">
+<head xmlns:th="http://www.thymeleaf.org" th:fragment="commonHead(title)">
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title th:text="${title}">Team6WBS</title>
+    <!-- Use th:href so Thymeleaf resolves context path; put homepage.css in /static -->
+    <link rel="stylesheet" th:href="@{/homepage.css}"/>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <!-- global dashboard styles (small, safe) -->
     <link th:href="@{/css/dashboards.css}" rel="stylesheet"/>
     <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
         body {
             font-family: 'Montserrat', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+        }
+        main, .main-content {
+            flex: 1 0 auto;
         }
         .navbar-custom {
             background-color: #ffffff;
@@ -57,6 +70,11 @@
         .navbar-custom .nav-link:hover {
             color: #dc3545;
         }
+        .navbar-custom .nav-link.active {
+            color: #dc3545;
+            font-weight: 600;
+            border-bottom: 2px solid #dc3545;
+        }
     </style>
 </head>
 
@@ -80,30 +98,44 @@
                     <!-- Show 'Dashboard', 'Editor', and 'Form Editor' links only for ADMIN role -->
                     <th:block th:if="${session.userRole == 'ADMIN'}">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${currentPage == 'editor'} ? ' active'" th:href="@{/editor}">Account Editor</a>
+                            <a class="nav-link" th:classappend="${currentPage == 'editor'} ? ' active'" th:href="@{/accounts}">Account Editor</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${currentPage == 'adminDashboard'} ? ' active'" th:href="@{/dashboard}">Dashboard</a> <!-- Admin Dashboard -->
+                            <a class="nav-link" th:classappend="${currentPage == 'admin-dashboard'} ? ' active'" th:href="@{/dashboard}">Dashboard</a> <!-- Admin Dashboard -->
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${currentPage == 'formEditor'} ? ' active'" th:href="@{/form-editor}">Form Editor</a>
+                            <a class="nav-link" th:classappend="${currentPage == 'formEditor'} ? ' active'" th:href="@{/admin/forms/1/edit}">Form Editor</a>
+                        </li>
+                        <!-- Show 'Logout' link when logged in (helps on reloads) -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="/login/logout">Logout</a>
                         </li>
                     </th:block>
 
                     <!-- SENIOR_STAFF: show dashboard and account creation, remove editing controls -->
                     <th:block th:if="${session.userRole == 'SENIOR_STAFF'}">
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${currentPage == 'seniorStaffDashboard'} ? ' active'" th:href="@{/seniorStaffDashboard}">Dashboard</a>
+                            <a class="nav-link" th:classappend="${currentPage == 'seniorStaffDashboard'} ? ' active'" th:href="@{/seniorStaffDashboard}">Senior Staff Dashboard</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" th:href="@{/register}">Create Account</a>
                         </li>
+                        <!-- Show 'Logout' link when logged in (helps on reloads) -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="/login/logout">Logout</a>
+                        </li>
                     </th:block>
 
-                    <!-- Show 'Logout' link when logged in -->
-                    <li class="nav-item" th:if="${session.loggedInUser != null}">
-                        <a class="nav-link" href="/login/logout">Logout</a>
-                    </li>
+                    <!-- STAFF: show only dashboard link -->
+                    <th:block th:if="${session.userRole == 'STAFF'}">
+                        <li class="nav-item">
+                            <a class="nav-link" th:classappend="${currentPage == 'seniorStaffDashboard'} ? ' active'" th:href="@{/staffDashboard}">Dashboard</a>
+                        </li>
+                        <!-- Show 'Logout' link when logged in (helps on reloads) -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="/login/logout">Logout</a>
+                        </li>
+                    </th:block>
                 </ul>
             </div>
         </div>

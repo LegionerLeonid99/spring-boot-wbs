@@ -2,6 +2,7 @@ package org.example.team6wbs.form.dto;
 
 import jakarta.validation.constraints.NotNull;
 
+// DTO for submitting an answer to a specific question in a form
 public class AnswerRequest {
 
     @NotNull

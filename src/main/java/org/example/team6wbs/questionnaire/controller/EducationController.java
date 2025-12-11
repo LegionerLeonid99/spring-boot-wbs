@@ -9,7 +9,14 @@ import org.example.team6wbs.questionnaire.service.AiService;
 import org.example.team6wbs.questionnaire.service.QuestionAdminService;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.example.team6wbs.questionnaire.service.ScenarioAdminService;
+import org.example.team6wbs.questionnaire.service.QuizPdfService;
+import org.example.team6wbs.login.repository.LoginRepository;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.example.team6wbs.questionnaire.dto.ScenarioDto;
+import org.example.team6wbs.questionnaire.entity.QuizResult;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -23,27 +30,39 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Controller
 @RequestMapping("/questionnaire/education")
 public class EducationController {
+
+    private static final Logger log = LoggerFactory.getLogger(EducationController.class);
 
     private final QuestionAdminService questionAdminService;
     private final AiService aiService;
     private final SeverityScoringService severityScoringService;
     private final ScenarioAdminService scenarioAdminService;
     private final QuestionnaireService questionnaireService;
+    private final ObjectMapper objectMapper;
+    private final QuizPdfService quizPdfService;
+    private final LoginRepository loginRepository;
 
     public EducationController(QuestionAdminService questionAdminService,
                                AiService aiService,
                                SeverityScoringService severityScoringService,
                                ScenarioAdminService scenarioAdminService,
-                               QuestionnaireService questionnaireService) {
+                               QuestionnaireService questionnaireService,
+                               QuizPdfService quizPdfService,
+                               LoginRepository loginRepository) {
         this.questionAdminService = questionAdminService;
         this.aiService = aiService;
         this.severityScoringService = severityScoringService;
         this.scenarioAdminService = scenarioAdminService;
         this.questionnaireService = questionnaireService;
+        this.objectMapper = new ObjectMapper();
+        this.quizPdfService = quizPdfService;
+        this.loginRepository = loginRepository;
     }
 
     @GetMapping("/options")
@@ -52,6 +71,30 @@ public class EducationController {
         if (session.getAttribute("loggedInUser") == null) {
             return "redirect:/login";
         }
+
+        log.debug("=== Options Endpoint ===");
+        log.debug("SessionId: {}", sessionId);
+
+        // Store the current progress URL for resuming (when mode is null, user hasn't selected a mode yet)
+        try {
+            org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
+            String previousUrl = questionnaireSession.getCurrentProgressUrl();
+            log.debug("Previous progress URL: {}", previousUrl);
+
+            // Only set options URL if no more specific URL is already set (e.g., don't overwrite categories/scenarios/quiz URLs)
+            if (previousUrl == null || (!previousUrl.contains("/categories") && !previousUrl.contains("/scenarios") && !previousUrl.contains("/quiz"))) {
+                String progressUrl = "/questionnaire/education/options?sessionId=" + sessionId;
+                questionnaireSession.setCurrentProgressUrl(progressUrl);
+                questionnaireService.updateSession(questionnaireSession);
+                log.info("Saved options progress URL for session {}: {} (overwrote: {})", sessionId, progressUrl, previousUrl);
+            } else {
+                log.debug("Skipping options URL update - more specific URL already exists: {}", previousUrl);
+            }
+        } catch (Exception e) {
+            log.error("Error saving options progress URL for sessionId: {}", sessionId, e);
+        }
+
+        log.debug("=== End Options Endpoint ===");
 
         model.addAttribute("sessionId", sessionId);
         return "questionnaire/education/options";
@@ -66,12 +109,35 @@ public class EducationController {
             return "redirect:/login";
         }
 
+        log.debug("=== Categories Endpoint ===");
+        log.debug("SessionId: {}, Mode: {}", sessionId, mode);
+
         // Store the education mode in the session entity
         if (mode != null && (mode.equals("generate") || mode.equals("quiz") || mode.equals("test"))) {
             org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
             questionnaireSession.setEducationMode(mode);
+
+            // Store the current progress URL for resuming (for quiz mode)
+            // Only update if no more specific URL is already set (e.g., don't overwrite scenarios/quiz URLs)
+            if (mode.equals("quiz")) {
+                String currentUrl = questionnaireSession.getCurrentProgressUrl();
+                log.debug("Current progress URL before update: {}", currentUrl);
+
+                // Only set categories URL if we don't already have a scenarios or quiz URL
+                if (currentUrl == null || (!currentUrl.contains("/scenarios") && !currentUrl.contains("/quiz"))) {
+                    String progressUrl = "/questionnaire/education/categories?sessionId=" + sessionId + "&mode=" + mode;
+                    questionnaireSession.setCurrentProgressUrl(progressUrl);
+                    log.info("Saved categories progress URL for session {}: {}", sessionId, progressUrl);
+                } else {
+                    log.debug("Skipping categories URL update - more specific URL already exists: {}", currentUrl);
+                }
+            }
+
             questionnaireService.updateSession(questionnaireSession);
+            log.debug("Session updated. Final progress URL: {}", questionnaireSession.getCurrentProgressUrl());
         }
+
+        log.debug("=== End Categories Endpoint ===");
 
         model.addAttribute("sessionId", sessionId);
         model.addAttribute("categories", QuestionCategory.values());
@@ -89,14 +155,53 @@ public class EducationController {
             return "redirect:/login";
         }
 
+        log.debug("=== Scenarios Endpoint ===");
+        log.debug("SessionId: {}, Category: {}, Mode: {}", sessionId, category, mode);
+
         try {
+            // Store category and current progress URL for resuming (for quiz mode)
+            // ALWAYS save the scenarios URL when mode is quiz (overwrite any previous URL)
+            String modeTrimmed = mode != null ? mode.trim() : null;
+            boolean isQuizMode = "quiz".equals(modeTrimmed);
+
+            log.debug("Mode check - Original: '{}', Trimmed: '{}', IsQuizMode: {}", mode, modeTrimmed, isQuizMode);
+
+            if (isQuizMode) {
+                org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
+                String previousUrl = questionnaireSession.getCurrentProgressUrl();
+                log.debug("Previous progress URL: {}", previousUrl);
+
+                questionnaireSession.setEducationCategory(category);
+                String progressUrl = "/questionnaire/education/scenarios?sessionId=" + sessionId + "&category=" + category + "&mode=" + modeTrimmed;
+                questionnaireSession.setCurrentProgressUrl(progressUrl);
+
+                // Force update - make sure it's persisted
+                questionnaireService.updateSession(questionnaireSession);
+
+                // Verify it was saved
+                org.example.team6wbs.questionnaire.entity.Session verifySession = questionnaireService.getSession(sessionId);
+                String savedUrl = verifySession.getCurrentProgressUrl();
+
+                log.info("Saved scenarios progress URL for session {}: {} (overwrote: {})", sessionId, progressUrl, previousUrl);
+                log.info("Verification - Saved URL in DB: {}", savedUrl);
+
+                if (!progressUrl.equals(savedUrl)) {
+                    log.error("ERROR: URL was not saved correctly! Expected: {}, Got: {}", progressUrl, savedUrl);
+                }
+            } else {
+                log.debug("Mode is not 'quiz' (mode: '{}'), skipping progress URL update", modeTrimmed);
+            }
+
             List<ScenarioDto> scenarios = scenarioAdminService.getPublishedScenariosByCategory(category);
             model.addAttribute("sessionId", sessionId);
             model.addAttribute("category", category);
             model.addAttribute("mode", mode);
             model.addAttribute("scenarios", scenarios);
+
+            log.debug("=== End Scenarios Endpoint ===");
             return "questionnaire/education/scenarios";
         } catch (Exception e) {
+            log.error("Error in scenarios endpoint for sessionId: {}, category: {}, mode: {}", sessionId, category, mode, e);
             model.addAttribute("error", "Error loading scenarios: " + e.getMessage());
             model.addAttribute("sessionId", sessionId);
             return "questionnaire/education/categories";
@@ -292,13 +397,30 @@ public class EducationController {
         }
 
         try {
+            log.debug("=== Quiz Endpoint ===");
+            log.debug("SessionId: {}, Category: {}, ScenarioId: {}", sessionId, category, scenarioId);
+
             // Store category and scenarioId in the session entity
             org.example.team6wbs.questionnaire.entity.Session questionnaireSession = questionnaireService.getSession(sessionId);
+            String previousUrl = questionnaireSession.getCurrentProgressUrl();
+            log.debug("Previous progress URL: {}", previousUrl);
+
             questionnaireSession.setEducationCategory(category);
             if (scenarioId != null) {
                 questionnaireSession.setEducationScenarioId(scenarioId);
             }
+
+            // Store the current progress URL for resuming the quiz
+            // ALWAYS save the quiz URL (overwrite any previous URL)
+            String progressUrl = "/questionnaire/education/quiz?sessionId=" + sessionId + "&category=" + category;
+            if (scenarioId != null) {
+                progressUrl += "&scenarioId=" + scenarioId;
+            }
+            questionnaireSession.setCurrentProgressUrl(progressUrl);
             questionnaireService.updateSession(questionnaireSession);
+
+            log.info("Saved quiz progress URL for session {}: {} (overwrote: {})", sessionId, progressUrl, previousUrl);
+            log.debug("Session updated. Final progress URL: {}", questionnaireSession.getCurrentProgressUrl());
 
             model.addAttribute("sessionId", sessionId);
             model.addAttribute("category", category);
@@ -401,8 +523,24 @@ public class EducationController {
                 model.addAttribute("scenarioOverallFeedback", adminScenario.getOverallFeedback());
             }
 
+            // Check if quiz result already exists for this session
+            java.util.Optional<QuizResult> existingQuizResult = questionnaireService.findQuizResultBySessionId(sessionId);
+            if (existingQuizResult.isPresent()) {
+                QuizResult quizResult = existingQuizResult.get();
+                model.addAttribute("hasQuizResult", true);
+                model.addAttribute("savedUserResult", quizResult.getUserResult());
+                model.addAttribute("savedUserExplanation", quizResult.getUserExplanation());
+                model.addAttribute("savedCorrectResult", quizResult.getCorrectResult());
+                model.addAttribute("savedFeedback", quizResult.getFeedback());
+                model.addAttribute("savedIsCorrect", quizResult.getIsCorrect());
+            } else {
+                model.addAttribute("hasQuizResult", false);
+            }
+
+            log.debug("=== End Quiz Endpoint ===");
             return "questionnaire/education/quiz";
         } catch (Exception e) {
+            log.error("Error in quiz endpoint for sessionId: {}, category: {}, scenarioId: {}", sessionId, category, scenarioId, e);
             model.addAttribute("error", "Error generating quiz: " + e.getMessage());
             model.addAttribute("sessionId", sessionId);
             return "questionnaire/education/categories";
@@ -419,6 +557,8 @@ public class EducationController {
             errorResponse.put("error", "Authentication required");
             return errorResponse;
         }
+
+        log.debug("quizFeedback called for sessionId={}", request.getSessionId());
 
         Map<String, Object> response = new HashMap<>();
         try {
@@ -523,6 +663,37 @@ public class EducationController {
                 explanation = (String) aiEvaluation.get("explanation");
             }
 
+            // Save quiz result to database
+            boolean saveOk = true;
+            try {
+                String questionAnswersJson = objectMapper.writeValueAsString(questionsData);
+
+                log.debug("Attempting to save quiz result for session {}", request.getSessionId());
+                // Use transactional service method to save/update quiz result
+                questionnaireService.saveOrUpdateQuizResult(
+                        request.getSessionId(),
+                        userResult,
+                        userExplanation,
+                        correctResult,
+                        explanation,
+                        isCorrect,
+                        questionAnswersJson
+                );
+                log.debug("Finished saveOrUpdateQuizResult for session {}", request.getSessionId());
+            } catch (Exception e) {
+                saveOk = false;
+                log.error("Error saving quiz result for session {}: {}", request.getSessionId(), e.getMessage(), e);
+                response.put("success", false);
+                response.put("error", "Failed to save quiz result: " + e.getMessage());
+                return response;
+            }
+
+            if (!saveOk) {
+                response.put("success", false);
+                response.put("error", "Failed to save quiz result");
+                return response;
+            }
+
             response.put("success", true);
             response.put("isCorrect", isCorrect);
             response.put("correctResult", correctResult);
@@ -552,6 +723,50 @@ public class EducationController {
         //Test mode works exactly like patient case questionnaire but with different URLs
         redirectAttributes.addAttribute("sessionId", sessionId);
         return "redirect:/education-test/categories?sessionId=" + sessionId;
+    }
+
+    @GetMapping("/quiz/download-pdf")
+    public ResponseEntity<byte[]> downloadQuizPdf(HttpSession session, @RequestParam("sessionId") Long sessionId) {
+        // Require login to access questionnaire
+        if (session.getAttribute("loggedInUser") == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        try {
+            // Get quiz result
+            java.util.Optional<QuizResult> quizResultOpt = questionnaireService.findQuizResultBySessionId(sessionId);
+            if (quizResultOpt.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+
+            QuizResult quizResult = quizResultOpt.get();
+            org.example.team6wbs.questionnaire.entity.Session questionnaireSession = quizResult.getSession();
+
+            // Ensure user is loaded (since it's lazy-loaded)
+            if (questionnaireSession.getUser() != null && questionnaireSession.getUser().getId() != null) {
+                org.example.team6wbs.login.entity.User user = loginRepository.findById(
+                        questionnaireSession.getUser().getId()).orElse(null);
+                if (user != null) {
+                    questionnaireSession.setUser(user);
+                }
+            }
+
+            // Generate PDF
+            byte[] pdfBytes = quizPdfService.generateQuizResultPdf(quizResult, questionnaireSession);
+
+            // Set response headers
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_PDF);
+            headers.setContentDispositionFormData("attachment", "quiz-result-" + sessionId + ".pdf");
+            headers.setContentLength(pdfBytes.length);
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(pdfBytes);
+        } catch (Exception e) {
+            log.error("Error generating PDF for sessionId: {}", sessionId, e);
+            return ResponseEntity.status(500).build();
+        }
     }
 
     private String getStatementForCategory(String category) {

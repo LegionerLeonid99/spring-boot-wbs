@@ -6,10 +6,13 @@ import java.util.List;
 
 public class FormResponseRequest {
 
+    // The ID of the form being responded to
     @NotNull
     private Long formId;
     private Long patientId;
 
+
+    // The list of answers provided in the form response
     @Valid
     private List<AnswerRequest> answers;
 
@@ -23,6 +26,8 @@ public class FormResponseRequest {
     public FormResponseRequest() {
 
     }
+
+    // Getters and setters
 
     public Long getFormId() {
         return formId;

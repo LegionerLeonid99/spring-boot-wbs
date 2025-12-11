@@ -20,22 +20,22 @@
             height: 100%;
         }
         .category-card:hover {
-            border-color: #00539F;
+            border-color: #E1071F;
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 83, 159, 0.3);
+            box-shadow: 0 4px 12px rgba(225, 7, 31, 0.3);
         }
         .category-card.selected {
-            border-color: #00539F;
-            background-color: #e3f2fd;
+            border-color: #E1071F;
+            background-color: #ffe5e7;
         }
         .education-title {
-            color: #00539F;
+            color: #E1071F;
             font-weight: 700;
             margin-bottom: 2rem;
         }
     </style>
 </head>
-<body>
+    <body>
     <!-- Blurred background -->
     <div class="background-image"></div>
     <div class="background-overlay"></div>
@@ -57,23 +57,23 @@
             <div class="row g-3 mb-4">
                 <div class="col-md-6 col-lg-4" th:each="category : ${categories}">
                     <div class="category-card" th:data-category="${category.name()}" onclick="selectCategory(this.dataset.category)">
-                        <i class="bi bi-tag fs-1 mb-3" style="color: #00539F;"></i>
+                        <i class="bi bi-tag fs-1 mb-3" style="color: #E1071F;"></i>
                         <h5 th:text="${category.displayName}"></h5>
                     </div>
                 </div>
             </div>
 
-            <div id="scenarioSelection" class="card mt-4 mb-4" style="border: 2px solid #00539F; display: none;">
+            <div id="scenarioSelection" class="card mt-4 mb-4" style="border: 2px solid #E1071F; display: none;">
                 <div class="card-body text-center">
                     <h5 class="mb-4">Choose Scenario Type</h5>
                     <div class="row g-3">
-                        <div class="col-md-6">
-                            <button type="button" class="btn btn-primary btn-lg w-100" style="padding: 2rem;" onclick="selectAIScenario()">
-                                <i class="bi bi-magic fs-1 d-block mb-2"></i>
-                                <strong>AI Scenario</strong>
-                                <p class="small mb-0 mt-2">AI-generated scenario</p>
-                            </button>
-                        </div>
+                        <!--                        <div class="col-md-6">-->
+                        <!--                            <button type="button" class="btn btn-primary btn-lg w-100" style="padding: 2rem;" onclick="selectAIScenario()">-->
+                        <!--                                <i class="bi bi-magic fs-1 d-block mb-2"></i>-->
+                        <!--                                <strong>AI Scenario</strong>-->
+                        <!--                                <p class="small mb-0 mt-2">AI-generated scenario</p>-->
+                        <!--                            </button>-->
+                        <!--                        </div>-->
                         <div class="col-md-6">
                             <button type="button" class="btn btn-success btn-lg w-100" style="padding: 2rem;" onclick="selectAdminScenario()">
                                 <i class="bi bi-book fs-1 d-block mb-2"></i>

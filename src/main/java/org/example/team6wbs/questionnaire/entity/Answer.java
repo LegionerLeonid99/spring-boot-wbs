@@ -55,4 +55,8 @@ public class Answer {
     public Long getWeight() { return weight; }
 
     public void setWeight(Long weight) { this.weight = weight; }
+
+    public Long getQuestionId() {
+        return question != null ? question.getId() : null;
+    }
 }

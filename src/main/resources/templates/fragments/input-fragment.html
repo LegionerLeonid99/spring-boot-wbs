@@ -26,20 +26,54 @@
            th:value="${answerRequest != null ? answerRequest.answerText : ''}"
            th:required="${question.required}" />
 
-    <!-- ...existing code... -->
+    <!-- Textarea for long text -->
+    <textarea th:if="${question.type == 'TEXTAREA'}"
+              th:id="${'ans_' + question.id}"
+              th:name="${'answers[' + index + '].answerText'}"
+              th:text="${answerRequest != null ? answerRequest.answerText : ''}"
+              th:required="${question.required}"
+              rows="4"
+              class="form-control"></textarea>
 
+    <!-- RADIO type (from form editor) -->
+    <div th:if="${question.type == 'RADIO'}" class="radio-group">
+        <div th:if="${question.options != null and !#lists.isEmpty(question.options)}">
+            <span th:each="option : ${question.options}">
+                <input type="radio"
+                       th:id="${'ans_' + question.id + '_' + option.getText()}"
+                       th:name="${'answers[' + index + '].answerText'}"
+                       th:value="${option.getText()}"
+                       th:checked="${answerRequest != null && answerRequest.answerText == option.getText()}"
+                       th:required="${question.required}" />
+                <label th:for="${'ans_' + question.id + '_' + option.getText()}" th:text="${option.getText()}">Option</label>
+            </span>
+        </div>
+    </div>
+
+    <!-- SELECT type (dropdown) -->
+    <select th:if="${question.type == 'SELECT'}"
+            th:id="${'ans_' + question.id}"
+            th:name="${'answers[' + index + '].answerText'}"
+            th:required="${question.required}"
+            class="form-select">
+        <option value="">Select an option...</option>
+        <option th:each="option : ${question.options}"
+                th:value="${option.getText()}"
+                th:text="${option.getText()}"
+                th:selected="${answerRequest != null && answerRequest.answerText == option.getText()}">Option</option>
+    </select>
 
     <div th:if="${question.type == 'MULTIPLE_CHOICE'}" class="radio-group">
         <!-- Render radio buttons for multiple choice -->
         <div th:if="${question.options != null and !#lists.isEmpty(question.options)}">
             <span th:each="option : ${question.options}">
                 <input type="radio"
-                       th:id="${'ans_' + question.id + '_' + option}"
+                       th:id="${'ans_' + question.id + '_' + option.getText()}"
                        th:name="${'answers[' + index + '].answerText'}"
-                       th:value="${option}"
-                       th:checked="${answerRequest != null && answerRequest.answerText == option}"
+                       th:value="${option.getText()}"
+                       th:checked="${answerRequest != null && answerRequest.answerText == option.getText()}"
                        th:required="${question.required}" />
-                <label th:for="${'ans_' + question.id + '_' + option}" th:text="${option}">Option</label>
+                <label th:for="${'ans_' + question.id + '_' + option.getText()}" th:text="${option.getText()}">Option</label>
             </span>
         </div>
     </div>
@@ -49,11 +83,11 @@
         <div th:if="${question.options != null and !#lists.isEmpty(question.options)}">
             <span th:each="option : ${question.options}">
                 <input type="checkbox"
-                       th:id="${'ans_' + question.id + '_' + option}"
+                       th:id="${'ans_' + question.id + '_' + option.getText()}"
                        th:name="${'answers[' + index + '].answerText'}"
-                       th:value="${option}"
-                       th:checked="${answerRequest != null && answerRequest.answerText != null && #strings.contains(answerRequest.answerText, option)}" />
-                <label th:for="${'ans_' + question.id + '_' + option}" th:text="${option}">Option</label>
+                       th:value="${option.getText()}"
+                       th:checked="${answerRequest != null && answerRequest.answerText != null && #strings.contains(answerRequest.answerText, option.getText())}" />
+                <label th:for="${'ans_' + question.id + '_' + option.getText()}" th:text="${option.getText()}">Option</label>
             </span>
         </div>
     </div>
@@ -63,12 +97,12 @@
         <div th:if="${question.options != null and !#lists.isEmpty(question.options)}">
             <span th:each="option : ${question.options}">
                 <input type="radio"
-                       th:id="${'ans_' + question.id + '_' + option}"
+                       th:id="${'ans_' + question.id + '_' + option.getText()}"
                        th:name="${'answers[' + index + '].answerText'}"
-                       th:value="${option}"
-                       th:checked="${answerRequest != null && answerRequest.answerText == option}"
+                       th:value="${option.getText()}"
+                       th:checked="${answerRequest != null && answerRequest.answerText == option.getText()}"
                        th:required="${question.required}" />
-                <label th:for="${'ans_' + question.id + '_' + option}" th:text="${option}">Option</label>
+                <label th:for="${'ans_' + question.id + '_' + option.getText()}" th:text="${option.getText()}">Option</label>
             </span>
         </div>
     </div>

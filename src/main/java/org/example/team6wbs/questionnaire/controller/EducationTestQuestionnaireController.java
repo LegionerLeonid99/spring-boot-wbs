@@ -9,8 +9,13 @@ import org.example.team6wbs.questionnaire.dto.QuestionDto;
 import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Session;
 import org.example.team6wbs.questionnaire.entity.SessionAnswer;
+import org.example.team6wbs.questionnaire.repository.QuestionnaireSessionRepository;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
+import org.example.team6wbs.questionnaire.service.QuestionnaireSessionService;
 import org.example.team6wbs.viewQuestionnaireResults.QuestionnaireResults;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -30,11 +35,15 @@ public class EducationTestQuestionnaireController {
     private final QuestionnaireService questionnaireService;
     private final SeverityScoringService severityScoringService;
     private static final Logger log = LoggerFactory.getLogger(EducationTestQuestionnaireController.class);
+    private final QuestionnaireSessionRepository repository;
+    private final JdbcTemplate jdbc;
 
     public EducationTestQuestionnaireController(QuestionnaireService questionnaireService,
-                                                SeverityScoringService severityScoringService) {
+                                                SeverityScoringService severityScoringService, QuestionnaireSessionRepository repository, JdbcTemplate jdbc) {
         this.questionnaireService = questionnaireService;
         this.severityScoringService = severityScoringService;
+        this.repository = repository;
+        this.jdbc = jdbc;
     }
 
     @GetMapping("/question")
@@ -225,6 +234,21 @@ public class EducationTestQuestionnaireController {
                         .append("<br/><br/>");
             }
 
+            // Persist results (insert or update)
+            try {
+                repository.saveOrUpdateResults(
+                        sessionId,
+                        "EDUCATIONAL",
+                        "EDU_CASE" + sessionId,
+                        result.referralLevel().toString(),
+                        result.guidance(),
+                        detailedSummary.toString()
+                );
+            } catch (Exception e) {
+                log.error("Failed to save or update educational results for session {}: {}", sessionId, e.getMessage(), e);
+            }
+
+
             // Create results object with detailed information
             QuestionnaireResults results = new QuestionnaireResults(
                     result.referralLevel().toString(),
@@ -245,4 +269,3 @@ public class EducationTestQuestionnaireController {
         }
     }
 }
-

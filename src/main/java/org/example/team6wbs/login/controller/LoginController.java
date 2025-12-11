@@ -30,7 +30,6 @@ public class LoginController {
 
     @PostMapping
     public String login(@RequestParam String username, @RequestParam String password, HttpSession session) {
-        // Add null/empty validation
         if (username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty()) {
             return "redirect:/login?error=true";
         }
@@ -40,23 +39,25 @@ public class LoginController {
             return "redirect:/login?error=true";
         }
 
-        // Fetch the user after successful authentication
         User user = loginRepository.findByUsername(username.trim());
         if (user == null) {
             return "redirect:/login?error=true";
         }
 
-        // Store user and role in session
         session.setAttribute("loggedInUser", user);
-        String roleName = user.getRole() != null ? user.getRole().name() : "USER";
-        session.setAttribute("userRole", roleName);
+        Role role = user.getRole() != null ? user.getRole() : Role.STAFF;
+        session.setAttribute("userRole", role.name());
 
-        // Decide redirect based on actual user role
-        if (Role.ADMIN.name().equalsIgnoreCase(roleName)) {
-            return "redirect:/adminDashboard";
+        String target;
+        if (role == Role.ADMIN) {
+            target = "/adminDashboard";
+        } else if (role == Role.SENIOR_STAFF) {
+            target = "/seniorStaffDashboard";
+        } else {
+            target = "/staffDashboard";
         }
 
-        return "redirect:/staffDashboard";
+        return "redirect:" + target;
     }
 
 
