@@ -1,5 +1,6 @@
 package org.example.team6wbs.questionnaire.controller;
 
+import org.example.team6wbs.analytics.service.ResultService;
 import org.example.team6wbs.complexity.record.CaseSeverityThresholds;
 import org.example.team6wbs.complexity.record.ReferralDecisionResult;
 import org.example.team6wbs.complexity.record.ReferralLevel;
@@ -55,6 +56,9 @@ class QuestionnaireControllerTest {
 
     @MockitoBean
     private QuestionnaireSessionRepository questionnaireSessionRepository;
+
+    @MockitoBean
+    private ResultService resultService;
 
     private User testUser;
     private Session testSession;
