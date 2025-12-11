@@ -1,6 +1,6 @@
 package org.example.team6wbs.analysis;
 
-import org.example.team6wbs.analytics.controller.AnalyticsApiController;
+import org.example.team6wbs.analysis.controller.AnalyticsApiController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;

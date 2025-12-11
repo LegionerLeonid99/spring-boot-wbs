@@ -1,4 +1,4 @@
-package org.example.form.dto;
+package org.example.team6wbs.form.dto;
 
 import org.example.team6wbs.form.dto.AnswerDto;
 import org.junit.jupiter.api.Test;
