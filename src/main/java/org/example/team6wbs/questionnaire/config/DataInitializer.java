@@ -5,9 +5,11 @@ import org.example.team6wbs.questionnaire.repository.QuestionsRepository;
 import org.example.team6wbs.questionnaire.entity.Answer;
 import org.example.team6wbs.questionnaire.entity.Question;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
+@Profile("!test")
 public class DataInitializer implements CommandLineRunner {
 
     private static final String REFER_TO_RCI = "Refer to RCI";

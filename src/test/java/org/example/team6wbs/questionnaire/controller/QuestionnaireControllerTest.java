@@ -20,10 +20,15 @@ import org.example.team6wbs.questionnaire.service.QuestionnaireService;
 import org.example.team6wbs.login.repository.LoginRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -36,13 +41,12 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(QuestionnaireController.class)
+@ExtendWith(MockitoExtension.class)
 class QuestionnaireControllerTest {
 
-    @Autowired
     private MockMvc mockMvc;
 
-    @MockitoBean
+    @Mock
     private QuestionnaireService questionnaireService;
 
     @MockitoBean
@@ -60,6 +64,9 @@ class QuestionnaireControllerTest {
     @MockitoBean
     private ResultService resultService;
 
+    @InjectMocks
+    private QuestionnaireController questionnaireController;
+
     private User testUser;
     private Session testSession;
     private QuestionDto testQuestionDto;
@@ -69,6 +76,7 @@ class QuestionnaireControllerTest {
 
     @BeforeEach
     void setUp() {
+        mockMvc = MockMvcBuilders.standaloneSetup(questionnaireController).build();
         testUser = new User();
         testUser.setId(1L);
         testUser.setUsername("testuser");
