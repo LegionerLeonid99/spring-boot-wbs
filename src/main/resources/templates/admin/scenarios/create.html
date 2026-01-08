@@ -91,6 +91,7 @@
                 </div>
 
                 <form th:action="@{/admin/scenarios/create}" method="post" id="scenarioForm">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                     <!-- Basic Scenario Information -->
                     <div class="admin-card">
                         <div class="card-header">

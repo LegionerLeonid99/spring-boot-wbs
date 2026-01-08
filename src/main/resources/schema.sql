@@ -144,6 +144,7 @@ CREATE TABLE sessions (
                           education_mode VARCHAR(20) COMMENT 'Education mode: generate, quiz, or test (only for EDUCATIONAL sessions)',
                           education_category VARCHAR(50) COMMENT 'Category for educational sessions (ABO, Rh, etc.)',
                           education_scenario_id BIGINT COMMENT 'Scenario ID for educational sessions (if admin scenario selected)',
+                          current_progress_url VARCHAR(500) COMMENT 'URL to continue/resume the session (e.g., quiz page URL)',
                           INDEX idx_session_type (session_type),
                           INDEX idx_user_id (user_id),
                           INDEX idx_created_at (created_at),

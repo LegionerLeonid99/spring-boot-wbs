@@ -80,6 +80,7 @@
                     </div>
                     <div class="card-body">
                         <form th:action="@{/admin/questions/create}" method="post" th:object="${question}" enctype="multipart/form-data">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                             <div class="mb-3">
                                 <label for="text" class="form-label">Question Text <span class="text-danger">*</span></label>
                                 <textarea class="form-control" id="text" name="text" rows="3"

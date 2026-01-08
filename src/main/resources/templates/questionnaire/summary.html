@@ -125,6 +125,7 @@
                         <i class="bi bi-arrow-left"></i> Cancel
                     </a>
                     <form th:action="@{/questionnaire/summary/confirm}" method="post" style="display: inline;">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                         <input type="hidden" name="sessionId" th:value="${sessionId}">
                         <button type="submit" class="btn btn-primary confirm-btn">
                             <i class="bi bi-check-circle"></i> Confirm and Continue

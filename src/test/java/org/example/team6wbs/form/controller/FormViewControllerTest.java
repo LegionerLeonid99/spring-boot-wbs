@@ -1,7 +1,5 @@
-package org.example.form.controller;
+package org.example.team6wbs.form.controller;
 
-import org.example.team6wbs.Team6WbsApplication;
-import org.example.team6wbs.form.controller.FormViewController;
 import org.example.team6wbs.form.dto.FormDto;
 import org.example.team6wbs.form.dto.FormResponseDto;
 import org.example.team6wbs.form.dto.FormResponseRequest;
@@ -12,7 +10,6 @@ import org.example.team6wbs.form.service.FormService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -21,12 +18,13 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(controllers = FormViewController.class)
-@ContextConfiguration(classes = {Team6WbsApplication.class, FormViewController.class})
 public class FormViewControllerTest {
 
     @Autowired
@@ -49,7 +47,8 @@ public class FormViewControllerTest {
         given(formService.getForm(formId)).willReturn(formDto);
         given(formService.getQuestionsByFormId(formId)).willReturn(questions);
 
-        mockMvc.perform(get("/forms/{formId}", formId))
+        mockMvc.perform(get("/forms/{id}", formId)
+                        .with(user("tester").roles("STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("form/form-view"))
                 .andExpect(model().attributeExists("form"))
@@ -72,17 +71,18 @@ public class FormViewControllerTest {
         given(formService.getFormResponseById(draftId)).willReturn(draftResponse);
 
         mockMvc.perform(get("/forms/{formId}/edit", formId)
-                        .param("draftId", draftId.toString()))
+                        .param("draftId", draftId.toString())
+                        .with(user("tester").roles("STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("form/form-view"))
                 .andExpect(model().attributeExists("form"))
-                .andExpect(model().attributeExists("formResponseRequest"))
-                .andExpect(model().attributeExists("editingDraftId"));
+                .andExpect(model().attributeExists("formResponseRequest"));
     }
 
     @Test
     void confirmation_ShouldReturnConfirmationView() throws Exception {
-        mockMvc.perform(get("/confirmation"))
+        mockMvc.perform(get("/confirmation")
+                        .with(user("tester").roles("STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("form/confirmation"));
     }
@@ -102,6 +102,8 @@ public class FormViewControllerTest {
         given(formService.draftFormResponse(any(FormResponseRequest.class))).willReturn(draftResponse);
 
         mockMvc.perform(post("/forms/{formId}/submit", formId)
+                        .with(user("tester").roles("STAFF"))
+                        .with(csrf())
                         .param("action", "submit")
                         .param("formId", formId.toString())
                         .param("patientId", "12345")

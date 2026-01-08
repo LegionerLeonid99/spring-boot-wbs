@@ -98,6 +98,7 @@
 
                 <form th:action="@{/admin/scenarios/{id}/edit(id=${scenario.id})}" method="post" id="scenarioForm" th:object="${scenario}">
                     <input type="hidden" th:field="*{id}"/>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 
                     <!-- Basic Scenario Information -->
                     <div class="admin-card">

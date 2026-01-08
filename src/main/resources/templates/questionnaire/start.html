@@ -77,6 +77,7 @@
             </div>
 
             <form th:action="@{/questionnaire/start}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                 <input type="hidden" name="initialWeight" th:value="${initialWeight}" />
                 <div th:if="${initialWeight != null}" class="alert alert-info">
                     Initial complexity score from form: <strong th:text="${initialWeight}"></strong>

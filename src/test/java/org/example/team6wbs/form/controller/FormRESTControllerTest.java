@@ -22,6 +22,8 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -51,6 +53,8 @@ public class FormRESTControllerTest {
         given(formService.draftFormResponse(any(FormResponseRequest.class))).willReturn(expectedResponse);
 
         mockMvc.perform(post("/forms/{formId}/responses/draft", formId)
+                        .with(user("tester").roles("STAFF"))
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(responseRequest)))
                         .andExpect(status().isCreated())
@@ -67,6 +71,8 @@ public class FormRESTControllerTest {
         given(formService.submitFormResponse(any(Long.class), any(FormResponseRequest.class))).willReturn(expectedResponse);
 
         mockMvc.perform(put("/forms/responses/{id}/submit", responseId)
+                        .with(user("tester").roles("STAFF"))
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updates)))
                         .andExpect(status().isOk())
@@ -83,6 +89,7 @@ public class FormRESTControllerTest {
         given(formService.loadDraft(patientId, "DRAFT")).willReturn(expectedDraftEntity);
 
         mockMvc.perform(get("/forms/responses/draft")
+                        .with(user("tester").roles("STAFF"))
                         .param("patientId", patientId.toString()))
                         .andExpect(status().isOk())
                         .andExpect(content().json(objectMapper.writeValueAsString(expectedDraftEntity)));
@@ -97,7 +104,8 @@ public class FormRESTControllerTest {
 
         given(formService.loadAnswer(answerId)).willReturn(expectedAnswer);
 
-        mockMvc.perform(get("/forms/answers/{answerId}", answerId))
+        mockMvc.perform(get("/forms/answers/{answerId}", answerId)
+                        .with(user("tester").roles("STAFF")))
                 .andExpect(status().isOk())
                 .andExpect(content().json(objectMapper.writeValueAsString(expectedAnswer)));
     }
@@ -111,7 +119,8 @@ public class FormRESTControllerTest {
         given(formService.getQuestionsByFormId(formId))
                 .willThrow(new RuntimeException(errorMessage));
 
-        mockMvc.perform(get("/forms/{formId}/questions", formId))
+        mockMvc.perform(get("/forms/{formId}/questions", formId)
+                        .with(user("tester").roles("STAFF")))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().string(errorMessage));
     }

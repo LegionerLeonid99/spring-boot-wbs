@@ -23,6 +23,7 @@
         <td>
             <form th:action="@{/accounts/delete}" method="post">
                 <input type="hidden" name="id" th:value="${u.id}" />
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                 <button type="submit">Delete</button>
             </form>
         </td>

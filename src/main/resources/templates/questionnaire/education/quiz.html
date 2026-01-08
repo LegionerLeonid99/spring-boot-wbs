@@ -141,6 +141,7 @@
                 </h4>
 
                 <form id="quizForm" method="post" onsubmit="return false;">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                     <input type="hidden" name="sessionId" th:value="${sessionId}">
                     <input type="hidden" name="category" th:value="${category}">
                     <input type="hidden" id="scenarioIdInput" name="scenarioId" th:value="${scenarioId}" th:if="${scenarioId != null}">

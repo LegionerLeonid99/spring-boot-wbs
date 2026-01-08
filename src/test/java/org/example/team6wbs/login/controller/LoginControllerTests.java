@@ -5,27 +5,29 @@ import org.example.team6wbs.login.entity.User;
 import org.example.team6wbs.login.repository.LoginRepository;
 import org.example.team6wbs.login.service.LoginService;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(LoginController.class)
+@AutoConfigureMockMvc(addFilters = false)
 public class LoginControllerTests {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @InjectMocks
+    @MockitoBean
     private LoginService loginService;
 
-    @Mock
+    @MockitoBean
     private LoginRepository loginRepository;
 
 
@@ -35,6 +37,7 @@ public class LoginControllerTests {
         when(loginService.login("Rishy", "Wingar")).thenReturn(true);
 
         mockMvc.perform(post("/login")
+                        .with(csrf())
                         .param("username", "Rishy")
                         .param("password", "Wingar"))
                 .andExpect(status().is3xxRedirection());
@@ -47,6 +50,7 @@ public class LoginControllerTests {
         when(loginService.login("Rishy", "Bananas")).thenReturn(false);
 
         mockMvc.perform(post("/login")
+                        .with(csrf())
                         .param("username", "Rishy")
                         .param("password", "Bananas"))
                 .andExpect(status().is3xxRedirection())
@@ -65,6 +69,7 @@ public class LoginControllerTests {
         when(loginService.login("Rishy", "Wingar")).thenReturn(true);
         when(loginRepository.findByUsername("Rishy")).thenReturn(user);
         mockMvc.perform(post("/login")
+                        .with(csrf())
                         .param("username", "Rishy")
                         .param("password", "Wingar"))
                 .andExpect(status().is3xxRedirection())
@@ -82,6 +87,7 @@ void SeniorStaffLoginRedirect() throws Exception {
     when(loginService.login("Rishy", "Wingar")).thenReturn(true);
     when(loginRepository.findByUsername("Rishy")).thenReturn(user);
     mockMvc.perform(post("/login")
+                    .with(csrf())
                     .param("username", "Rishy")
                     .param("password", "Wingar"))
             .andExpect(status().is3xxRedirection())
@@ -99,6 +105,7 @@ void SeniorStaffLoginRedirect() throws Exception {
         when(loginService.login("Rishy", "Wingar")).thenReturn(true);
         when(loginRepository.findByUsername("Rishy")).thenReturn(user);
         mockMvc.perform(post("/login")
+                        .with(csrf())
                         .param("username", "Rishy")
                         .param("password", "Wingar"))
                 .andExpect(status().is3xxRedirection())

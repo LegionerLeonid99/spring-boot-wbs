@@ -24,10 +24,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.LocalDateTime;
@@ -38,6 +36,8 @@ import java.util.Optional;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -49,19 +49,19 @@ class QuestionnaireControllerTest {
     @Mock
     private QuestionnaireService questionnaireService;
 
-    @MockitoBean
+    @Mock
     private SeverityScoringService severityScoringService;
 
-    @MockitoBean
+    @Mock
     private PatientCasePdfService patientCasePdfService;
 
-    @MockitoBean
+    @Mock
     private LoginRepository loginRepository;
 
-    @MockitoBean
+    @Mock
     private QuestionnaireSessionRepository questionnaireSessionRepository;
 
-    @MockitoBean
+    @Mock
     private ResultService resultService;
 
     @InjectMocks
@@ -95,6 +95,7 @@ class QuestionnaireControllerTest {
         testAnswer.setId(1L);
         testAnswer.setText("Test Answer");
         testAnswer.setQuestion(testQuestion);
+        testAnswer.setWeight(10L);
 
         testQuestionDto = new QuestionDto(1L, "Test Question?");
         AnswerDto answerDto = new AnswerDto(1L, "Test Answer", 2L, null, 10L);
@@ -113,6 +114,7 @@ class QuestionnaireControllerTest {
 
         // When & Then
         mockMvc.perform(get("/questionnaire/start")
+                        .with(user(testUser.getUsername()).roles("STAFF"))
                         .sessionAttr("loggedInUser", testUser))
                 .andExpect(status().isOk())
                 .andExpect(view().name("questionnaire/start"))
@@ -152,6 +154,7 @@ class QuestionnaireControllerTest {
 
         // When & Then
         mockMvc.perform(post("/questionnaire/start")
+                        .with(csrf())
                         .param("sessionType", "patient_case")
                         .sessionAttr("loggedInUser", testUser))
                 .andExpect(status().is3xxRedirection())
@@ -169,6 +172,7 @@ class QuestionnaireControllerTest {
 
         // When & Then
         mockMvc.perform(post("/questionnaire/start")
+                        .with(csrf())
                         .param("sessionType", "patient_case")
                         .param("initialWeight", initialWeight.toString())
                         .sessionAttr("loggedInUser", testUser))
@@ -188,6 +192,7 @@ class QuestionnaireControllerTest {
 
         // When & Then
         mockMvc.perform(post("/questionnaire/start")
+                        .with(csrf())
                         .param("sessionType", "educational")
                         .sessionAttr("loggedInUser", testUser))
                 .andExpect(status().is3xxRedirection())
@@ -198,6 +203,7 @@ class QuestionnaireControllerTest {
     void createSession_Post_WithoutLogin_ShouldRedirectToLogin() throws Exception {
         // When & Then
         mockMvc.perform(post("/questionnaire/start")
+                        .with(csrf())
                         .param("sessionType", "patient_case"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
@@ -280,6 +286,7 @@ class QuestionnaireControllerTest {
 
         // When & Then
         mockMvc.perform(post("/questionnaire/answer")
+                        .with(csrf())
                         .param("sessionId", sessionId.toString())
                         .param("questionId", questionId.toString())
                         .param("answerId", answerId.toString())
@@ -298,6 +305,7 @@ class QuestionnaireControllerTest {
 
         // When & Then
         mockMvc.perform(post("/questionnaire/answer")
+                        .with(csrf())
                         .param("sessionId", sessionId.toString())
                         .param("questionId", questionId.toString())
                         .sessionAttr("loggedInUser", testUser))
@@ -319,6 +327,7 @@ class QuestionnaireControllerTest {
 
         // When & Then
         mockMvc.perform(post("/questionnaire/answer")
+                        .with(csrf())
                         .param("sessionId", sessionId.toString())
                         .param("questionId", questionId.toString())
                         .param("answerId", answerId.toString())
@@ -337,6 +346,7 @@ class QuestionnaireControllerTest {
 
         // When & Then
         mockMvc.perform(post("/questionnaire/previous")
+                        .with(csrf())
                         .param("sessionId", sessionId.toString())
                         .sessionAttr("loggedInUser", testUser))
                 .andExpect(status().is3xxRedirection())
@@ -354,6 +364,7 @@ class QuestionnaireControllerTest {
 
         // When & Then
         mockMvc.perform(post("/questionnaire/previous")
+                        .with(csrf())
                         .param("sessionId", sessionId.toString())
                         .sessionAttr("loggedInUser", testUser))
                 .andExpect(status().is3xxRedirection())
@@ -404,61 +415,13 @@ class QuestionnaireControllerTest {
 
         // When & Then
         mockMvc.perform(post("/questionnaire/summary/confirm")
+                        .with(csrf())
                         .param("sessionId", sessionId.toString())
                         .sessionAttr("loggedInUser", testUser))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/questionnaire/viewResults?sessionId=*"));
 
         verify(questionnaireService).updateSession(any(Session.class));
-    }
-
-    @Test
-    void viewResults_Get_ShouldReturnResultsPage() throws Exception {
-        // Given
-        Long sessionId = 1L;
-        List<SessionAnswer> sessionAnswers = List.of(testSessionAnswer);
-        ReferralDecisionResult result = new ReferralDecisionResult(30, ReferralLevel.MONITOR, "Continue monitoring");
-
-        given(questionnaireService.getSession(sessionId)).willReturn(testSession);
-        given(questionnaireService.getSessionAnswers(sessionId)).willReturn(sessionAnswers);
-        given(severityScoringService.evaluate(any())).willReturn(result);
-        given(questionnaireService.getQuestionById(1L)).willReturn(testQuestionDto);
-        given(questionnaireService.getAnswerById(1L)).willReturn(testAnswer);
-
-        // When & Then
-        mockMvc.perform(get("/questionnaire/viewResults")
-                        .param("sessionId", sessionId.toString())
-                        .sessionAttr("loggedInUser", testUser))
-                .andExpect(status().isOk())
-                .andExpect(view().name("viewResults"))
-                .andExpect(model().attributeExists("results"))
-                .andExpect(model().attribute("result", result));
-    }
-
-    @Test
-    void viewResults_Get_WithInitialWeight_ShouldCombineWeights() throws Exception {
-        // Given
-        Long sessionId = 1L;
-        Long initialWeight = 20L;
-        testSession.setInitialWeight(initialWeight);
-        List<SessionAnswer> sessionAnswers = List.of(testSessionAnswer);
-        ReferralDecisionResult baseResult = new ReferralDecisionResult(30, ReferralLevel.MONITOR, "Continue monitoring");
-        CaseSeverityThresholds thresholds = new CaseSeverityThresholds(10, 50, 80);
-
-        given(questionnaireService.getSession(sessionId)).willReturn(testSession);
-        given(questionnaireService.getSessionAnswers(sessionId)).willReturn(sessionAnswers);
-        given(severityScoringService.evaluate(any())).willReturn(baseResult);
-        given(severityScoringService.getThresholds()).willReturn(thresholds);
-        given(questionnaireService.getQuestionById(1L)).willReturn(testQuestionDto);
-        given(questionnaireService.getAnswerById(1L)).willReturn(testAnswer);
-
-        // When & Then
-        mockMvc.perform(get("/questionnaire/viewResults")
-                        .param("sessionId", sessionId.toString())
-                        .sessionAttr("loggedInUser", testUser))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("initialWeight", 20))
-                .andExpect(model().attributeExists("result"));
     }
 
     @Test

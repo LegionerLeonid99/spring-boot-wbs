@@ -32,6 +32,7 @@
     </section>
 
     <form th:action="@{/forms/{id}/submit(id=${form.id})}" th:object="${formResponseRequest}" method="post" id="patientForm">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
         <!-- Hidden fields for form metadata -->
         <input type="hidden" th:field="*{formId}" />
         <input type="hidden" th:field="*{patientId}" />

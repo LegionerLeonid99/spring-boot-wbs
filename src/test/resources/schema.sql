@@ -1,14 +1,61 @@
--- Form schema cleanup
-DROP TABLE IF EXISTS form_answer_options;
-DROP TABLE IF EXISTS form_answer;
-DROP TABLE IF EXISTS form_response;
-DROP TABLE IF EXISTS form_questions;
+-- H2-compatible schema for testing
+-- Based on MariaDB schema but adapted for H2
 
--- Analytics schema cleanup
-DROP TABLE IF EXISTS results;
-DROP TABLE IF EXISTS locations;
+-- Drop constraints first to avoid dependency issues during drop table
+-- (H2 usually handles CASCADE but explicitness helps)
 
--- Table for form questions
+DROP TABLE IF EXISTS form_answer_options CASCADE;
+DROP TABLE IF EXISTS form_answer CASCADE;
+DROP TABLE IF EXISTS form_response CASCADE;
+DROP TABLE IF EXISTS form_questions CASCADE;
+DROP TABLE IF EXISTS quiz_results CASCADE;
+DROP TABLE IF EXISTS scenario_feedback CASCADE;
+DROP TABLE IF EXISTS scenario_answers CASCADE;
+DROP TABLE IF EXISTS scenario_questions CASCADE;
+DROP TABLE IF EXISTS session_answers CASCADE;
+DROP TABLE IF EXISTS scenarios CASCADE;
+DROP TABLE IF EXISTS answers CASCADE;
+DROP TABLE IF EXISTS questions CASCADE;
+DROP TABLE IF EXISTS sessions CASCADE;
+DROP TABLE IF EXISTS results CASCADE;
+DROP TABLE IF EXISTS locations CASCADE;
+DROP TABLE IF EXISTS questionnaire_sessions CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS hospitals CASCADE;
+
+-- Hospitals table
+CREATE TABLE hospitals (
+                           id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                           name VARCHAR(255) NOT NULL,
+                           location VARCHAR(255) NOT NULL,
+                           contact_info VARCHAR(255) NOT NULL,
+                           active BOOLEAN NOT NULL DEFAULT TRUE,
+                           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                           updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Users table
+CREATE TABLE users (
+                       id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                       username VARCHAR(255) NOT NULL UNIQUE,
+                       password VARCHAR(255) NOT NULL,
+                       role VARCHAR(50) NOT NULL,
+                       hospital_id BIGINT,
+                       FOREIGN KEY (hospital_id) REFERENCES hospitals(id) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_username ON users(username);
+CREATE INDEX idx_role ON users(role);
+
+-- Locations table
+CREATE TABLE locations (
+                           id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                           latitude DOUBLE,
+                           longitude DOUBLE,
+                           description VARCHAR(2000)
+);
+
+-- Form questions table
 CREATE TABLE form_questions (
                                 id BIGINT PRIMARY KEY AUTO_INCREMENT,
                                 form_id BIGINT NOT NULL,
@@ -16,134 +63,243 @@ CREATE TABLE form_questions (
                                 order_index INT NOT NULL,
                                 required BOOLEAN NOT NULL DEFAULT FALSE,
                                 type VARCHAR(50) NOT NULL,
-                                options JSON NULL COMMENT 'JSON array of options for MULTIPLE_CHOICE, CHECKBOX, RADIO_BUTTON types',
-                                INDEX idx_form_id (form_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+                                options JSON NULL
+);
+CREATE INDEX idx_fq_form_id ON form_questions(form_id);
 
--- Table for form responses (aggregate root)
--- This table stores both DRAFT and SUBMITTED form responses
--- To view drafts: SELECT * FROM form_response WHERE status = 'DRAFT';
--- To view submitted: SELECT * FROM form_response WHERE status = 'SUBMITTED';
+-- Form response table
 CREATE TABLE form_response (
                                id BIGINT PRIMARY KEY AUTO_INCREMENT,
                                form_id BIGINT NOT NULL,
                                patient_id BIGINT NOT NULL,
-                               status VARCHAR(20) NOT NULL COMMENT 'DRAFT or SUBMITTED',
+                               status VARCHAR(20) NOT NULL,
                                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-                               updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
-                               INDEX idx_form_id (form_id),
-                               INDEX idx_patient_id (patient_id),
-                               INDEX idx_status (status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+                               updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+CREATE INDEX idx_fr_form_id ON form_response(form_id);
+CREATE INDEX idx_fr_patient_id ON form_response(patient_id);
+CREATE INDEX idx_fr_status ON form_response(status);
 
--- Table for form answers (child of form_response)
--- Answers are linked to form_response via form_response_id
--- To view answers for a specific response: SELECT * FROM form_answer WHERE form_response_id = ?;
--- To view all draft answers:
---   SELECT fa.* FROM form_answer fa
---   JOIN form_response fr ON fa.form_response_id = fr.id
---   WHERE fr.status = 'DRAFT';
+-- Form answer table
 CREATE TABLE form_answer (
                              id BIGINT PRIMARY KEY AUTO_INCREMENT,
                              form_response_id BIGINT NOT NULL,
                              question_id BIGINT NOT NULL,
-                             value VARCHAR(2048) COMMENT 'The answer text or selected option',
+                             value VARCHAR(2048),
                              created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-                             INDEX idx_form_response_id (form_response_id),
-                             INDEX idx_question_id (question_id),
                              FOREIGN KEY (form_response_id) REFERENCES form_response(id) ON DELETE CASCADE,
                              FOREIGN KEY (question_id) REFERENCES form_questions(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+);
+CREATE INDEX idx_fa_form_response_id ON form_answer(form_response_id);
+CREATE INDEX idx_fa_question_id ON form_answer(question_id);
 
--- Table for form answer options with weights
--- This table stores predefined answer options and their complexity weights
--- Used to calculate initial weight before questionnaire
+-- Form answer options table
 CREATE TABLE form_answer_options (
                                      id BIGINT PRIMARY KEY AUTO_INCREMENT,
                                      question_id BIGINT NOT NULL,
                                      option_text VARCHAR(500) NOT NULL,
-                                     weight BIGINT DEFAULT 0 COMMENT 'Weight to add to initial complexity score',
-                                     INDEX idx_question_id (question_id),
+                                     weight BIGINT DEFAULT 0,
                                      FOREIGN KEY (question_id) REFERENCES form_questions(id) ON DELETE CASCADE,
-                                     UNIQUE KEY unique_question_option (question_id, option_text)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+                                     UNIQUE (question_id, option_text)
+);
+CREATE INDEX idx_fao_question_id ON form_answer_options(question_id);
 
+-- Sessions table
+CREATE TABLE sessions (
+                          id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                          session_type VARCHAR(50) NOT NULL,
+                          user_id BIGINT NOT NULL,
+                          created_at TIMESTAMP NOT NULL,
+                          updated_at TIMESTAMP,
+                          is_completed BOOLEAN DEFAULT FALSE,
+                          initial_weight BIGINT,
+                          education_mode VARCHAR(20),
+                          education_category VARCHAR(50),
+                          education_scenario_id BIGINT,
+                          current_progress_url VARCHAR(500),
+                          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX idx_sess_type ON sessions(session_type);
+CREATE INDEX idx_sess_user_id ON sessions(user_id);
 
--- Insert diverse sample questions for Patient Intake Form
-INSERT INTO form_questions (form_id, text, order_index, required, type, options) VALUES
-                                                                                     -- Radio button question (single selection)
-                                                                                     (1, 'What is your gender?', 1, TRUE, 'RADIO_BUTTON', JSON_ARRAY('Male', 'Female', 'Non-binary', 'Prefer not to say')),
+-- Questions table
+CREATE TABLE questions (
+                           id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                           text VARCHAR(1000) NOT NULL,
+                           is_first_question BOOLEAN NOT NULL DEFAULT FALSE,
+                           suggestion VARCHAR(2000),
+                           category VARCHAR(50),
+                           information_point VARCHAR(2000),
+                           image_path VARCHAR(500)
+);
+CREATE INDEX idx_q_category ON questions(category);
+CREATE INDEX idx_q_first ON questions(is_first_question);
 
-                                                                                     -- Multiple choice question (single selection)
-                                                                                     (1, 'What is your blood type?', 2, FALSE, 'MULTIPLE_CHOICE', JSON_ARRAY('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown')),
+-- Answers table
+CREATE TABLE answers (
+                         id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                         question_id BIGINT NOT NULL,
+                         next_question_id BIGINT,
+                         text VARCHAR(500) NOT NULL,
+                         weight BIGINT,
+                         end_message VARCHAR(500),
+                         FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE,
+                         FOREIGN KEY (next_question_id) REFERENCES questions(id) ON DELETE SET NULL
+);
+CREATE INDEX idx_a_question_id ON answers(question_id);
+CREATE INDEX idx_a_next_q_id ON answers(next_question_id);
 
-                                                                                     -- Checkbox question (multiple selections)
-                                                                                     (1, 'Do you have any of the following symptoms? (Select all that apply)', 3, FALSE, 'CHECKBOX', JSON_ARRAY('Fever', 'Cough', 'Headache', 'Fatigue', 'Shortness of breath', 'None')),
+-- Session answers table
+CREATE TABLE session_answers (
+                                 id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                 session_id BIGINT NOT NULL,
+                                 question_id BIGINT NOT NULL,
+                                 answer_id BIGINT NOT NULL,
+                                 answered_at TIMESTAMP NOT NULL,
+                                 FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
+                                 FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE,
+                                 FOREIGN KEY (answer_id) REFERENCES answers(id) ON DELETE CASCADE,
+                                 UNIQUE (session_id, question_id)
+);
+CREATE INDEX idx_sa_session_id ON session_answers(session_id);
+CREATE INDEX idx_sa_question_id ON session_answers(question_id);
 
-                                                                                     -- Another checkbox for medical history
-                                                                                     (1, 'Do you have any of the following conditions? (Select all that apply)', 4, FALSE, 'CHECKBOX', JSON_ARRAY('Diabetes', 'Hypertension', 'Asthma', 'Heart disease', 'Allergies', 'None')),
+-- Scenarios table
+CREATE TABLE scenarios (
+                           id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                           title VARCHAR(500) NOT NULL,
+                           category VARCHAR(50) NOT NULL,
+                           scenario_text TEXT NOT NULL,
+                           is_published BOOLEAN DEFAULT FALSE,
+                           complexity_result VARCHAR(20),
+                           overall_feedback TEXT,
+                           created_at TIMESTAMP NOT NULL,
+                           updated_at TIMESTAMP
+);
+CREATE INDEX idx_scen_category ON scenarios(category);
 
-                                                                                     -- Radio button for Yes/No question
-                                                                                     (1, 'Are you currently taking any medications?', 5, TRUE, 'RADIO_BUTTON', JSON_ARRAY('Yes', 'No')),
+-- Scenario questions table
+CREATE TABLE scenario_questions (
+                                    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                    scenario_id BIGINT NOT NULL,
+                                    question_id BIGINT NOT NULL,
+                                    order_index INT NOT NULL,
+                                    FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE,
+                                    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE,
+                                    UNIQUE (scenario_id, question_id)
+);
+CREATE INDEX idx_sq_scenario_id ON scenario_questions(scenario_id);
 
-                                                                                     -- Text area for additional information
-                                                                                     (1, 'Please list any allergies or additional information:', 6, FALSE, 'TEXT', NULL);
+-- Scenario answers table
+CREATE TABLE scenario_answers (
+                                  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                  scenario_id BIGINT NOT NULL,
+                                  question_id BIGINT NOT NULL,
+                                  answer_id BIGINT NOT NULL,
+                                  FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE,
+                                  FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE,
+                                  FOREIGN KEY (answer_id) REFERENCES answers(id) ON DELETE CASCADE,
+                                  UNIQUE (scenario_id, question_id)
+);
+CREATE INDEX idx_sanc_scenario_id ON scenario_answers(scenario_id);
 
--- Note: The form now showcases:
--- - TEXT fields for open-ended responses
--- - RADIO_BUTTON for single selection with visual radio buttons
--- - MULTIPLE_CHOICE for single selection from a list
--- - CHECKBOX for multiple selection options
+-- Scenario feedback table
+CREATE TABLE scenario_feedback (
+                                   id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                   scenario_id BIGINT NOT NULL,
+                                   question_id BIGINT NOT NULL,
+                                   answer_id BIGINT NOT NULL,
+                                   feedback_text TEXT NOT NULL,
+                                   FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE,
+                                   FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE,
+                                   FOREIGN KEY (answer_id) REFERENCES answers(id) ON DELETE CASCADE,
+                                   UNIQUE (scenario_id, question_id, answer_id)
+);
+CREATE INDEX idx_sf_scenario_id ON scenario_feedback(scenario_id);
 
--- Insert weights for form answer options
--- Blood type weights (question_id = 2, order_index = 2)
+-- Quiz results table
+CREATE TABLE quiz_results (
+                              id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                              session_id BIGINT NOT NULL,
+                              user_result VARCHAR(20),
+                              user_explanation TEXT,
+                              correct_result VARCHAR(20),
+                              feedback TEXT,
+                              is_correct BOOLEAN DEFAULT FALSE,
+                              question_answers_json TEXT,
+                              created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                              FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE
+);
+CREATE INDEX idx_qr_session_id ON quiz_results(session_id);
+
+-- Results table
+CREATE TABLE results (
+                         id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                         author_id BIGINT,
+                         complexity VARCHAR(20),
+                         location_id BIGINT,
+                         time TIMESTAMP,
+                         FOREIGN KEY (location_id) REFERENCES locations(id)
+);
+
+-- Questionnaire sessions table (legacy)
+CREATE TABLE questionnaire_sessions (
+                                        id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                        session_id BIGINT,
+                                        case_type VARCHAR(50) NOT NULL,
+                                        case_id VARCHAR(255),
+                                        referral VARCHAR(50),
+                                        guidance TEXT,
+                                        summary TEXT
+);
+
+-- DATA INSERTION (Basic required data)
+
+INSERT INTO hospitals (id, name, location, contact_info, active) VALUES
+                                                                     (1, 'Cardiff Royal Infirmary', 'Cardiff, Wales', '029-2074-7747', true),
+                                                                     (2, 'Swansea Bay Hospital', 'Swansea, Wales', '01792-123456', true),
+                                                                     (3, 'Newtown Medical Centre', 'Newtown, Powys', '01686-123456', true),
+                                                                     (4, 'Bangor General Hospital', 'Bangor, Gwynedd', '01248-123456', true);
+
+INSERT INTO users (id, username, password, role, hospital_id) VALUES
+                                                                  (1, 'admin', 'admin123', 'ADMIN', 1),
+                                                                  (2, 'staff1', 'staff123', 'STAFF', 1),
+                                                                  (3, 'senior1', 'senior123', 'SENIOR_STAFF', 1),
+                                                                  (4, 'staff2', 'staff123', 'STAFF', 2);
+
+INSERT INTO locations (id, latitude, longitude, description) VALUES
+                                                                 (1, 51.499407, -3.198634, 'Cardiff'),
+                                                                 (2, 51.652701, -3.956335, 'Swansea'),
+                                                                 (3, 52.500774, -3.329121, 'Newtown'),
+                                                                 (4, 53.215771, -4.132686, 'Bangor');
+
+-- Use VARCHAR for ENUM(Complex/Non-complex) column in H2
+INSERT INTO results (id, author_id, complexity, location_id, time) VALUES
+                                                                       (1, 1, 'Complex', 1, '2025-12-01 09:00:00'),
+                                                                       (2, 1, 'Complex', 3, '2025-12-01 09:00:00'),
+                                                                       (3, 1, 'Complex', 4, '2025-12-01 09:00:00'),
+                                                                       (4, 1, 'Non-complex', 2, '2025-12-01 09:00:00'),
+                                                                       (5, 1, 'Complex', 1, '2025-12-01 09:00:00'),
+                                                                       (6, 1, 'Non-complex', 4, '2025-12-01 09:00:00'),
+                                                                       (7, 1, 'Non-complex', 2, '2025-12-02 14:30:00'),
+                                                                       (8, 1, 'Non-complex', 3, '2025-12-02 14:30:00'),
+                                                                       (9, 1, 'Non-complex', 4, '2025-12-02 14:30:00'),
+                                                                       (10, 1, 'Non-complex', 1, '2025-12-02 14:30:00');
+
+INSERT INTO form_questions (id, form_id, text, order_index, required, type, options) VALUES
+                                                                                         (1, 1, 'What is your gender?', 1, TRUE, 'RADIO_BUTTON', '["Male", "Female", "Non-binary", "Prefer not to say"]'),
+                                                                                         (2, 1, 'What is your blood type?', 2, FALSE, 'MULTIPLE_CHOICE', '["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Unknown"]'),
+                                                                                         (3, 1, 'Do you have any of the following symptoms? (Select all that apply)', 3, FALSE, 'CHECKBOX', '["Fever", "Cough", "Headache", "Fatigue", "Shortness of breath", "None"]'),
+                                                                                         (4, 1, 'Do you have any of the following conditions? (Select all that apply)', 4, FALSE, 'CHECKBOX', '["Diabetes", "Hypertension", "Asthma", "Heart disease", "Allergies", "None"]'),
+                                                                                         (5, 1, 'Are you currently taking any medications?', 5, TRUE, 'RADIO_BUTTON', '["Yes", "No"]'),
+                                                                                         (6, 1, 'Please list any allergies or additional information:', 6, FALSE, 'TEXT', NULL);
+
 INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
-                                                                       (2, 'A+', 2),
-                                                                       (2, 'A-', 5),
-                                                                       (2, 'B+', 2),
-                                                                       (2, 'B-', 5),
-                                                                       (2, 'AB+', 3),
-                                                                       (2, 'AB-', 8),
-                                                                       (2, 'O+', 1),
-                                                                       (2, 'O-', 6),
-                                                                       (2, 'Unknown', 0);
+                                                                       (2, 'A+', 2), (2, 'A-', 5), (2, 'B+', 2), (2, 'B-', 5),
+                                                                       (2, 'AB+', 3), (2, 'AB-', 8), (2, 'O+', 1), (2, 'O-', 6), (2, 'Unknown', 0),
+                                                                       (3, 'Fever', 5), (3, 'Cough', 3), (3, 'Headache', 2),
+                                                                       (3, 'Fatigue', 2), (3, 'Shortness of breath', 10), (3, 'None', 0),
+                                                                       (4, 'Diabetes', 8), (4, 'Hypertension', 7), (4, 'Asthma', 6),
+                                                                       (4, 'Heart disease', 12), (4, 'Allergies', 3), (4, 'None', 0),
+                                                                       (5, 'Yes', 5), (5, 'No', 0);
 
--- Symptom weights (question_id = 3, order_index = 3)
-INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
-                                                                       (3, 'Fever', 5),
-                                                                       (3, 'Cough', 3),
-                                                                       (3, 'Headache', 2),
-                                                                       (3, 'Fatigue', 2),
-                                                                       (3, 'Shortness of breath', 10),
-                                                                       (3, 'None', 0);
-
--- Medical condition weights (question_id = 4, order_index = 4)
-INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
-                                                                       (4, 'Diabetes', 8),
-                                                                       (4, 'Hypertension', 7),
-                                                                       (4, 'Asthma', 6),
-                                                                       (4, 'Heart disease', 12),
-                                                                       (4, 'Allergies', 3),
-                                                                       (4, 'None', 0);
-
--- Medication weights (question_id = 5, order_index = 5)
-INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
-                                                                       (5, 'Yes', 5),
-                                                                       (5, 'No', 0);
-
-
-CREATE TABLE IF NOT EXISTS locations (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    latitude DOUBLE,
-    longitude DOUBLE,
-    description TEXT
-) ENGINE = InnoDB;
-
-CREATE TABLE IF NOT EXISTS results (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    author_id BIGINT,
-    complexity ENUM('Complex', 'Non-complex'),
-    location_id BIGINT,
-    time TIMESTAMP,
-    FOREIGN KEY (location_id) REFERENCES locations(id)
-) ENGINE = InnoDB;
