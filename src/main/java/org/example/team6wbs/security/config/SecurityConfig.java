@@ -1,20 +1,23 @@
 package org.example.team6wbs.security.config;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.example.team6wbs.security.handler.CustomAuthenticationSuccessHandler;
 import org.example.team6wbs.security.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.ProviderManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 
 @Configuration
 @EnableWebSecurity
@@ -23,7 +26,6 @@ public class SecurityConfig {
     private final CustomAuthenticationSuccessHandler successHandler;
     private final CustomUserDetailsService userDetailsService;
 
-    // @Lazy breaks the circular dependency causing the autowiring crash
     public SecurityConfig(@Lazy CustomAuthenticationSuccessHandler successHandler,
                           @Lazy CustomUserDetailsService userDetailsService) {
         this.successHandler = successHandler;
@@ -36,29 +38,29 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(PasswordEncoder passwordEncoder) {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setUserDetailsService(userDetailsService);
-        provider.setPasswordEncoder(passwordEncoder);
-        return new ProviderManager(provider);
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // Enable CSRF with Cookie repository
-                .csrf((csrf) -> csrf
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+
+                .exceptionHandling((exceptions) -> exceptions
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.sendRedirect("/login");
+                        })
                 )
+                .csrf((csrf) -> csrf
+                        // Store CSRF token in server session (hidden from client/cookies)
+                        .csrfTokenRepository(new HttpSessionCsrfTokenRepository())
+                )
+
                 .authorizeHttpRequests((requests) -> requests
                         .requestMatchers("/", "/homepage", "/login", "/register").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/*.jpg", "/*.png", "/webjars/**").permitAll()
 
-                        // Protect Admin routes
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-
-                        // Protect Senior Staff routes
-                        // Assumes your Role enum has a value SENIOR_STAFF
                         .requestMatchers("/senior/**").hasRole("SENIOR_STAFF")
 
                         .anyRequest().authenticated()
@@ -68,8 +70,14 @@ public class SecurityConfig {
                         .successHandler(successHandler)
                         .permitAll()
                 )
+                .rememberMe((remember) -> remember
+                        .key("wbs-secure-unique-key")
+                        .tokenValiditySeconds(7 * 24 * 60 * 60)
+                        .userDetailsService(userDetailsService)
+                )
                 .logout((logout) -> logout
                         .logoutSuccessUrl("/homepage")
+                        .deleteCookies("JSESSIONID", "remember-me")
                         .permitAll()
                 );
 
@@ -79,9 +87,6 @@ public class SecurityConfig {
     @Bean
     public AuthenticationFailureHandler authenticationFailureHandler() {
         return (request, response, exception) -> {
-            System.out.println("=== AUTH FAILED ===");
-            System.out.println("Exception: " + exception.getClass().getName());
-            System.out.println("Message: " + exception.getMessage());
             response.sendRedirect("/login?error");
         };
     }
