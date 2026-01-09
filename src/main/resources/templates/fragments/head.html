@@ -5,11 +5,12 @@
     <title th:text="${title}">Team6WBS</title>
     <meta name="_csrf" th:content="${_csrf.token}" />
     <meta name="_csrf_header" th:content="${_csrf.headerName}" />
-    <!-- Use th:href so Thymeleaf resolves context path; put homepage.css in /static -->
-    <link rel="stylesheet" th:href="@{/homepage.css}"/>
+
+    <link rel="stylesheet" th:href="@{/css/homepage.css}"/>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet"/>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
     <!-- global dashboard styles (small, safe) -->
     <link th:href="@{/css/dashboards.css}" rel="stylesheet"/>
     <style>
@@ -85,7 +86,7 @@
     <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container" style="padding: 0 20px;">
             <a class="navbar-brand" href="/homepage">
-                <img th:src="@{/Red.png}" alt="Welsh Blood Service Logo">
+                <img th:src="@{/css/Red.png}" alt="Welsh Blood Service Logo">
                 <div class="brand-text">
                     <span class="main-title">Gwasanaeth Gwaed Cymru</span>
                     <span class="sub-title">Welsh Blood Service</span>
@@ -103,7 +104,7 @@
                             <a class="nav-link" th:classappend="${currentPage == 'editor'} ? ' active'" th:href="@{/accounts}">Account Editor</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" th:classappend="${currentPage == 'admin-dashboard'} ? ' active'" th:href="@{/dashboard}">Dashboard</a> <!-- Admin Dashboard -->
+                            <a class="nav-link" th:classappend="${currentPage == 'admin-dashboard'} ? ' active'" th:href="@{/adminDashboard}">Admin Dashboard</a> <!-- Admin Dashboard -->
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" th:classappend="${currentPage == 'formEditor'} ? ' active'" th:href="@{/admin/forms/1/edit}">Form Editor</a>

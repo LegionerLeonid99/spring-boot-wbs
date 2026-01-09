@@ -20,7 +20,7 @@ body {
     width: 100%;
     height: 100%;
     /* background-image: url('https://images.pexels.com/photos/9718149/pexels-photo-9718149.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&fit=crop'); */
-    background-image: url('./mainpagebg.jpg');
+    background-image: url('mainpagebg.jpg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

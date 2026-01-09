@@ -262,10 +262,10 @@ INSERT INTO hospitals (id, name, location, contact_info, active) VALUES
                                                                      (4, 'Bangor General Hospital', 'Bangor, Gwynedd', '01248-123456', true);
 
 INSERT INTO users (id, username, password, role, hospital_id) VALUES
-                                                                  (1, 'admin', 'admin123', 'ADMIN', 1),
-                                                                  (2, 'staff1', 'staff123', 'STAFF', 1),
-                                                                  (3, 'senior1', 'senior123', 'SENIOR_STAFF', 1),
-                                                                  (4, 'staff2', 'staff123', 'STAFF', 2);
+                                                                  (1, 'admin', '$2b$12$2SlehScJkHP.AdcuY8FPKu8ZvGvIDJ4Vpbx7g55WawmOkN92yuo9K', 'ADMIN', 1),
+                                                                  (2, 'staff1', '$2b$12$9plAHZVJ7LU/mKa1zclRbO1adHZti.I5zs2CKLXR9uSi5O11OCTfS', 'STAFF', 1),
+                                                                  (3, 'senior1', '$2b$12$Q6CtaTRpnXu8RYZ5LJI/BOsDkg4Lw9aCwEJGhE1XbUPIeeJ3t6Rwa', 'SENIOR_STAFF', 1),
+                                                                  (4, 'staff2', '$2b$12$9plAHZVJ7LU/mKa1zclRbO1adHZti.I5zs2CKLXR9uSi5O11OCTfS', 'STAFF', 2);
 
 INSERT INTO locations (id, latitude, longitude, description) VALUES
                                                                  (1, 51.499407, -3.198634, 'Cardiff'),

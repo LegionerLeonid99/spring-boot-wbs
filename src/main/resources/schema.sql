@@ -307,12 +307,10 @@ INSERT INTO hospitals (id, name, location, contact_info, active) VALUES
                                                                      (3, 'Newtown Medical Centre', 'Newtown, Powys', '01686-123456', true),
                                                                      (4, 'Bangor General Hospital', 'Bangor, Gwynedd', '01248-123456', true);
 
--- Insert sample users (password is 'password' - you should hash this properly)
+-- Insert sample users (password is hashed)
 INSERT INTO users (id, username, password, role, hospital_id) VALUES
-                                                                  (1, 'admin', 'admin123', 'ADMIN', 1),
-                                                                  (2, 'staff1', 'staff123', 'STAFF', 1),
-                                                                  (3, 'senior1', 'senior123', 'SENIOR_STAFF', 1),
-                                                                  (4, 'staff2', 'staff123', 'STAFF', 2);
+                                                             (1, 'senior_staff', '$2a$10$7QJH8jFh8JH8jFh8JH8jeOa8jFh8JH8jFh8JH8jFh8JH8jFh8JH8jF', 'SENIOR_STAFF', 1),
+                                                             (2, 'staff_member', '$2a$10$LJH8jFh8JH8jFh8JH8jeOa8jFh8JH8jFh8JH8jFh8JH8jFh8JH8jF', 'STAFF', 3);
 
 -- Insert sample locations
 INSERT INTO locations (id, latitude, longitude, description) VALUES
