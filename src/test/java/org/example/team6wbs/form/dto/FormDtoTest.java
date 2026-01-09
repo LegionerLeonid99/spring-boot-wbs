@@ -1,13 +1,11 @@
-package org.example.form.dto;
-
-import org.example.team6wbs.form.dto.FormDto;
-import org.example.team6wbs.form.dto.OptionDto;
-import org.example.team6wbs.form.dto.QuestionDto;
-import org.junit.jupiter.api.Test;
+package org.example.team6wbs.form.dto;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 class FormDtoTest {
 

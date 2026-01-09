@@ -1,12 +1,16 @@
 package org.example.team6wbs.questionnaire.controller;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import org.example.team6wbs.analytics.service.ResultService;
 import org.example.team6wbs.complexity.record.CaseSeverityThresholds;
-import org.example.team6wbs.complexity.record.ReferralDecisionResult;
-import org.example.team6wbs.complexity.record.ReferralLevel;
 import org.example.team6wbs.complexity.service.SeverityScoringService;
 import org.example.team6wbs.login.entity.Role;
 import org.example.team6wbs.login.entity.User;
+import org.example.team6wbs.login.repository.LoginRepository;
 import org.example.team6wbs.questionnaire.dto.AnswerDto;
 import org.example.team6wbs.questionnaire.dto.QuestionDto;
 import org.example.team6wbs.questionnaire.dto.QuestionSummaryDto;
@@ -17,29 +21,29 @@ import org.example.team6wbs.questionnaire.entity.SessionAnswer;
 import org.example.team6wbs.questionnaire.repository.QuestionnaireSessionRepository;
 import org.example.team6wbs.questionnaire.service.PatientCasePdfService;
 import org.example.team6wbs.questionnaire.service.QuestionnaireService;
-import org.example.team6wbs.login.repository.LoginRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.RequestPostProcessor;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 @ExtendWith(MockitoExtension.class)
 class QuestionnaireControllerTest {

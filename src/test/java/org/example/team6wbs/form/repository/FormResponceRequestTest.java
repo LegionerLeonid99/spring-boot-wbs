@@ -1,4 +1,4 @@
-package org.example.form.repository;
+package org.example.team6wbs.form.repository;
 
 import org.example.team6wbs.form.dto.AnswerRequest;
 import org.example.team6wbs.form.dto.FormResponseRequest;

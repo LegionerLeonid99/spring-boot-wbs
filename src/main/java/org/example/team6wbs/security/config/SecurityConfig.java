@@ -1,8 +1,6 @@
 package org.example.team6wbs.security.config;
 
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+
 import org.example.team6wbs.security.handler.CustomAuthenticationSuccessHandler;
 import org.example.team6wbs.security.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
@@ -15,8 +13,6 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.AuthenticationFailureHandler;
-import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 
 @Configuration
@@ -55,14 +51,17 @@ public class SecurityConfig {
                         // Store CSRF token in server session (hidden from client/cookies)
                         .csrfTokenRepository(new HttpSessionCsrfTokenRepository())
                 )
+                
+                // Enforce HTTPS for all requests
+                .requiresChannel((channels) -> channels
+                        .anyRequest().requiresSecure()
+                )
 
                 .authorizeHttpRequests((requests) -> requests
                         .requestMatchers("/", "/homepage", "/login", "/register").permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/*.jpg", "/*.png", "/webjars/**").permitAll()
-
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/senior/**").hasRole("SENIOR_STAFF")
-
                         .anyRequest().authenticated()
                 )
                 .formLogin((form) -> form
@@ -82,12 +81,5 @@ public class SecurityConfig {
                 );
 
         return http.build();
-    }
-
-    @Bean
-    public AuthenticationFailureHandler authenticationFailureHandler() {
-        return (request, response, exception) -> {
-            response.sendRedirect("/login?error");
-        };
     }
 }
