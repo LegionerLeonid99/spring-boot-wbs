@@ -6,9 +6,12 @@ import org.example.team6wbs.complexity.record.CaseSeverityThresholds;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.Collections;
 
 @Configuration
 public class SeverityConfiguration {
@@ -21,10 +24,15 @@ public class SeverityConfiguration {
 
     @Bean
     public AnswerWeightMapping answerWeightMapping() {
+        return new AnswerWeightMapping(Collections.emptyMap());
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void onApplicationReady() {
         Map<Long, Integer> weights = answerRepository.findAll().stream()
                 .filter(a -> a.getWeight() != null)
                 .collect(Collectors.toMap(Answer::getId, a -> a.getWeight().intValue()));
-        return new AnswerWeightMapping(weights);
+        answerWeightMapping().updateWeights(weights);
     }
 
     @Bean
