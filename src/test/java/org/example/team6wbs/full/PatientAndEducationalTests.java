@@ -31,14 +31,14 @@ public class PatientAndEducationalTests {
 
     @Test
     public void educationalCasesIsDisplayed() throws Exception {
-        mvc.perform(get("/educationalCases"))
+        mvc.perform(get("/educationalCases").secure(true))
                 .andDo(print())
                 .andExpect(status().isOk());
     }
 
     @Test
     public void patientCasesIsDisplayed() throws Exception {
-        mvc.perform(get("/patientCases"))
+        mvc.perform(get("/patientCases").secure(true))
                 .andDo(print())
                 .andExpect(status().isOk());
     }
@@ -53,13 +53,13 @@ public class PatientAndEducationalTests {
                 "VALUES (666, 'EDUCATIONAL', 'TEST_666', 'TEST', 'TEST', 'TEST' )");
 
         // Verify patientCases endpoint returns OK and has patientCases model attribute
-        mvc.perform(get("/patientCases"))
+        mvc.perform(get("/patientCases").secure(true))
                 .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("patientCases"));
 
         // Verify educationalCases endpoint returns OK and has educationalSessions model attribute
-        mvc.perform(get("/educationalCases"))
+        mvc.perform(get("/educationalCases").secure(true))
                 .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("educationalSessions"));

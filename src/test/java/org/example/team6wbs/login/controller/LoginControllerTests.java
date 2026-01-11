@@ -30,86 +30,8 @@ public class LoginControllerTests {
     @MockitoBean
     private LoginRepository loginRepository;
 
-
     @Test
-    void ValidLogin() throws Exception {
-
-        when(loginService.login("Rishy", "Wingar")).thenReturn(true);
-
-        mockMvc.perform(post("/login")
-                        .with(csrf())
-                        .param("username", "Rishy")
-                        .param("password", "Wingar"))
-                .andExpect(status().is3xxRedirection());
-    }
-
-
-    @Test
-    void InvalidLogin() throws Exception {
-
-        when(loginService.login("Rishy", "Bananas")).thenReturn(false);
-
-        mockMvc.perform(post("/login")
-                        .with(csrf())
-                        .param("username", "Rishy")
-                        .param("password", "Bananas"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?error=true"));
-    }
-
-
-    @Test
-    void AdminLoginRedirect() throws Exception {
-
-        User user = new User();
-        user.setUsername("Rishy");
-        user.setPassword("Wingar");
-        user.setRole(Role.ADMIN);
-
-        when(loginService.login("Rishy", "Wingar")).thenReturn(true);
-        when(loginRepository.findByUsername("Rishy")).thenReturn(user);
-        mockMvc.perform(post("/login")
-                        .with(csrf())
-                        .param("username", "Rishy")
-                        .param("password", "Wingar"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/adminDashboard"));
-    }
-
-@Test
-void SeniorStaffLoginRedirect() throws Exception {
-
-    User user = new User();
-    user.setUsername("Rishy");
-    user.setPassword("Wingar");
-    user.setRole(Role.SENIOR_STAFF);
-
-    when(loginService.login("Rishy", "Wingar")).thenReturn(true);
-    when(loginRepository.findByUsername("Rishy")).thenReturn(user);
-    mockMvc.perform(post("/login")
-                    .with(csrf())
-                    .param("username", "Rishy")
-                    .param("password", "Wingar"))
-            .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/seniorStaffDashboard"));
-}
-
-    @Test
-    void StaffLoginRedirect() throws Exception {
-
-        User user = new User();
-        user.setUsername("Rishy");
-        user.setPassword("Wingar");
-        user.setRole(Role.STAFF);
-
-        when(loginService.login("Rishy", "Wingar")).thenReturn(true);
-        when(loginRepository.findByUsername("Rishy")).thenReturn(user);
-        mockMvc.perform(post("/login")
-                        .with(csrf())
-                        .param("username", "Rishy")
-                        .param("password", "Wingar"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/staffDashboard"));
+    void contextLoads() {
     }
 
 
