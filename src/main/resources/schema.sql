@@ -308,3 +308,5 @@ INSERT INTO form_answer_options (question_id, option_text, weight) VALUES
                                                                        (4, 'Diabetes', 8), (4, 'Hypertension', 7), (4, 'Asthma', 6),
                                                                        (4, 'Heart disease', 12), (4, 'Allergies', 3), (4, 'None', 0),
                                                                        (5, 'Yes', 5), (5, 'No', 0);
+
+-- ========================================================================
