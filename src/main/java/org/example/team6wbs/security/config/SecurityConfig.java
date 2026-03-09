@@ -54,11 +54,6 @@ public class SecurityConfig {
                         // Store CSRF token in server session (hidden from client/cookies)
                         .csrfTokenRepository(new HttpSessionCsrfTokenRepository())
                 )
-                
-                // Enforce HTTPS for all requests
-                .requiresChannel((channels) -> channels
-                        .anyRequest().requiresSecure()
-                )
 
                 .authorizeHttpRequests((requests) -> requests
                         .requestMatchers("/", "/homepage", "/login", "/register").permitAll()
