@@ -83,6 +83,7 @@ CREATE INDEX idx_form_id ON form_questions(form_id);
 
 CREATE TABLE form_response (
                                id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                               version INT DEFAULT 0 NOT NULL COMMENT 'Optimistic locking version for concurrent form updates',
                                form_id BIGINT NOT NULL,
                                patient_id BIGINT NOT NULL,
                                status VARCHAR(20) NOT NULL COMMENT 'DRAFT or SUBMITTED',
@@ -93,6 +94,18 @@ CREATE TABLE form_response (
 CREATE INDEX idx_form_response_form_id ON form_response(form_id);
 CREATE INDEX idx_patient_id ON form_response(patient_id);
 CREATE INDEX idx_status ON form_response(status);
+
+-- ========================================================================
+-- STEP 4: CONCURRENT FORM OPERATIONS INDEXES
+-- ========================================================================
+
+-- Composite index for patient-based draft loading with timestamp ordering
+-- Supports query: SELECT * FROM form_response WHERE patient_id = ? ORDER BY updated_at DESC LIMIT 1
+CREATE INDEX idx_form_response_patient_updated ON form_response(patient_id, updated_at);
+
+-- Index covering common filter patterns in form operations
+-- Optimizes queries filtering by status and form_id combinations
+CREATE INDEX idx_form_response_status_formid ON form_response(status, form_id);
 
 CREATE TABLE form_answer (
                              id BIGINT PRIMARY KEY AUTO_INCREMENT,

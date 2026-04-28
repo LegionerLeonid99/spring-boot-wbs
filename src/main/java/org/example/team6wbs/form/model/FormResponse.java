@@ -9,14 +9,18 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
+import org.springframework.data.domain.Version;
 
 @Table(name = "form_response")
 public class FormResponse {
 
-    //Table for form response
+    //Table for form response with optimistic locking via version field
 
     @Id
     private Long id;
+
+    @Version
+    private Integer version;
 
     @Column("form_id")
     private Long formId;
@@ -50,6 +54,7 @@ public class FormResponse {
         this.formId = formId;
         this.patientId = patientId;
         this.status = status;
+        this.version = 0; // Initial version for optimistic locking
         this.createdAt = LocalDateTime.now();
         this.updatedAt = LocalDateTime.now();
     }
@@ -94,6 +99,14 @@ public class FormResponse {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
     }
 
     public LocalDateTime getUpdatedAt() {
