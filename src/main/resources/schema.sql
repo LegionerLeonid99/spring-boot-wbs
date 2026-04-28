@@ -250,6 +250,23 @@ CREATE TABLE results (
                          FOREIGN KEY (location_id) REFERENCES locations(id)
 );
 
+-- ========================================================================
+-- STEP 6: OPTIMISATION INDEXES FOR ANALYTICS ENDPOINT
+-- ========================================================================
+-- These indexes are critical for the /api/analytics/location endpoint performance
+-- under concurrent load. They optimize the author_id-based result retrieval query.
+
+-- Composite index for filtering by author_id and ordering by time (descending)
+-- This supports the main analytics query pattern:
+--   SELECT * FROM results WHERE author_id = ? ORDER BY time DESC LIMIT 100
+-- Using this composite index, MySQL can avoid filesort and use index scan directly
+CREATE INDEX idx_results_author_id_time ON results(author_id, time DESC);
+
+-- Covering index that includes all columns needed by analytics queries
+-- This allows MySQL to serve the entire query from the index without table lookup
+-- Pattern: SELECT id, complexity FROM results WHERE author_id = ? ORDER BY time LIMIT 100
+CREATE INDEX idx_results_author_covering ON results(author_id, time, complexity, id);
+
 CREATE TABLE questionnaire_sessions (
                                         id BIGINT PRIMARY KEY AUTO_INCREMENT,
                                         session_id BIGINT,

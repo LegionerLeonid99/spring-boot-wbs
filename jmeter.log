@@ -1,0 +1,1345 @@
+2026-04-28 12:31:37,004 INFO o.a.j.u.JMeterUtils: Setting Locale to en_EN
+2026-04-28 12:31:37,018 INFO o.a.j.JMeter: Loading user properties from: /opt/homebrew/Cellar/jmeter/5.6.3/libexec/bin/user.properties
+2026-04-28 12:31:37,018 INFO o.a.j.JMeter: Loading system properties from: /opt/homebrew/Cellar/jmeter/5.6.3/libexec/bin/system.properties
+2026-04-28 12:31:37,019 INFO o.a.j.JMeter: Setting JMeter property: host=localhost
+2026-04-28 12:31:37,019 INFO o.a.j.JMeter: Setting JMeter property: port=8081
+2026-04-28 12:31:37,019 INFO o.a.j.JMeter: Setting JMeter property: username=admin
+2026-04-28 12:31:37,019 INFO o.a.j.JMeter: Setting JMeter property: password=admin123
+2026-04-28 12:31:37,019 INFO o.a.j.JMeter: Setting JMeter property: threads=50
+2026-04-28 12:31:37,019 INFO o.a.j.JMeter: Setting JMeter property: loops=10
+2026-04-28 12:31:37,019 INFO o.a.j.JMeter: Setting JMeter property: rampUp=3
+2026-04-28 12:31:37,019 INFO o.a.j.JMeter: Setting JMeter property: sessionId=1
+2026-04-28 12:31:37,019 INFO o.a.j.JMeter: Setting JMeter property: questionId=1
+2026-04-28 12:31:37,019 INFO o.a.j.JMeter: Setting JMeter property: answerId=1
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: Copyright (c) 1998-2024 The Apache Software Foundation
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: Version 5.6.3
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: java.version=21.0.11
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: java.vm.name=OpenJDK 64-Bit Server VM
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: os.name=Mac OS X
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: os.arch=aarch64
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: os.version=15.7.5
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: file.encoding=UTF-8
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: java.awt.headless=true
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: Max memory     =1073741824
+2026-04-28 12:31:37,022 INFO o.a.j.JMeter: Available Processors =8
+2026-04-28 12:31:37,029 INFO o.a.j.JMeter: Default Locale=English (EN)
+2026-04-28 12:31:37,029 INFO o.a.j.JMeter: JMeter  Locale=English (EN)
+2026-04-28 12:31:37,029 INFO o.a.j.JMeter: JMeterHome=/opt/homebrew/Cellar/jmeter/5.6.3/libexec
+2026-04-28 12:31:37,029 INFO o.a.j.JMeter: user.dir  =/Users/soprano/IdeaProjects/wbs-dan-fork
+2026-04-28 12:31:37,029 INFO o.a.j.JMeter: PWD       =/Users/soprano/IdeaProjects/wbs-dan-fork
+2026-04-28 12:31:37,042 INFO o.a.j.JMeter: IP: 192.168.1.66 Name: MacBookPro.lan FullName: macbookpro.lan
+2026-04-28 12:31:37,050 INFO o.a.j.JMeter: Setting property 'jmeter.reportgenerator.outputdir' to:'/Users/soprano/IdeaProjects/wbs-dan-fork/performance/jmeter/questionnaire-report'
+2026-04-28 12:31:37,052 INFO o.a.j.s.FileServer: Default base='/Users/soprano/IdeaProjects/wbs-dan-fork'
+2026-04-28 12:31:37,053 INFO o.a.j.s.FileServer: Set new base='/Users/soprano/IdeaProjects/wbs-dan-fork/performance/jmeter'
+2026-04-28 12:31:37,150 INFO o.a.j.s.SaveService: Testplan (JMX) version: 2.2. Testlog (JTL) version: 2.2
+2026-04-28 12:31:37,169 INFO o.a.j.s.SaveService: Using SaveService properties version 5.0
+2026-04-28 12:31:37,171 INFO o.a.j.s.SaveService: Using SaveService properties file encoding UTF-8
+2026-04-28 12:31:37,172 INFO o.a.j.s.SaveService: Loading file: performance/jmeter/QuestionnaireServiceBenchmark.jmx
+2026-04-28 12:31:37,192 INFO o.a.j.p.h.c.CookieManager: Settings: Delete null: true Check: true Allow variable: true Save: false Prefix: COOKIE_
+2026-04-28 12:31:37,209 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/html is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-04-28 12:31:37,209 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xhtml+xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-04-28 12:31:37,210 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-04-28 12:31:37,210 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-04-28 12:31:37,210 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/vnd.wap.wml is org.apache.jmeter.protocol.http.parser.RegexpHTMLParser
+2026-04-28 12:31:37,210 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/css is org.apache.jmeter.protocol.http.parser.CssParser
+2026-04-28 12:31:37,227 INFO o.a.j.JMeter: Creating summariser <summary>
+2026-04-28 12:31:37,229 INFO o.a.j.r.d.ReportGenerator: ReportGenerator will use for Parsing the separator: ','
+2026-04-28 12:31:37,229 INFO o.a.j.r.d.ReportGenerator: Will generate report at end of test from  results file: performance/jmeter/questionnaire-results.jtl
+2026-04-28 12:31:37,229 INFO o.a.j.r.d.ReportGenerator: Reading report generator properties from: /opt/homebrew/Cellar/jmeter/5.6.3/libexec/bin/reportgenerator.properties
+2026-04-28 12:31:37,230 INFO o.a.j.r.d.ReportGenerator: Merging with JMeter properties
+2026-04-28 12:31:37,232 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.temp_dir' not found, using default value 'temp' instead.
+2026-04-28 12:31:37,233 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.apdex_per_transaction' not found, using default value 'null' instead.
+2026-04-28 12:31:37,233 INFO o.a.j.r.c.ReportGeneratorConfiguration: apdex_per_transaction is empty, not APDEX per transaction customization
+2026-04-28 12:31:37,233 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.sample_filter' not found, using default value 'null' instead.
+2026-04-28 12:31:37,233 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.report_title' not found, using default value 'null' instead.
+2026-04-28 12:31:37,233 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.start_date' not found, using default value 'null' instead.
+2026-04-28 12:31:37,233 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.end_date' not found, using default value 'null' instead.
+2026-04-28 12:31:37,233 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.date_format' not found, using default value 'null' instead.
+2026-04-28 12:31:37,233 INFO o.a.j.r.c.ReportGeneratorConfiguration: Will use date range start date: null, end date: null
+2026-04-28 12:31:37,235 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.totalTPS.exclude_controllers' not found, using default value 'false' instead.
+2026-04-28 12:31:37,235 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.activeThreadsOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-04-28 12:31:37,235 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.timeVsThreads.exclude_controllers' not found, using default value 'false' instead.
+2026-04-28 12:31:37,235 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimeDistribution.exclude_controllers' not found, using default value 'false' instead.
+2026-04-28 12:31:37,235 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.transactionsPerSecond.exclude_controllers' not found, using default value 'false' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimePercentiles.exclude_controllers' not found, using default value 'false' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimePercentilesOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.responseTimesOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.connectTimeOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.graph.latenciesOverTime.exclude_controllers' not found, using default value 'false' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.json.filters_only_sample_series' not found, using default value 'true' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.json.series_filter' not found, using default value '' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.json.show_controllers_only' not found, using default value 'false' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.html.filters_only_sample_series' not found, using default value 'true' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.html.series_filter' not found, using default value '' instead.
+2026-04-28 12:31:37,236 INFO o.a.j.r.c.ReportGeneratorConfiguration: Property 'jmeter.reportgenerator.exporter.html.show_controllers_only' not found, using default value 'false' instead.
+2026-04-28 12:31:37,244 INFO o.a.j.e.StandardJMeterEngine: Running the test!
+2026-04-28 12:31:37,244 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-04-28 12:31:37,244 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-04-28 12:31:37,246 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must contain the string: '.functions.'
+2026-04-28 12:31:37,246 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must not contain the string: '.gui.'
+2026-04-28 12:31:37,277 INFO o.a.j.r.ClassFinder: Will scan jar /opt/homebrew/Cellar/jmeter/5.6.3/libexec/lib/ext/jmeter-plugins-manager-1.9.jar with filter ExtendsClassFilter [parents=[interface org.apache.jmeter.functions.Function], inner=false, contains=null, notContains=null]. Consider exposing JMeter plugins via META-INF/services, and add JMeter-Skip-Class-Scanning=true manifest attribute so JMeter can skip classfile scanning
+2026-04-28 12:31:37,384 INFO o.a.j.JMeter: Running test (1777375897384)
+2026-04-28 12:31:37,397 INFO o.a.j.e.StandardJMeterEngine: Starting ThreadGroup: 1 : Setup Login (single user)
+2026-04-28 12:31:37,397 INFO o.a.j.e.StandardJMeterEngine: Starting 1 threads for group Setup Login (single user).
+2026-04-28 12:31:37,397 INFO o.a.j.e.StandardJMeterEngine: Thread will continue on error
+2026-04-28 12:31:37,397 INFO o.a.j.t.ThreadGroup: Starting thread group... number=1 threads=1 ramp-up=1 delayedStart=false
+2026-04-28 12:31:37,399 INFO o.a.j.t.ThreadGroup: Started thread group number 1
+2026-04-28 12:31:37,399 INFO o.a.j.e.StandardJMeterEngine: Starting ThreadGroup: 2 : Race Benchmark - QuestionnaireService
+2026-04-28 12:31:37,399 INFO o.a.j.e.StandardJMeterEngine: Starting 100 threads for group Race Benchmark - QuestionnaireService.
+2026-04-28 12:31:37,399 INFO o.a.j.e.StandardJMeterEngine: Thread will continue on error
+2026-04-28 12:31:37,399 INFO o.a.j.t.ThreadGroup: Starting thread group... number=2 threads=100 ramp-up=1 delayedStart=false
+2026-04-28 12:31:37,400 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-1
+2026-04-28 12:31:37,400 INFO o.a.j.t.JMeterThread: Thread started: Setup Login (single user) 1-1
+2026-04-28 12:31:37,411 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-2
+2026-04-28 12:31:37,411 INFO o.a.j.p.h.s.HTTPHCAbstractImpl: Local host = MacBookPro.lan
+2026-04-28 12:31:37,415 INFO o.a.j.p.h.s.HTTPHC4Impl: HTTP request retry count = 0
+2026-04-28 12:31:37,415 INFO o.a.j.s.SampleResult: Note: Sample TimeStamps are START times
+2026-04-28 12:31:37,415 INFO o.a.j.s.SampleResult: sampleresult.default.encoding is set to UTF-8
+2026-04-28 12:31:37,415 INFO o.a.j.s.SampleResult: sampleresult.useNanoTime=true
+2026-04-28 12:31:37,415 INFO o.a.j.s.SampleResult: sampleresult.nanoThreadSleep=5000
+2026-04-28 12:31:37,418 INFO o.a.j.t.ThreadGroup: Started thread group number 2
+2026-04-28 12:31:37,418 INFO o.a.j.e.StandardJMeterEngine: All thread groups have been started
+2026-04-28 12:31:37,420 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-3
+2026-04-28 12:31:37,431 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-4
+2026-04-28 12:31:37,444 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-5
+2026-04-28 12:31:37,452 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-6
+2026-04-28 12:31:37,460 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-7
+2026-04-28 12:31:37,470 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-8
+2026-04-28 12:31:37,485 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-9
+2026-04-28 12:31:37,492 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-10
+2026-04-28 12:31:37,503 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-11
+2026-04-28 12:31:37,514 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-12
+2026-04-28 12:31:37,520 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-13
+2026-04-28 12:31:37,532 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-14
+2026-04-28 12:31:37,544 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-15
+2026-04-28 12:31:37,552 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-16
+2026-04-28 12:31:37,561 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-17
+2026-04-28 12:31:37,566 INFO o.a.j.t.JMeterThread: Thread is done: Setup Login (single user) 1-1
+2026-04-28 12:31:37,567 INFO o.a.j.t.JMeterThread: Thread finished: Setup Login (single user) 1-1
+2026-04-28 12:31:37,570 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-18
+2026-04-28 12:31:37,581 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-19
+2026-04-28 12:31:37,590 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-20
+2026-04-28 12:31:37,600 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-21
+2026-04-28 12:31:37,613 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-22
+2026-04-28 12:31:37,620 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-23
+2026-04-28 12:31:37,634 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-24
+2026-04-28 12:31:37,643 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-25
+2026-04-28 12:31:37,651 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-26
+2026-04-28 12:31:37,664 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-27
+2026-04-28 12:31:37,674 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-28
+2026-04-28 12:31:37,683 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-29
+2026-04-28 12:31:37,693 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-30
+2026-04-28 12:31:37,701 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-31
+2026-04-28 12:31:37,710 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-32
+2026-04-28 12:31:37,725 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-33
+2026-04-28 12:31:37,734 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-34
+2026-04-28 12:31:37,744 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-35
+2026-04-28 12:31:37,754 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-36
+2026-04-28 12:31:37,764 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-37
+2026-04-28 12:31:37,774 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-38
+2026-04-28 12:31:37,784 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-39
+2026-04-28 12:31:37,790 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-40
+2026-04-28 12:31:37,801 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-41
+2026-04-28 12:31:37,809 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-42
+2026-04-28 12:31:37,824 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-43
+2026-04-28 12:31:37,833 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-44
+2026-04-28 12:31:37,840 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-45
+2026-04-28 12:31:37,850 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-46
+2026-04-28 12:31:37,862 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-47
+2026-04-28 12:31:37,872 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-48
+2026-04-28 12:31:37,885 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-49
+2026-04-28 12:31:37,892 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-50
+2026-04-28 12:31:37,905 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-51
+2026-04-28 12:31:37,913 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-52
+2026-04-28 12:31:37,923 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-53
+2026-04-28 12:31:37,934 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-54
+2026-04-28 12:31:37,943 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-55
+2026-04-28 12:31:37,953 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-56
+2026-04-28 12:31:37,961 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-57
+2026-04-28 12:31:37,971 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-58
+2026-04-28 12:31:37,985 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-59
+2026-04-28 12:31:37,993 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-60
+2026-04-28 12:31:38,004 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-61
+2026-04-28 12:31:38,013 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-62
+2026-04-28 12:31:38,023 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-63
+2026-04-28 12:31:38,034 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-64
+2026-04-28 12:31:38,043 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-65
+2026-04-28 12:31:38,050 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-66
+2026-04-28 12:31:38,059 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-67
+2026-04-28 12:31:38,069 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-68
+2026-04-28 12:31:38,084 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-69
+2026-04-28 12:31:38,094 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-70
+2026-04-28 12:31:38,100 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-71
+2026-04-28 12:31:38,111 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-72
+2026-04-28 12:31:38,121 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-73
+2026-04-28 12:31:38,134 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-74
+2026-04-28 12:31:38,143 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-75
+2026-04-28 12:31:38,154 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-76
+2026-04-28 12:31:38,164 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-77
+2026-04-28 12:31:38,172 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-78
+2026-04-28 12:31:38,182 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-79
+2026-04-28 12:31:38,189 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-80
+2026-04-28 12:31:38,203 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-81
+2026-04-28 12:31:38,214 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-82
+2026-04-28 12:31:38,221 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-83
+2026-04-28 12:31:38,231 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-84
+2026-04-28 12:31:38,243 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-85
+2026-04-28 12:31:38,252 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-86
+2026-04-28 12:31:38,261 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-87
+2026-04-28 12:31:38,274 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-88
+2026-04-28 12:31:38,282 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-89
+2026-04-28 12:31:38,294 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-90
+2026-04-28 12:31:38,305 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-91
+2026-04-28 12:31:38,315 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-92
+2026-04-28 12:31:38,319 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-93
+2026-04-28 12:31:38,329 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-94
+2026-04-28 12:31:38,343 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-95
+2026-04-28 12:31:38,351 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-96
+2026-04-28 12:31:38,364 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-97
+2026-04-28 12:31:38,372 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-98
+2026-04-28 12:31:38,384 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-99
+2026-04-28 12:31:38,394 INFO o.a.j.t.JMeterThread: Thread started: Race Benchmark - QuestionnaireService 2-100
+2026-04-28 12:31:38,408 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,408 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,410 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,410 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,410 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,410 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,411 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,412 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,412 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,413 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,413 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,417 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,418 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,419 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,419 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,420 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,420 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,420 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,422 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,422 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,423 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,423 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,422 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,425 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,426 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,426 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,427 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,426 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,430 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,430 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,430 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,430 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,430 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,433 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,433 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,433 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,434 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,433 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,436 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,436 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,436 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,436 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,438 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,438 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,438 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,439 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,440 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,440 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,441 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,442 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,442 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,443 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,443 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,443 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,444 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,445 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,445 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,445 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,445 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,446 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,446 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,447 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,449 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,449 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,449 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,449 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,449 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,450 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,450 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,451 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,452 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,452 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,453 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,453 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,452 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,453 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,454 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,454 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,455 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,456 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,457 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,458 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,458 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,458 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,459 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,459 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,461 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,461 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,461 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,461 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,461 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,462 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,462 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,462 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,462 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,462 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,463 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,463 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,463 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,464 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,466 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,466 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,467 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,467 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,467 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,467 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,467 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,468 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,468 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,467 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,468 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,469 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,469 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,469 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,470 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,470 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,471 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,471 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,471 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,471 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,471 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,472 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,472 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,473 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,473 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,473 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,474 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,475 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,475 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,475 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,475 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,475 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,476 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,476 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,478 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,478 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,478 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,478 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,479 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,478 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,480 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,480 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,480 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,480 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,481 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,481 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,482 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,482 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,483 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,483 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,484 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,484 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,486 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,487 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,487 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,487 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,487 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,487 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,488 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,488 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,488 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,489 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,489 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,490 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,490 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,490 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,491 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,491 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,491 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,492 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,492 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,492 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,492 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,493 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,493 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,494 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,494 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,494 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,495 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,496 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,496 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,496 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,496 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,496 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,498 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,499 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,500 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,500 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,500 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,502 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,502 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,502 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,502 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,502 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,502 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,504 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,504 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,504 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,504 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,504 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,509 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,509 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,510 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,510 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,510 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,510 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,510 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,510 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,509 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,510 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,510 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,512 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,512 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,512 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,512 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,512 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,512 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,513 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,513 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,514 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,514 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,515 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,514 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,515 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,516 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,519 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,520 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,520 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,520 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,519 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,520 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,520 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,520 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,521 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,521 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,523 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,523 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,524 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,524 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,524 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,524 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,525 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,525 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,525 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,525 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,525 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,526 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,526 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,526 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,526 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,528 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,528 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,529 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,529 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,529 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,529 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,530 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,530 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,530 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,531 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,532 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,532 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,532 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,532 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,533 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,533 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,533 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,533 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,534 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,534 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,534 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,534 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,536 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,537 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,537 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,537 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,537 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,536 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,536 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,538 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,538 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,538 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,539 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,539 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,540 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,540 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,540 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,540 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,540 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,540 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,541 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,541 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,541 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,541 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,541 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,541 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,542 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,542 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,542 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,542 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,546 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,547 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,547 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,547 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,547 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,547 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,547 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,547 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,547 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,547 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,548 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,548 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,548 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,548 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,549 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,549 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,549 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,550 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,550 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,550 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,550 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,550 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,550 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,550 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,551 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,551 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,552 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,552 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,552 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,552 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,552 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,552 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,553 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,553 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,553 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,553 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,553 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,554 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,554 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,554 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,554 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,554 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,555 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,555 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,555 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,556 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,556 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,556 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,556 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,556 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,557 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,557 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,557 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,557 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,557 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,557 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,558 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,558 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,558 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,559 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,559 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,559 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,559 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,559 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,560 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,560 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,560 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,560 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,560 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,560 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,560 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,560 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,560 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,561 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,561 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,561 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,562 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,562 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,562 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,571 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,572 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,572 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,573 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,573 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,573 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,572 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,573 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,573 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,573 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,574 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,574 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,574 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,574 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,574 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,574 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,574 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,574 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,574 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,574 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,575 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,578 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,579 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,579 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,580 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,584 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,584 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,584 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,584 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,585 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,585 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,585 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,585 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,585 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,585 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,585 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,585 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,586 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,579 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,586 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,584 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,586 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,586 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,581 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,587 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,587 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,581 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,587 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,581 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,587 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,587 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,588 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,581 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,581 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,588 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,589 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,580 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,580 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,580 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,588 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,591 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,592 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,592 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,592 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,592 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,592 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,592 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,595 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,595 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,595 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,595 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,595 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,596 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,597 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,597 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,597 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,597 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,597 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,597 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,597 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,598 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,598 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,599 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,599 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,599 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,599 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,599 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,599 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,601 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,603 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,603 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,603 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,603 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,604 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,605 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,605 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,605 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,605 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,605 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,605 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,606 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,606 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,606 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,607 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,607 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,607 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,607 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,608 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,608 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,608 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,608 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,612 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,612 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,617 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,617 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,617 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,617 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,617 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,617 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,617 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,617 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,619 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,619 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,619 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,619 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,620 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,620 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,620 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,620 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,620 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,621 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,621 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,621 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,621 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,622 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,622 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,622 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,623 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,623 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,623 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,624 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,624 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,624 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,624 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,624 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,625 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,625 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,625 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,625 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,625 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,626 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,626 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,626 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,631 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,631 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,631 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,632 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,632 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,632 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,632 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,633 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,633 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,633 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,634 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,634 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,635 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,635 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,635 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,635 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,635 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,635 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,636 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,636 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,636 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,636 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,636 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,636 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,636 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,636 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,637 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,637 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,637 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,637 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,638 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,638 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,638 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,638 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,638 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,638 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,638 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,639 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,639 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,639 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,639 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,640 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,640 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,640 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,640 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,641 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,641 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,641 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,641 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,642 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,642 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,642 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,642 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,642 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,642 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,642 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,642 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,643 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,643 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,643 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,646 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,646 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,646 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,646 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,647 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,647 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,646 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,647 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,647 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,647 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,647 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,648 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,648 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,648 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,648 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,648 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,648 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,648 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,649 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,649 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,650 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,650 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,650 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,650 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,650 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,650 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,651 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,651 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,653 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,654 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,654 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,654 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,654 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,654 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,654 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,655 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,656 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,655 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,656 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,657 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,657 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,657 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,658 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,658 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,658 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,658 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,658 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,659 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,659 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,659 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,659 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,661 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,661 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,662 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,662 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,662 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,662 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,662 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,662 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,662 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,663 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,663 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,663 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,663 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,663 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,664 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,664 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,664 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,664 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,664 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,665 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,665 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,665 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,665 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,665 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,665 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,665 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,665 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,665 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,666 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,666 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,666 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,666 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,666 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,667 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,667 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,667 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,667 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,667 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,668 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,668 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,668 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,668 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,668 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,669 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,669 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,669 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,669 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,669 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,669 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,672 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,672 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,673 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,675 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,675 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,675 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,675 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,675 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,676 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,675 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,677 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,677 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,677 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,675 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,678 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,678 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,678 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,678 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,678 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,678 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,678 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,679 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,679 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,679 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,679 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,679 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,679 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,680 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,680 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,681 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,681 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,681 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,681 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,681 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,680 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,681 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,681 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,682 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,682 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,682 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,682 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,682 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,682 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,682 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,682 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,683 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,683 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,683 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,683 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,683 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,683 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,683 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,683 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,684 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,685 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,685 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,685 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,685 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,685 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,685 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,686 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,686 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,686 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,686 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,687 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,687 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,687 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,687 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,687 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,688 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,688 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,688 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,688 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,688 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,688 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,689 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,689 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,689 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,689 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,689 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,689 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,690 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,690 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,690 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,690 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,691 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,691 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,691 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,691 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,691 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,691 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,691 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,695 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,695 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,695 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,695 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,695 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,695 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,696 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,696 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,696 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,696 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,696 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,696 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,696 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,696 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,696 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,697 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,697 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,697 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,697 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,697 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,697 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,698 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,698 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,698 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,698 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,698 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,699 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,699 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,699 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,699 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,699 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,699 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,699 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,699 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,700 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,700 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,700 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,700 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,700 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,700 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,701 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,701 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,701 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,701 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,702 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,702 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,702 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,702 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,703 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,703 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,703 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,704 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,704 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,704 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,704 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,704 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,705 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,705 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,705 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,705 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,705 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,705 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,705 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,706 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,706 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,706 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,706 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,707 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,706 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,707 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,707 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,707 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,708 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,708 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,708 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,708 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,708 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,708 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,709 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,709 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,709 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,710 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,710 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,709 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,710 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,710 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,710 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,710 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,711 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,712 WARN o.a.j.p.h.s.HTTPSamplerBase: Existing CookieManager HTTP Cookie Manager superseded by HTTP Cookie Manager
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-1
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-27
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-27
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-99
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-12
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-12
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-11
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-11
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-8
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-22
+2026-04-28 12:31:38,715 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-8
+2026-04-28 12:31:38,715 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-22
+2026-04-28 12:31:38,715 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-1
+2026-04-28 12:31:38,715 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-86
+2026-04-28 12:31:38,715 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-86
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-99
+2026-04-28 12:31:38,714 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-23
+2026-04-28 12:31:38,715 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-23
+2026-04-28 12:31:38,715 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-4
+2026-04-28 12:31:38,715 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-4
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-77
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-77
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-15
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-15
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-29
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-31
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-31
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-33
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-33
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-84
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-84
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-26
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-26
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-29
+2026-04-28 12:31:38,716 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-21
+2026-04-28 12:31:38,717 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-32
+2026-04-28 12:31:38,717 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-21
+2026-04-28 12:31:38,717 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-32
+2026-04-28 12:31:38,717 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-2
+2026-04-28 12:31:38,717 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-2
+2026-04-28 12:31:38,717 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-16
+2026-04-28 12:31:38,717 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-16
+2026-04-28 12:31:38,717 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-13
+2026-04-28 12:31:38,718 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-13
+2026-04-28 12:31:38,718 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-18
+2026-04-28 12:31:38,718 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-18
+2026-04-28 12:31:38,718 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-17
+2026-04-28 12:31:38,718 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-17
+2026-04-28 12:31:38,719 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-28
+2026-04-28 12:31:38,719 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-34
+2026-04-28 12:31:38,719 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-28
+2026-04-28 12:31:38,719 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-20
+2026-04-28 12:31:38,719 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-20
+2026-04-28 12:31:38,719 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-19
+2026-04-28 12:31:38,719 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-25
+2026-04-28 12:31:38,719 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-6
+2026-04-28 12:31:38,720 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-6
+2026-04-28 12:31:38,720 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-34
+2026-04-28 12:31:38,719 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-25
+2026-04-28 12:31:38,720 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-94
+2026-04-28 12:31:38,720 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-94
+2026-04-28 12:31:38,719 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-19
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-5
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-5
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-42
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-100
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-38
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-42
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-100
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-14
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-14
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-9
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-9
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-36
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-36
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-48
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-38
+2026-04-28 12:31:38,721 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-48
+2026-04-28 12:31:38,722 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-96
+2026-04-28 12:31:38,722 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-96
+2026-04-28 12:31:38,722 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-46
+2026-04-28 12:31:38,722 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-46
+2026-04-28 12:31:38,722 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-37
+2026-04-28 12:31:38,722 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-37
+2026-04-28 12:31:38,723 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-49
+2026-04-28 12:31:38,723 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-49
+2026-04-28 12:31:38,723 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-7
+2026-04-28 12:31:38,723 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-39
+2026-04-28 12:31:38,723 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-7
+2026-04-28 12:31:38,723 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-39
+2026-04-28 12:31:38,723 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-35
+2026-04-28 12:31:38,722 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-40
+2026-04-28 12:31:38,723 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-35
+2026-04-28 12:31:38,723 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-40
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-54
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-54
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-43
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-43
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-45
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-41
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-41
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-45
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-53
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-50
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-50
+2026-04-28 12:31:38,724 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-53
+2026-04-28 12:31:38,725 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-44
+2026-04-28 12:31:38,725 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-44
+2026-04-28 12:31:38,725 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-58
+2026-04-28 12:31:38,725 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-57
+2026-04-28 12:31:38,725 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-58
+2026-04-28 12:31:38,725 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-57
+2026-04-28 12:31:38,725 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-52
+2026-04-28 12:31:38,725 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-52
+2026-04-28 12:31:38,725 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-47
+2026-04-28 12:31:38,725 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-47
+2026-04-28 12:31:38,726 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-51
+2026-04-28 12:31:38,726 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-51
+2026-04-28 12:31:38,726 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-65
+2026-04-28 12:31:38,726 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-65
+2026-04-28 12:31:38,726 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-62
+2026-04-28 12:31:38,726 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-62
+2026-04-28 12:31:38,726 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-67
+2026-04-28 12:31:38,726 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-67
+2026-04-28 12:31:38,726 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-61
+2026-04-28 12:31:38,726 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-61
+2026-04-28 12:31:38,728 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-55
+2026-04-28 12:31:38,728 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-55
+2026-04-28 12:31:38,728 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-75
+2026-04-28 12:31:38,728 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-63
+2026-04-28 12:31:38,728 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-63
+2026-04-28 12:31:38,728 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-75
+2026-04-28 12:31:38,728 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-59
+2026-04-28 12:31:38,728 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-59
+2026-04-28 12:31:38,728 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-56
+2026-04-28 12:31:38,728 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-56
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-64
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-64
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-76
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-74
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-76
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-74
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-60
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-60
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-66
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-92
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-66
+2026-04-28 12:31:38,729 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-92
+2026-04-28 12:31:38,730 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-72
+2026-04-28 12:31:38,730 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-72
+2026-04-28 12:31:38,730 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-80
+2026-04-28 12:31:38,730 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-80
+2026-04-28 12:31:38,730 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-68
+2026-04-28 12:31:38,730 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-68
+2026-04-28 12:31:38,730 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-91
+2026-04-28 12:31:38,730 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-91
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-69
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-69
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-97
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-97
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-78
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-78
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-71
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-98
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-71
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-98
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-79
+2026-04-28 12:31:38,731 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-79
+2026-04-28 12:31:38,732 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-85
+2026-04-28 12:31:38,732 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-85
+2026-04-28 12:31:38,732 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-82
+2026-04-28 12:31:38,732 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-82
+2026-04-28 12:31:38,732 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-70
+2026-04-28 12:31:38,732 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-70
+2026-04-28 12:31:38,732 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-88
+2026-04-28 12:31:38,732 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-88
+2026-04-28 12:31:38,732 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-24
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-24
+2026-04-28 12:31:38,732 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-87
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-87
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-3
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-3
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-30
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-30
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-89
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-89
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-93
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-90
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-83
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-10
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-90
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-83
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-10
+2026-04-28 12:31:38,734 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-81
+2026-04-28 12:31:38,733 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-93
+2026-04-28 12:31:38,734 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-81
+2026-04-28 12:31:38,734 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-95
+2026-04-28 12:31:38,734 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-95
+2026-04-28 12:31:38,734 INFO o.a.j.t.JMeterThread: Thread is done: Race Benchmark - QuestionnaireService 2-73
+2026-04-28 12:31:38,734 INFO o.a.j.t.JMeterThread: Thread finished: Race Benchmark - QuestionnaireService 2-73
+2026-04-28 12:31:38,734 INFO o.a.j.e.StandardJMeterEngine: Notifying test listeners of end of test
+2026-04-28 12:31:38,735 INFO o.a.j.r.Summariser: summary =   1002 in 00:00:01 =  742.2/s Avg:     3 Min:     1 Max:   106 Err:  1001 (99.90%)
+2026-04-28 12:31:38,736 INFO o.a.j.JMeter: Generating Dashboard
+2026-04-28 12:31:38,736 INFO o.a.j.r.d.ReportGenerator: Flushing result collector before report Generation
+2026-04-28 12:31:38,741 INFO o.a.j.r.p.NormalizerSampleConsumer: Using format, 'ms', to parse timeStamp field
+2026-04-28 12:31:38,866 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.AggregateConsumer#stopProducing(): beginDate produced 0 samples
+2026-04-28 12:31:38,866 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.AggregateConsumer#stopProducing(): endDate produced 0 samples
+2026-04-28 12:31:38,868 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.ApdexSummaryConsumer#stopProducing(): apdexSummary produced 0 samples
+2026-04-28 12:31:38,868 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.RequestsSummaryConsumer#stopProducing(): requestsSummary produced 0 samples
+2026-04-28 12:31:38,872 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.StatisticsSummaryConsumer#stopProducing(): statisticsSummary produced 0 samples
+2026-04-28 12:31:38,873 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.Top5ErrorsBySamplerConsumer#stopProducing(): top5ErrorsBySampler produced 0 samples
+2026-04-28 12:31:38,873 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.ErrorsSummaryConsumer#stopProducing(): errorsSummary produced 0 samples
+2026-04-28 12:31:38,873 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.HitsPerSecondGraphConsumer#stopProducing(): hitsPerSecond produced 0 samples
+2026-04-28 12:31:38,912 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.LatencyVSRequestGraphConsumer#stopProducing(): latencyVsRequest produced 0 samples
+2026-04-28 12:31:38,912 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.SyntheticResponseTimeDistributionGraphConsumer#stopProducing(): syntheticResponseTimeDistribution produced 0 samples
+2026-04-28 12:31:38,912 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.BytesThroughputGraphConsumer#stopProducing(): bytesThroughputOverTime produced 0 samples
+2026-04-28 12:31:38,912 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.CodesPerSecondGraphConsumer#stopProducing(): codesPerSecond produced 0 samples
+2026-04-28 12:31:38,948 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ResponseTimeVSRequestGraphConsumer#stopProducing(): responseTimeVsRequest produced 0 samples
+2026-04-28 12:31:38,948 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.FilterConsumer#stopProducing(): startIntervalControlerFilter produced 21014 samples
+2026-04-28 12:31:38,948 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.TotalTPSGraphConsumer#stopProducing(): totalTPS produced 0 samples
+2026-04-28 12:31:38,948 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ActiveThreadsGraphConsumer#stopProducing(): activeThreadsOverTime produced 0 samples
+2026-04-28 12:31:38,948 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.TimeVSThreadGraphConsumer#stopProducing(): timeVsThreads produced 0 samples
+2026-04-28 12:31:38,948 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ResponseTimeDistributionGraphConsumer#stopProducing(): responseTimeDistribution produced 0 samples
+2026-04-28 12:31:38,948 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.TransactionsPerSecondGraphConsumer#stopProducing(): transactionsPerSecond produced 0 samples
+2026-04-28 12:31:38,949 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ResponseTimePercentilesGraphConsumer#stopProducing(): responseTimePercentiles produced 0 samples
+2026-04-28 12:31:38,949 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ResponseTimePercentilesOverTimeGraphConsumer#stopProducing(): responseTimePercentilesOverTime produced 0 samples
+2026-04-28 12:31:38,950 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ResponseTimeOverTimeGraphConsumer#stopProducing(): responseTimesOverTime produced 0 samples
+2026-04-28 12:31:38,950 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.ConnectTimeOverTimeGraphConsumer#stopProducing(): connectTimeOverTime produced 0 samples
+2026-04-28 12:31:38,950 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.graph.impl.LatencyOverTimeGraphConsumer#stopProducing(): latenciesOverTime produced 0 samples
+2026-04-28 12:31:38,950 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.FilterConsumer#stopProducing(): nameFilter produced 45030 samples
+2026-04-28 12:31:38,950 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.FilterConsumer#stopProducing(): dateRangeFilter produced 9006 samples
+2026-04-28 12:31:38,950 INFO o.a.j.r.p.AbstractSampleConsumer: class org.apache.jmeter.report.processor.NormalizerSampleConsumer#stopProducing(): normalizer produced 3002 samples
+2026-04-28 12:31:38,950 INFO o.a.j.r.p.CsvFileSampleSource: produce(): 3002 samples produced in 195ms on channel 0
+2026-04-28 12:31:38,950 INFO o.a.j.r.d.ReportGenerator: Exporting data using exporter:'json' of className:'org.apache.jmeter.report.dashboard.JsonExporter'
+2026-04-28 12:31:38,989 INFO o.a.j.r.d.JsonExporter: Found data for consumer statisticsSummary in context
+2026-04-28 12:31:38,989 INFO o.a.j.r.d.JsonExporter: Creating statistics for overall
+2026-04-28 12:31:38,989 INFO o.a.j.r.d.JsonExporter: Creating statistics for other transactions
+2026-04-28 12:31:38,989 INFO o.a.j.r.d.JsonExporter: Checking output folder
+2026-04-28 12:31:38,989 INFO o.a.j.r.d.JsonExporter: Writing statistics JSON to /Users/soprano/IdeaProjects/wbs-dan-fork/performance/jmeter/questionnaire-report/statistics.json
+2026-04-28 12:31:39,013 INFO o.a.j.r.d.ReportGenerator: Exporting data using exporter:'html' of className:'org.apache.jmeter.report.dashboard.HtmlTemplateExporter'
+2026-04-28 12:31:39,014 INFO o.a.j.r.d.HtmlTemplateExporter: Will generate dashboard in folder: /Users/soprano/IdeaProjects/wbs-dan-fork/performance/jmeter/questionnaire-report
+2026-04-28 12:31:39,070 INFO o.a.j.r.d.HtmlTemplateExporter: Report will be generated in: /Users/soprano/IdeaProjects/wbs-dan-fork/performance/jmeter/questionnaire-report, creating folder structure
+2026-04-28 12:31:39,072 INFO o.a.j.r.d.TemplateVisitor: Copying folder from '/opt/homebrew/Cellar/jmeter/5.6.3/libexec/bin/report-template' to '/Users/soprano/IdeaProjects/wbs-dan-fork/performance/jmeter/questionnaire-report', got message: /Users/soprano/IdeaProjects/wbs-dan-fork/performance/jmeter/questionnaire-report, found non empty folder with following content [/Users/soprano/IdeaProjects/wbs-dan-fork/performance/jmeter/questionnaire-report/statistics.json], will be ignored
+2026-04-28 12:31:39,214 INFO o.a.j.JMeter: Dashboard generated
