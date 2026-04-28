@@ -278,7 +278,7 @@ CREATE TABLE questionnaire_sessions (
 );
 
 -- ========================================================================
--- STEP 6: INSERT SAMPLE DATA
+-- STEP 7: INSERT SAMPLE DATA
 -- ========================================================================
 
 INSERT INTO hospitals (id, name, location, contact_info, active) VALUES
