@@ -66,18 +66,23 @@ public class FormServiceImpl implements FormService {
             draft.setFormId(request.getFormId());
             draft.setUpdatedAt(java.time.LocalDateTime.now());
             formRepository.save(draft);
+            return new FormResponseDto(
+                draft.getId(),
+                draft.getFormId(),
+                draft.getStatus(),
+                List.of()
+            );
         } else {
             // Create new draft
             FormResponse draft = new FormResponse(request.getFormId(), request.getPatientId(), FormResponse.FormStatus.DRAFT.name());
             formRepository.save(draft);
+            return new FormResponseDto(
+                draft.getId(),
+                draft.getFormId(),
+                draft.getStatus(),
+                List.of()
+            );
         }
-
-        return new FormResponseDto(
-            draft.getId(),
-            draft.getFormId(),
-            draft.getStatus(),
-            List.of()
-        );
     }
 
     /**

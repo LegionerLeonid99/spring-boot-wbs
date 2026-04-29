@@ -53,6 +53,8 @@ CREATE INDEX idx_results_author_covering ON results(author_id, time, complexity,
 
 ## Deployment Instructions
 
+> **Note:** All commands below must be run from the **project root** directory (`wbs-dan-fork/`), not from `performance/`.
+
 ### Step 1: Apply Database Indexes (Critical)
 ```bash
 mysql -u root -p wbs_db < src/main/resources/db/migration/V1004__add_analytics_performance_indexes.sql
@@ -71,12 +73,34 @@ mysql -u root -p wbs_db < src/main/resources/db/migration/V1003__add_version_to_
 ### Step 4: Run Benchmarks
 ```bash
 # Start application first, then run JMeter from command line:
-jmeter -n -t performance/FormConcurrencyBenchmark.jmx -l form_concurrency_results.jtl
-jmeter -n -t performance/QuestionnaireServiceBenchmark.jmx -l questionnaire_results.jtl
+# JVM_ARGS uses a custom log4j2.xml to suppress plugin scanning warnings
+# 2>/dev/null suppresses the Java module system warning (sun.awt.X11)
+export JVM_ARGS="-Dlog4j2.configurationFile=file:performance/log4j2.xml"
 
-# View summary results:
-jmeter -g form_concurrency_results.jtl -o /tmp/form_report
-jmeter -g questionnaire_results.jtl -o /tmp/questionnaire_report
+jmeter -n -t performance/FormConcurrencyBenchmark.jmx -l form_concurrency_results.jtl 2>/dev/null
+jmeter -n -t performance/QuestionnaireServiceBenchmark.jmx -l questionnaire_results.jtl 2>/dev/null
+```
+
+### Step 5: View Results
+
+**Statistics files** are automatically saved to `results/`:
+
+| File | Description |
+|------|-------------|
+| `results/form_concurrency_summary.csv` | Per-sample data (timestamp, response time, status, latency) |
+| `results/form_concurrency_aggregate.csv` | Aggregate stats (avg, median, 90/95/99 percentile, throughput) |
+| `results/form_concurrency_errors.csv` | Failed requests with full response data for debugging |
+| `results/questionnaire_summary.csv` | Per-sample data for questionnaire benchmark |
+| `results/questionnaire_aggregate.csv` | Aggregate stats for questionnaire benchmark |
+| `results/questionnaire_errors.csv` | Failed requests for questionnaire benchmark |
+
+**Generate HTML dashboard reports** with interactive charts:
+```bash
+jmeter -g form_concurrency_results.jtl -o results/form_report 2>/dev/null
+jmeter -g questionnaire_results.jtl -o results/questionnaire_report 2>/dev/null
+# Open in browser:
+open results/form_report/index.html
+open results/questionnaire_report/index.html
 ```
 
 ## Verification Queries
@@ -117,6 +141,20 @@ EXPLAIN SELECT id, complexity FROM results WHERE author_id = 1 ORDER BY time DES
 - `src/main/resources/db/migration/V1004__add_analytics_performance_indexes.sql`
 - `performance/benchmark_results.md` - Full analysis report
 - `performance/README.md` - This file
+
+## Benchmark Dashboard Website
+
+An interactive HTML dashboard is available at `performance/website/index.html` that provides:
+
+- **JMX Test Plan Diagrams**: Visual representation of `.jmx` files rendered as interactive node diagrams showing the test plan hierarchy (Thread Groups, HTTP Requests, Listeners)
+- **Performance Metrics**: Charts and statistics from benchmark results (response time distributions, percentile breakdowns)
+- **Benchmark Comparison**: Side-by-side comparison of both benchmarks
+- **Optimization Analysis**: Before/after comparison with EXPLAIN plan visualizations
+
+To open:
+```bash
+open performance/website/index.html
+```
 
 ## Notes
 

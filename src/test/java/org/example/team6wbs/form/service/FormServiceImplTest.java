@@ -59,7 +59,8 @@ class FormServiceImplTest {
                 .thenReturn(Optional.empty());
         when(formRepository.save(any(FormResponse.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        formService.draftFormResponse(10L, 1L);
+        FormResponseRequest request = new FormResponseRequest(10L, 1L, List.of());
+        formService.draftFormResponse(request);
 
         ArgumentCaptor<FormResponse> captor = ArgumentCaptor.forClass(FormResponse.class);
         verify(formRepository).save(captor.capture());
@@ -75,7 +76,8 @@ class FormServiceImplTest {
                 .thenReturn(Optional.of(existingDraft));
         when(formRepository.save(any(FormResponse.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        formService.draftFormResponse(10L, 1L);
+        FormResponseRequest request = new FormResponseRequest(10L, 1L, List.of());
+        formService.draftFormResponse(request);
 
         verify(formRepository).save(existingDraft);
         assertEquals(10L, existingDraft.getFormId());

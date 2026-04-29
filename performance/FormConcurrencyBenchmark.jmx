@@ -4,88 +4,179 @@
     <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Form Concurrency Benchmark" enabled="true">
       <stringProp name="TestPlan.comments">Benchmark for optimistic locking on form response concurrent updates.</stringProp>
       <boolProp name="TestPlan.functional_mode">false</boolProp>
-    </TestPlan>
-    <hashTree/>
-
-    <!-- ======================== BENCHMARK CONFIG ======================== -->
-    <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults" enabled="true">
-      <stringProp name="HTTPSampler.domain">localhost</stringProp>
-      <stringProp name="HTTPSampler.port">8081</stringProp>
-      <stringProp name="HTTPSampler.protocol">http</stringProp>
-    </ConfigTestElement>
-    <hashTree/>
-
-    <!-- ======================== CONCURRENCY BENCHMARK THREAD ======================== -->
-    <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Concurrent Form Response Updates" enabled="true">
-      <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
-      <stringProp name="ThreadGroup.test_elements">HTTPSampler_form_draft</stringProp>
-      <elementProp name="HTTPSampler_form_draft" elementType="HTTPSamplerProxy">
-        <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
-        <stringProp name="HTTPSampler.path">/forms/1/responses/draft</stringProp>
-        <stringProp name="HTTPSampler.method">POST</stringProp>
-        <collectionProp name="HTTPsamplerArguments.arguments">
-          <elementProp name="formId" elementType="Argument">
-            <stringProp name="Argument.name">formId</stringProp>
-            <stringProp name="Argument.value">1</stringProp>
-          </elementProp>
-          <elementProp name="patientId" elementType="Argument">
-            <stringProp name="Argument.name">patientId</stringProp>
-            <stringProp name="Argument.value">1</stringProp>
-          </elementProp>
-          <elementProp name="answers" elementType="Argument">
-            <stringProp name="Argument.name">answers</stringProp>
-            <stringProp name="Argument.value">[{"questionId":1,"value":"Male","type":"TEXT"},{"questionId":2,"value":"45","type":"TEXT"},{"questionId":3,"value":"John Doe","type":"TEXT"}]</stringProp>
-          </elementProp>
-        </collectionProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
+        <collectionProp name="Arguments.arguments"/>
       </elementProp>
-      <stringProp name="ThreadGroup.num_threads">50</stringProp>
-      <intProp name="ThreadGroup.ramp_time">1</intProp>
-      <boolProp name="ThreadGroup.scheduler">true</boolProp>
-    </ThreadGroup>
-
-    <!-- Loop controller for each thread -->
+    </TestPlan>
     <hashTree>
-      <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
-        <boolProp name="LoopController.loops">1</boolProp>
-      </LoopController>
+      <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults" enabled="true">
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
+          <collectionProp name="Arguments.arguments"/>
+        </elementProp>
+        <stringProp name="HTTPSampler.domain">localhost</stringProp>
+        <stringProp name="HTTPSampler.port">8081</stringProp>
+        <stringProp name="HTTPSampler.protocol">http</stringProp>
+      </ConfigTestElement>
+      <hashTree/>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Concurrent Form Response Updates" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">10</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">50</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">1</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration"></stringProp>
+        <stringProp name="ThreadGroup.delay"></stringProp>
+      </ThreadGroup>
+      <hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="Draft Form Response" enabled="true">
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{"answers":[{"questionId":1,"value":"Male","type":"TEXT"},{"questionId":2,"value":"45","type":"TEXT"},{"questionId":3,"value":"John Doe","type":"TEXT"}]}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.path">/forms/1/responses/draft</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager" enabled="true">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Content-Type</stringProp>
+                <stringProp name="Header.value">application/json</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+      <!-- Summary Report: writes per-sample data to CSV -->
+      <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report" enabled="true">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <stringProp name="filename">results/form_concurrency_summary.csv</stringProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>false</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>true</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>-1</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+            <sampleCount>true</sampleCount>
+          </value>
+        </objProp>
+      </ResultCollector>
+      <hashTree/>
+      <!-- Aggregate Report: captures avg, median, 90/95/99 percentile, min, max, error %, throughput -->
+      <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report" enabled="true">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <stringProp name="filename">results/form_concurrency_aggregate.csv</stringProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>false</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>true</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>-1</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+            <sampleCount>true</sampleCount>
+          </value>
+        </objProp>
+      </ResultCollector>
+      <hashTree/>
+      <!-- View Results Tree: captures individual request/response details for debugging -->
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="true">
+        <boolProp name="ResultCollector.error_logging">true</boolProp>
+        <stringProp name="filename">results/form_concurrency_errors.csv</stringProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>false</subresults>
+            <responseData>true</responseData>
+            <samplerData>true</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>true</responseHeaders>
+            <requestHeaders>true</requestHeaders>
+            <responseDataOnError>true</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>-1</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+            <sampleCount>true</sampleCount>
+          </value>
+        </objProp>
+      </ResultCollector>
       <hashTree/>
     </hashTree>
-
-    <!-- ======================== RESULTS COLLECTION ======================== -->
-    <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report" enabled="true">
-      <boolProp name="ResultCollector.error_logging">false</boolProp>
-      <objProp>
-        <name>saveConfig</name>
-        <value class="SampleSaveConfiguration">
-          <time>true</time>
-          <latency>true</latency>
-          <timestamp>true</timestamp>
-          <success>true</success>
-          <label>true</label>
-          <code>true</code>
-          <message>true</message>
-          <threadName>true</threadName>
-          <dataType>true</dataType>
-          <encoding>false</encoding>
-          <assertions>true</assertions>
-          <subresults>false</subresults>
-          <responseData>false</responseData>
-          <xml>false</xml>
-          <fieldNames>true</fieldNames>
-          <responseHeaders>false</responseHeaders>
-          <requestHeaders>false</requestHeaders>
-          <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
-          <assertionsResultsToSave>-1</assertionsResultsToSave>
-          <bytes>true</bytes>
-          <sentBytes>true</sentBytes>
-          <url>true</url>
-          <threadCounts>true</threadCounts>
-          <idleTime>true</idleTime>
-          <connectTime>true</connectTime>
-        </value>
-      </objProp>
-    </ResultCollector>
-    <hashTree/>
-
   </hashTree>
 </jmeterTestPlan>

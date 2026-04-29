@@ -218,7 +218,8 @@ public class FormViewController {
                     FormResponse existingDraft = service.getFormResponseById(usedDraftId);
                     existingDraft.setUpdatedAt(java.time.LocalDateTime.now());
                     existingDraft.setFormId(request.getFormId());
-                    service.draftFormResponse(request.getFormId(), existingDraft.getPatientId());
+                    request.setPatientId(existingDraft.getPatientId());
+                    service.draftFormResponse(request);
                     service.deleteAnswersForFormResponse(usedDraftId);
                 } else {
                     // Create a new draft
