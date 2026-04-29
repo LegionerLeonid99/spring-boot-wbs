@@ -87,12 +87,14 @@ CREATE TABLE form_response (
                                patient_id BIGINT NOT NULL,
                                status VARCHAR(20) NOT NULL COMMENT 'DRAFT or SUBMITTED',
                                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-                               updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL
+                               updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP NOT NULL,
+                               version BIGINT NOT NULL DEFAULT 0 -- Optimistic locking for concurrent updates
 );
 
 CREATE INDEX idx_form_response_form_id ON form_response(form_id);
 CREATE INDEX idx_patient_id ON form_response(patient_id);
 CREATE INDEX idx_status ON form_response(status);
+CREATE INDEX idx_form_response_version ON form_response(version); -- Optimistic locking index
 
 CREATE TABLE form_answer (
                              id BIGINT PRIMARY KEY AUTO_INCREMENT,
@@ -249,6 +251,7 @@ CREATE TABLE results (
                          time TIMESTAMP,
                          FOREIGN KEY (location_id) REFERENCES locations(id)
 );
+
 
 -- ========================================================================
 -- STEP 6: OPTIMISATION INDEXES FOR ANALYTICS ENDPOINT

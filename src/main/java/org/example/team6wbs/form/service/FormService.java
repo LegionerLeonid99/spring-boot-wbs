@@ -13,7 +13,7 @@ import java.util.List;
 
 public interface FormService {
 
-    void draftFormResponse(Long formId, Long patientId);
+    public FormResponseDto draftFormResponse(FormResponseRequest request);
 
     public FormResponse loadDraft(Long patientId, String status);
 
@@ -22,9 +22,6 @@ public interface FormService {
 
     //method to submit form with answers
     public void submitFormWithAnswers(FormResponseRequest request);
-
-    //DTO Methods for controller
-    FormResponseDto draftFormResponse(FormResponseRequest request);
 
     FormResponseDto submitFormResponse(Long id, FormResponseRequest updates);
 

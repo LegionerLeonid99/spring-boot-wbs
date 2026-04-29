@@ -46,21 +46,38 @@ public class FormServiceImpl implements FormService {
 
     /**
      * Creates or updates a draft form response for a given form and patient.
+     * Returns the DTO representation of the created/updated draft.
      */
     @Override
-    public void draftFormResponse(Long formId, Long patientId) {
-        // If a draft already exists for the patient, update its timestamp and formId instead of inserting a new one
-        var existing = formRepository.findFirstByPatientIdAndStatusOrderByUpdatedAtDesc(patientId, FormResponse.FormStatus.DRAFT.name());
-        if (existing.isPresent()) {
-            FormResponse draft = existing.get();
-            draft.setFormId(formId);
-            draft.setUpdatedAt(java.time.LocalDateTime.now());
-            formRepository.save(draft);
-            return;
+    public FormResponseDto draftFormResponse(FormResponseRequest request) {
+        if (request.getPatientId() == null) {
+            throw new IllegalArgumentException("Patient ID is required for form response");
         }
 
-        FormResponse draft = new FormResponse(formId, patientId, FormResponse.FormStatus.DRAFT.name());
-        formRepository.save(draft);
+        // If a draft already exists for the patient, update its timestamp and formId
+        var existing = formRepository.findFirstByPatientIdAndStatusOrderByUpdatedAtDesc(
+            request.getPatientId(),
+            FormResponse.FormStatus.DRAFT.name()
+        );
+
+        if (existing.isPresent()) {
+            // Update existing draft
+            FormResponse draft = existing.get();
+            draft.setFormId(request.getFormId());
+            draft.setUpdatedAt(java.time.LocalDateTime.now());
+            formRepository.save(draft);
+        } else {
+            // Create new draft
+            FormResponse draft = new FormResponse(request.getFormId(), request.getPatientId(), FormResponse.FormStatus.DRAFT.name());
+            formRepository.save(draft);
+        }
+
+        return new FormResponseDto(
+            draft.getId(),
+            draft.getFormId(),
+            draft.getStatus(),
+            List.of()
+        );
     }
 
     /**
@@ -93,16 +110,6 @@ public class FormServiceImpl implements FormService {
             FormAnswer answer = new FormAnswer(savedResponse.getId(), answerRequest.getQuestionId(), answerRequest.getAnswerText());
             formAnswerRepository.save(answer);
         }
-    }
-
-    /**
-     * Creates a draft form response and returns it as a DTO.
-     */
-    @Override
-    public FormResponseDto draftFormResponse(FormResponseRequest request) {
-        draftFormResponse(request.getFormId(), request.getPatientId());
-        FormResponse draft = loadDraft(request.getPatientId(), FormResponse.FormStatus.DRAFT.name());
-        return new FormResponseDto(draft.getId(), draft.getFormId(), draft.getStatus(), List.of());
     }
 
     /**
